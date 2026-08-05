@@ -73,6 +73,64 @@ it in locally.
 |---|---|---|
 | `VITE_POCKETBASE_URL` | same origin | set only if the backend is hosted separately |
 | `VITE_SURVEY_EDITION` | `2025` | which edition this build collects |
+| `VITE_FIREBASE_*` | unset | Firebase Analytics; see below. Unset means no analytics at all |
+
+## Analytics
+
+Firebase Analytics, behind a provider interface in `src/lib/analytics/`.
+
+```
+lib/analytics/events.ts             the closed set of events and their shapes
+lib/analytics/index.ts              track(), init, the answer-content guard
+lib/analytics/firebase-provider.ts  the adapter, dynamically imported
+hooks/use-analytics.ts              useAnalytics(), useTrackOnce()
+```
+
+Disabled unless `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_APP_ID` and
+`VITE_FIREBASE_MEASUREMENT_ID` are all set, so tests, Storybook and local dev
+make no third-party calls and there is nothing to opt out of. Firebase is
+imported dynamically, so it stays out of the bundle of a build that never
+configures it. `navigator.doNotTrack` is honoured.
+
+### What may be measured
+
+The events are a closed union in `events.ts`: how far people get
+(`step_viewed`, `step_completed`), where they stall
+(`step_validation_failed`), and whether submission worked
+(`survey_submitted`, `survey_submit_failed`). Payloads carry survey
+*structure* — section keys, question keys, counts, durations. **Never answer
+content.**
+
+There is no free-form params bag, so adding a field means editing the union.
+On top of that, `track()` rejects any string param that is not a short
+identifier (`/^[A-Za-z0-9_.:-]{1,64}$/`): answers are prose, so they have
+spaces and length. In development that throws with the offending field named;
+in production the event is dropped rather than sent.
+
+`Survey/SurveyForm` in Storybook lists the events each interaction produces, so
+you can see what a change to the funnel actually emits.
+
+### The anonymity trade-off
+
+The consent copy tells respondents the survey is *"100% anonymous"* and that no
+personal identifiers "like your name or IP address" are collected. That remains
+true of the response records — `responses` has no PII, and the report email
+lives in an unrelated collection. Enabling Firebase does not change any of
+that, but it does mean:
+
+- Google receives the visitor's **IP address** and sets a **persistent
+  pseudonymous client id**, neither of which the survey backend ever sees.
+- Analytics events and response rows are both timestamped. Nobody can join them
+  through this app, but somebody holding **both** datasets could line up a
+  submission with a session by time. That is the one real re-identification
+  path analytics introduces, and no amount of care in the event payloads closes
+  it.
+
+If that reads as inconsistent with the promise made in the consent copy, the
+options are to say so in that copy, or to use a provider that stores no IP and
+sets no client id (Plausible and Umami are the usual choices, and both fit
+behind the same `AnalyticsProvider` interface — only
+`firebase-provider.ts` would change).
 
 ## Storybook
 

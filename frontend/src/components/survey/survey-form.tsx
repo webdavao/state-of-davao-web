@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 
 import { Prose } from '@/components/prose'
 import { QuestionRenderer } from '@/components/survey/question-renderer'
@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
 import { useSubmitSurvey } from '@/hooks/use-survey'
 import { pruneHidden, validateSection, visibleQuestions } from '@/lib/answers'
 import type { AnswerValue, Answers, EditionSchema, FieldErrors } from '@/lib/survey-schema'
@@ -21,12 +22,22 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [imageFailed, setImageFailed] = useState(false)
   const submit = useSubmitSurvey()
+  const track = useAnalytics()
+  // Time-to-complete, measured from when the form first mounted.
+  const startedAt = useRef(Date.now())
 
   const sections = schema.sections
   const index = Math.min(Math.max(step, 0), sections.length - 1)
   const section = sections[index]
   const isLast = index === sections.length - 1
   const questions = useMemo(() => visibleQuestions(section, answers), [section, answers])
+
+  useTrackOnce(`${schema.edition}:${section.key}`, {
+    name: 'step_viewed',
+    edition: schema.edition,
+    section: section.key,
+    index,
+  })
 
   const setAnswer = useCallback((key: string, value: AnswerValue | undefined) => {
     setAnswers((prev) => {
@@ -65,9 +76,26 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     const found = validateSection(section, answers)
     setErrors(found)
     if (Object.keys(found).length) {
+      // Question keys only — which questions people stall on is the useful
+      // signal, and what they typed is none of our business.
+      track({
+        name: 'step_validation_failed',
+        edition: schema.edition,
+        section: section.key,
+        index,
+        questions: Object.keys(found),
+      })
       focusFirstError(found)
       return
     }
+
+    track({
+      name: 'step_completed',
+      edition: schema.edition,
+      section: section.key,
+      index,
+    })
+
     if (!isLast) {
       goTo(index + 1)
       return
@@ -76,7 +104,22 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     submit.mutate(
       { edition: schema.edition, answers: pruneHidden(schema, answers) },
       {
+        onSuccess: (result) => {
+          track({
+            name: 'survey_submitted',
+            edition: schema.edition,
+            duration_ms: Date.now() - startedAt.current,
+            answers: result.answers,
+          })
+        },
         onError: (error) => {
+          track({
+            name: 'survey_submit_failed',
+            edition: schema.edition,
+            status: error.status,
+            questions: Object.keys(error.fieldErrors),
+          })
+
           // The server validates the whole submission, so a problem may belong
           // to an earlier step — jump back to wherever it actually is.
           if (!Object.keys(error.fieldErrors).length) return
