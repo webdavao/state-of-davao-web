@@ -57,7 +57,9 @@ Optional per question:
 |---|---|
 | `help` | guidance shown with the question |
 | `lead` | `{title, body}` sub-heading rendered *before* this question |
-| `maxSelect` | cap on `multi_choice` selections (`job_priorities` is 3) |
+| `maxSelect` / `minSelect` | bounds on `multi_choice`; equal values mean "exactly N" (`job_priorities` is 3) |
+| `allowOther` | offers a write-in option on a choice question |
+| `otherLabel` | label for that option; defaults to "Other" |
 | `showWhen` | `{question, equals}` — asked only when that holds |
 | `scale` | `{min, max, minLabel, maxLabel}` for `scale` |
 | `rows`/`columns`/`multiple` | for `matrix` |
@@ -65,6 +67,34 @@ Optional per question:
 
 `role` is how the two special questions are marked, so nothing is identified by
 hard-coded key.
+
+### Write-in answers
+
+`allowOther` adds an `other` option. What the respondent typed travels as a
+sibling payload entry rather than inside the answer, so a multi-select stays a
+plain array of option keys either way:
+
+```jsonc
+{
+  "primary_editor": "other",
+  "primary_editor.other": "Helix",
+
+  "languages": ["javascript", "other"],
+  "languages.other": "Elixir"
+}
+```
+
+It is stored as `value_key = "other"` with the text in `value_text`, so counting
+by option still works and every write-in for a question reads out of one query:
+
+```sql
+SELECT value_text, COUNT(*) FROM answers
+WHERE question_key = 'primary_editor' AND value_key = 'other'
+GROUP BY value_text ORDER BY 2 DESC;
+```
+
+`other` is reserved: no schema may define an option with that key. Choosing it
+without text, or sending text without choosing it, are both rejected.
 
 ## The core idea: questions are files, answers are rows
 

@@ -9,6 +9,9 @@ interface QuestionRendererProps {
   question: Question
   value: AnswerValue | undefined
   onChange: (value: AnswerValue | undefined) => void
+  /** Write-in text for questions with `allowOther`; lives under its own key. */
+  otherText?: string
+  onOtherChange?: (text: string | undefined) => void
   error?: string
 }
 
@@ -20,7 +23,14 @@ interface QuestionRendererProps {
  * wiring live here so all eight types stay consistent and a new type only has
  * to implement the input itself.
  */
-export function QuestionRenderer({ question, value, onChange, error }: QuestionRendererProps) {
+export function QuestionRenderer({
+  question,
+  value,
+  onChange,
+  otherText,
+  onOtherChange,
+  error,
+}: QuestionRendererProps) {
   const renderer = getFieldRenderer(question.type)
 
   const errorId = error ? `${question.key}-error` : undefined
@@ -65,6 +75,8 @@ export function QuestionRenderer({ question, value, onChange, error }: QuestionR
           question={question}
           value={value}
           onChange={onChange}
+          otherText={otherText}
+          onOtherChange={onOtherChange}
           describedBy={describedBy}
         />
       ) : (

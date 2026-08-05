@@ -44,6 +44,7 @@ export const cappedMultiChoice: Question = {
   help: 'Please select your top three',
   required: true,
   maxSelect: 3,
+  minSelect: 3,
   options: [
     { key: 'compensation', label: 'Compensation and benefits' },
     { key: 'work_life_balance', label: 'Work-life balance' },
@@ -164,4 +165,26 @@ export const miniSchema: EditionSchema = {
     title: "You're All Set! Thank You.",
     body: 'Daghang salamat! Your time and insights are what make this project possible.',
   },
+}
+
+/** Single-choice with a write-in, as `primary_editor` ships. */
+export const singleChoiceWithOther: Question = {
+  key: 'primary_editor',
+  type: 'single_choice',
+  title: 'What is your primary code editor?',
+  required: false,
+  allowOther: true,
+  options: [
+    { key: 'vscode', label: 'Visual Studio Code' },
+    { key: 'jetbrains', label: 'JetBrains IDEs (WebStorm, PhpStorm, etc.)' },
+    { key: 'neovim', label: 'Neovim / Vim' },
+    { key: 'cursor', label: 'Cursor' },
+    { key: 'zed', label: 'Zed' },
+  ],
+}
+
+/** Multi-choice with a write-in, as `languages` ships. */
+export const multiChoiceWithOther: Question = {
+  ...multiChoice,
+  allowOther: true,
 }
