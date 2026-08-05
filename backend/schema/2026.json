@@ -1,12 +1,12 @@
 {
   "edition": "2026",
-  "version": "2026.6",
+  "version": "2026.7",
   "title": "State of Davao Web 2026",
   "status": "draft",
   "sections": [
     {
       "key": "consent",
-      "title": "Your Privacy is Our Priority",
+      "title": "Privacy and Consent",
       "description": "We take your privacy seriously. Please read the following carefully:\n\n- **This survey is 100% anonymous.** We do not collect any personal identifiers (like your name or IP address) with your responses.\n- All data will be aggregated for the final report. No individual responses will ever be published or shared.\n- An optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\n### Survey Details\n\n**Time to Complete:** This should take approximately 10-15 minutes. Grab a coffee and let's begin!",
       "questions": [
         {
@@ -24,13 +24,16 @@
     },
     {
       "key": "about_you",
-      "title": "About You (The \"Who\")",
-      "description": "This section helps us understand the different segments and experiences within our developer community.",
+      "title": "Your Background",
+      "description": "A few questions about how you got here and what you do now.",
       "note": "Remember, all of your answers are completely anonymous and will only be viewed in aggregate.",
       "questions": [
         {
           "key": "is_student",
           "type": "single_choice",
+          "lead": {
+            "title": "How you got started"
+          },
           "title": "Are you currently enrolled as a student?",
           "help": "e.g., in college, a vocational program, or a coding bootcamp",
           "required": false,
@@ -147,6 +150,9 @@
         {
           "key": "primary_role",
           "type": "single_choice",
+          "lead": {
+            "title": "What you do now"
+          },
           "title": "Which of the following best describes your primary role?",
           "help": "Please select the one that best describes your main focus.",
           "required": false,
@@ -249,144 +255,20 @@
               "label": "No"
             }
           ]
-        },
-        {
-          "key": "work_arrangement",
-          "type": "single_choice",
-          "title": "What is your current work arrangement?",
-          "required": false,
-          "options": [
-            {
-              "key": "onsite",
-              "label": "Fully on-site"
-            },
-            {
-              "key": "hybrid",
-              "label": "Hybrid (a mix of on-site and remote)"
-            },
-            {
-              "key": "remote",
-              "label": "Fully remote"
-            },
-            {
-              "key": "not_working",
-              "label": "I am not currently working"
-            }
-          ],
-          "help": "Where you work from. The next question asks where your employer is based."
-        },
-        {
-          "key": "employer_location",
-          "type": "single_choice",
-          "title": "Where is your employer or main client based?",
-          "help": "Whoever pays you, wherever you happen to work from.",
-          "required": false,
-          "options": [
-            {
-              "key": "davao",
-              "label": "In the Davao Region"
-            },
-            {
-              "key": "philippines",
-              "label": "Elsewhere in the Philippines (Manila, Cebu, etc.)"
-            },
-            {
-              "key": "apac",
-              "label": "Abroad — Asia-Pacific (Singapore, Australia, Japan, etc.)"
-            },
-            {
-              "key": "north_america",
-              "label": "Abroad — North America"
-            },
-            {
-              "key": "europe",
-              "label": "Abroad — Europe"
-            },
-            {
-              "key": "other_abroad",
-              "label": "Abroad — elsewhere"
-            },
-            {
-              "key": "multiple",
-              "label": "Multiple places / it varies"
-            },
-            {
-              "key": "not_working",
-              "label": "I am not currently working"
-            }
-          ]
-        },
-        {
-          "key": "age_range",
-          "type": "single_choice",
-          "title": "What is your age?",
-          "required": false,
-          "options": [
-            {
-              "key": "under_18",
-              "label": "Under 18"
-            },
-            {
-              "key": "18_24",
-              "label": "18 - 24"
-            },
-            {
-              "key": "25_34",
-              "label": "25 - 34"
-            },
-            {
-              "key": "35_44",
-              "label": "35 - 44"
-            },
-            {
-              "key": "45_54",
-              "label": "45 - 54"
-            },
-            {
-              "key": "55_plus",
-              "label": "55 or older"
-            },
-            {
-              "key": "prefer_not_to_say",
-              "label": "Prefer not to say"
-            }
-          ]
-        },
-        {
-          "key": "gender_identity",
-          "type": "single_choice",
-          "title": "What is your gender identity?",
-          "required": false,
-          "options": [
-            {
-              "key": "man",
-              "label": "Man"
-            },
-            {
-              "key": "woman",
-              "label": "Woman"
-            },
-            {
-              "key": "nonbinary",
-              "label": "Non-binary"
-            },
-            {
-              "key": "prefer_not_to_say",
-              "label": "Prefer not to say"
-            }
-          ],
-          "allowOther": true
         }
       ]
     },
     {
       "key": "tech_stack",
-      "title": "Your Technology Stack (The \"What\")",
+      "title": "Your Technology Stack",
       "description": "Now, let's talk about the tools and technologies you use to build for the web.",
       "questions": [
         {
           "key": "languages",
           "type": "multi_choice",
+          "lead": {
+            "title": "Languages and frameworks"
+          },
           "title": "Which programming/scripting languages have you worked with in the past year?",
           "help": "Check all that apply",
           "required": false,
@@ -694,69 +576,11 @@
           ]
         },
         {
-          "key": "want_to_learn",
-          "type": "multi_choice",
-          "title": "What do you most want to learn in the next year?",
-          "help": "Check all that apply. This is what we use to plan workshops.",
-          "required": false,
-          "options": [
-            {
-              "key": "typescript",
-              "label": "TypeScript"
-            },
-            {
-              "key": "rust",
-              "label": "Rust"
-            },
-            {
-              "key": "go",
-              "label": "Go"
-            },
-            {
-              "key": "ai_ml",
-              "label": "AI / machine learning engineering"
-            },
-            {
-              "key": "cloud_devops",
-              "label": "Cloud & DevOps (Docker, Kubernetes, CI/CD)"
-            },
-            {
-              "key": "testing",
-              "label": "Automated testing"
-            },
-            {
-              "key": "security",
-              "label": "Web security"
-            },
-            {
-              "key": "accessibility",
-              "label": "Accessibility (a11y)"
-            },
-            {
-              "key": "performance",
-              "label": "Web performance"
-            },
-            {
-              "key": "mobile",
-              "label": "Mobile / cross-platform (React Native, Flutter)"
-            },
-            {
-              "key": "systems_design",
-              "label": "System design & architecture"
-            },
-            {
-              "key": "wasm",
-              "label": "WebAssembly"
-            },
-            {
-              "key": "nothing_specific",
-              "label": "Nothing in particular right now"
-            }
-          ]
-        },
-        {
           "key": "primary_editor",
           "type": "single_choice",
+          "lead": {
+            "title": "Tools and hosting"
+          },
           "title": "What is your primary code editor?",
           "required": false,
           "options": [
@@ -850,8 +674,75 @@
           "allowOther": true
         },
         {
+          "key": "want_to_learn",
+          "type": "multi_choice",
+          "lead": {
+            "title": "Learning next"
+          },
+          "title": "What do you most want to learn in the next year?",
+          "help": "Check all that apply. This is what we use to plan workshops.",
+          "required": false,
+          "options": [
+            {
+              "key": "typescript",
+              "label": "TypeScript"
+            },
+            {
+              "key": "rust",
+              "label": "Rust"
+            },
+            {
+              "key": "go",
+              "label": "Go"
+            },
+            {
+              "key": "ai_ml",
+              "label": "AI / machine learning engineering"
+            },
+            {
+              "key": "cloud_devops",
+              "label": "Cloud & DevOps (Docker, Kubernetes, CI/CD)"
+            },
+            {
+              "key": "testing",
+              "label": "Automated testing"
+            },
+            {
+              "key": "security",
+              "label": "Web security"
+            },
+            {
+              "key": "accessibility",
+              "label": "Accessibility (a11y)"
+            },
+            {
+              "key": "performance",
+              "label": "Web performance"
+            },
+            {
+              "key": "mobile",
+              "label": "Mobile / cross-platform (React Native, Flutter)"
+            },
+            {
+              "key": "systems_design",
+              "label": "System design & architecture"
+            },
+            {
+              "key": "wasm",
+              "label": "WebAssembly"
+            },
+            {
+              "key": "nothing_specific",
+              "label": "Nothing in particular right now"
+            }
+          ]
+        },
+        {
           "key": "ai_tool_usage",
           "type": "single_choice",
+          "lead": {
+            "title": "AI tools"
+          },
           "title": "How often do you use AI tools (e.g., GitHub Copilot, ChatGPT) in your development workflow?",
           "required": false,
           "options": [
@@ -942,9 +833,91 @@
     },
     {
       "key": "work_career",
-      "title": "Your Work & Career (The \"How\")",
+      "title": "Your Work and Career",
       "description": "This section explores the professional environment for web developers in Davao. Your anonymous responses will help us map career paths, understand compensation, and identify what makes a great job in our city.",
       "questions": [
+        {
+          "key": "job_satisfaction",
+          "type": "scale",
+          "lead": {
+            "title": "Your current job"
+          },
+          "title": "Overall, how satisfied are you with your current job?",
+          "help": "Please rate on a scale of 1 to 5",
+          "required": false,
+          "scale": {
+            "min": 1,
+            "max": 5,
+            "minLabel": "Very Dissatisfied",
+            "maxLabel": "Very Satisfied"
+          }
+        },
+        {
+          "key": "work_arrangement",
+          "type": "single_choice",
+          "title": "What is your current work arrangement?",
+          "required": false,
+          "options": [
+            {
+              "key": "onsite",
+              "label": "Fully on-site"
+            },
+            {
+              "key": "hybrid",
+              "label": "Hybrid (a mix of on-site and remote)"
+            },
+            {
+              "key": "remote",
+              "label": "Fully remote"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ],
+          "help": "Where you work from. The next question asks where your employer is based."
+        },
+        {
+          "key": "employer_location",
+          "type": "single_choice",
+          "title": "Where is your employer or main client based?",
+          "help": "Whoever pays you, wherever you happen to work from.",
+          "required": false,
+          "options": [
+            {
+              "key": "davao",
+              "label": "In the Davao Region"
+            },
+            {
+              "key": "philippines",
+              "label": "Elsewhere in the Philippines (Manila, Cebu, etc.)"
+            },
+            {
+              "key": "apac",
+              "label": "Abroad — Asia-Pacific (Singapore, Australia, Japan, etc.)"
+            },
+            {
+              "key": "north_america",
+              "label": "Abroad — North America"
+            },
+            {
+              "key": "europe",
+              "label": "Abroad — Europe"
+            },
+            {
+              "key": "other_abroad",
+              "label": "Abroad — elsewhere"
+            },
+            {
+              "key": "multiple",
+              "label": "Multiple places / it varies"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ]
+        },
         {
           "key": "industry",
           "type": "single_choice",
@@ -1045,6 +1018,9 @@
         {
           "key": "monthly_salary_php",
           "type": "single_choice",
+          "lead": {
+            "title": "Pay"
+          },
           "title": "What is your approximate monthly gross salary in PHP?",
           "help": "A Note Before You Answer: This is one of the most important questions in the survey. This data is vital for creating transparency, understanding the economic health of our local tech scene, and helping developers negotiate fair compensation. We want to stress that your answer is 100% anonymous and will never be linked to you.",
           "required": false,
@@ -1084,21 +1060,11 @@
           ]
         },
         {
-          "key": "job_satisfaction",
-          "type": "scale",
-          "title": "Overall, how satisfied are you with your current job?",
-          "help": "Please rate on a scale of 1 to 5",
-          "required": false,
-          "scale": {
-            "min": 1,
-            "max": 5,
-            "minLabel": "Very Dissatisfied",
-            "maxLabel": "Very Satisfied"
-          }
-        },
-        {
           "key": "job_priorities",
           "type": "multi_choice",
+          "lead": {
+            "title": "What comes next"
+          },
           "title": "When considering a new job opportunity, what are the most important factors for you?",
           "help": "Please select your top three",
           "required": false,
@@ -1159,12 +1125,15 @@
     },
     {
       "key": "community",
-      "title": "Our Davao Community (The \"Where\")",
-      "description": "This final section is all about us, the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of webDavao and help us understand how we can grow together as an ecosystem.",
+      "title": "The Davao Web Community",
+      "description": "This section is about the community itself: how it is doing, what gets in the way of taking part, and what people here would like more of.",
       "questions": [
         {
           "key": "community_health_rating",
           "type": "single_choice",
+          "lead": {
+            "title": "The community overall"
+          },
           "title": "How would you rate the current health of the Davao web development community?",
           "help": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
           "required": false,
@@ -1194,6 +1163,9 @@
         {
           "key": "event_attendance",
           "type": "single_choice",
+          "lead": {
+            "title": "Events"
+          },
           "title": "How often do you attend local tech meetups or conferences (online or in-person)?",
           "required": false,
           "options": [
@@ -1256,13 +1228,26 @@
         {
           "key": "biggest_challenge",
           "type": "text",
+          "lead": {
+            "title": "In your own words"
+          },
           "title": "What is the single biggest challenge for web developers in Davao City today?",
           "help": "This is a short-answer question. Please be as specific as possible.",
           "required": false
         },
         {
+          "key": "stay_or_leave",
+          "type": "long_text",
+          "title": "What would make you stay in Davao, or what would make you leave?",
+          "help": "Answer whichever half applies to you.",
+          "required": false
+        },
+        {
           "key": "desired_community_support",
           "type": "multi_choice",
+          "lead": {
+            "title": "What you would like more of"
+          },
           "title": "What kind of events, content, or support would you like to see more of from communities like webDavao?",
           "help": "Check all that apply",
           "required": false,
@@ -1299,15 +1284,11 @@
           "allowOther": true
         },
         {
-          "key": "stay_or_leave",
-          "type": "long_text",
-          "title": "What would make you stay in Davao, or what would make you leave?",
-          "help": "Answer whichever half applies to you.",
-          "required": false
-        },
-        {
           "key": "hiring_challenge",
           "type": "text",
+          "lead": {
+            "title": "If you help with hiring"
+          },
           "title": "If applicable, what is the biggest challenge you face when trying to find qualified web development talent in Davao?",
           "help": "This question is for those involved in the hiring process (e.g., managers, team leads, founders).",
           "required": false
@@ -1315,8 +1296,77 @@
       ]
     },
     {
+      "key": "demographics",
+      "title": "About You",
+      "description": "Two last questions about you. Both are optional, and both have a \"prefer not to say\" option.",
+      "note": "Remember, all of your answers are completely anonymous and will only be viewed in aggregate.",
+      "questions": [
+        {
+          "key": "age_range",
+          "type": "single_choice",
+          "title": "What is your age?",
+          "required": false,
+          "options": [
+            {
+              "key": "under_18",
+              "label": "Under 18"
+            },
+            {
+              "key": "18_24",
+              "label": "18 - 24"
+            },
+            {
+              "key": "25_34",
+              "label": "25 - 34"
+            },
+            {
+              "key": "35_44",
+              "label": "35 - 44"
+            },
+            {
+              "key": "45_54",
+              "label": "45 - 54"
+            },
+            {
+              "key": "55_plus",
+              "label": "55 or older"
+            },
+            {
+              "key": "prefer_not_to_say",
+              "label": "Prefer not to say"
+            }
+          ]
+        },
+        {
+          "key": "gender_identity",
+          "type": "single_choice",
+          "title": "What is your gender identity?",
+          "required": false,
+          "options": [
+            {
+              "key": "man",
+              "label": "Man"
+            },
+            {
+              "key": "woman",
+              "label": "Woman"
+            },
+            {
+              "key": "nonbinary",
+              "label": "Non-binary"
+            },
+            {
+              "key": "prefer_not_to_say",
+              "label": "Prefer not to say"
+            }
+          ],
+          "allowOther": true
+        }
+      ]
+    },
+    {
       "key": "conclusion",
-      "title": "Conclusion & Follow-up",
+      "title": "Conclusion and Follow-up",
       "description": "You're almost done! This is the final part of the survey.",
       "questions": [
         {
