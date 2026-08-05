@@ -254,11 +254,22 @@ is the ceiling on what the report can claim.
 - **Section per step, scroll within it.** Scrolling beats paging on mobile
   (Mavletova & Couper 2014) and costs nothing on desktop (Peytchev et al. 2006).
   Do not turn this into one question per screen.
-- **The progress bar is question-weighted.** `stepProgress` gives each section a
-  fixed share and fills the current one as questions are answered. A bar that
-  jumps for a single checkbox and then freezes through thirteen questions is
-  worse than none — constant indicators do not reduce drop-off, and only
-  fast-to-slow ones do (Villar, Callegaro & Yang 2013).
+- **The progress rail is question-weighted, and shows no counts.**
+  `stepProgress` gives each section a fixed share and fills the current one as
+  questions are answered. A bar that jumps for a single checkbox and then
+  freezes through thirteen questions is worse than none — constant indicators
+  do not reduce drop-off, and only fast-to-slow ones do (Villar, Callegaro &
+  Yang 2013). But it never prints how many are outstanding: progress feedback
+  helps when it encourages and hurts when it quantifies what is left, and on an
+  instrument where nearly everything is optional a count reads as a quota.
+  Motion, not numbers.
+- **The section list belongs on the landing page, not in the form.** It is
+  read once, before committing, where knowing the shape of the thing helps.
+  Repeating it under the rail on every step is an itinerary nobody re-reads.
+- **Selection markers are the brand atom** — a circle crossed by a bar, the
+  globe from the durian and the wordmark. Round for one-of, square for
+  many-of; the motif never overrides that, because shape is how a respondent
+  knows whether a second pick replaces the first.
 - **Tap targets are 44px, floor 24px.** WCAG 2.2 SC 2.5.8 requires 24×24 CSS px
   at AA. A bare 16px radio in a table cell fails it, which is why the matrix
   makes the whole cell the label.

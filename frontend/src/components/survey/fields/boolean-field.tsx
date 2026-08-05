@@ -1,6 +1,6 @@
-import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 
+import { BarCheckbox } from './marks'
 import { OPTION_CARD } from './option-card'
 import type { FieldProps } from './types'
 
@@ -11,13 +11,13 @@ export function BooleanField({ question, value, onChange, describedBy, invalid }
       htmlFor={question.key}
       className={OPTION_CARD}
     >
-      <Checkbox
+      <BarCheckbox
         id={question.key}
         checked={value === true}
         onCheckedChange={(next) => onChange(next === true ? true : undefined)}
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
-        className="mt-0.5"
+        className="mt-px"
       />
       <span className="text-sm leading-snug">
         {question.title}

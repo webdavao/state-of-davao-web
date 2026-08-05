@@ -1,8 +1,9 @@
 import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { RadioGroup } from '@/components/ui/radio-group'
 import { OTHER_OPTION_KEY } from '@/lib/survey-schema'
 import { cn } from '@/lib/utils'
 
+import { GlobeRadio } from './marks'
 import { OPTION_CARD } from './option-card'
 import { OtherInput } from './other-input'
 import { shouldColumnise } from './option-layout'
@@ -48,10 +49,10 @@ export function SingleChoiceField({
             htmlFor={`${question.key}-${option.key}`}
             className={OPTION_CARD}
           >
-            <RadioGroupItem
+            <GlobeRadio
               id={`${question.key}-${option.key}`}
               value={option.key}
-              className="mt-0.5"
+              className="mt-px"
             />
             <span className="text-sm leading-snug">{option.label}</span>
           </Label>

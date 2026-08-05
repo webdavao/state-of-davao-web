@@ -18,7 +18,8 @@ src/
   components/survey/
     survey-form.tsx                 steps, submit, draft persistence
     survey-header.tsx               the form's own chrome bar
-    survey-progress.tsx             step position and the segmented bar
+    survey-progress.tsx             step position and the node rail
+    fields/marks.tsx                selection markers, drawn from the brand atom
     question-group.tsx              one sub-topic within a step
     question-renderer.tsx           shared chrome + dispatch on question type
     error-summary.tsx               what needs attention, at the top of a step
