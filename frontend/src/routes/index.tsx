@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { SurveyForm } from '@/components/survey/survey-form'
+import { useTrackOnce } from '@/hooks/use-analytics'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -25,6 +26,25 @@ function SurveyPage() {
   const { step } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const { data: schema, isPending, error } = useSurveySchema(EDITION)
+
+  // One event describing how the page resolved: loaded, failed, or not open.
+  // Keyed on the outcome so a refetch does not re-report it.
+  const outcome = isPending ? 'pending' : error || !schema ? 'failed' : schema.status
+  useTrackOnce(
+    `${EDITION}:${outcome}`,
+    outcome === 'pending'
+      ? null
+      : outcome === 'failed'
+        ? { name: 'survey_load_failed', edition: EDITION }
+        : schema && schema.status === 'open'
+          ? {
+              name: 'survey_loaded',
+              edition: schema.edition,
+              version: schema.version,
+              sections: schema.sections.length,
+            }
+          : { name: 'survey_unavailable', edition: EDITION, status: outcome },
+  )
 
   if (isPending) {
     return (

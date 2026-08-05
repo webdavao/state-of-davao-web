@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
 
+import { resetAnalytics, setAnalyticsProvider } from '@/lib/analytics'
 import type { EditionSchema } from '@/lib/survey-schema'
 
 import { SurveyForm } from './survey-form'
@@ -56,12 +57,55 @@ interface HarnessProps {
   initialStep: number
 }
 
+interface CapturedEvent {
+  name: string
+  params: Record<string, unknown>
+}
+
+/**
+ * Swaps in a provider that records instead of sending, so the funnel is visible
+ * while working on the form. Nothing reaches Firebase from Storybook.
+ */
+function useCapturedAnalytics() {
+  const [events, setEvents] = useState<CapturedEvent[]>([])
+
+  useEffect(() => {
+    setAnalyticsProvider({
+      track: (name, params) => setEvents((prev) => [...prev, { name, params }]),
+    })
+    return () => resetAnalytics()
+  }, [])
+
+  return events
+}
+
 function Harness({ schema, outcome, initialStep }: HarnessProps) {
   useStubbedSubmit(outcome)
+  const events = useCapturedAnalytics()
   // The real app keeps this in the URL; a story holds it locally so the
   // Storybook frame is not navigating.
   const [step, setStep] = useState(initialStep)
-  return <SurveyForm schema={schema} step={step} onStepChange={setStep} />
+
+  return (
+    <div className="grid gap-6">
+      <SurveyForm schema={schema} step={step} onStepChange={setStep} />
+
+      <div className="grid gap-1 rounded-md border border-dashed p-3 text-xs">
+        <span className="font-medium text-muted-foreground">
+          Analytics events ({events.length})
+        </span>
+        {events.length === 0 ? (
+          <span className="text-muted-foreground">none yet</span>
+        ) : (
+          events.map((event, i) => (
+            <code key={i} data-testid="analytics-event">
+              {event.name} {JSON.stringify(event.params)}
+            </code>
+          ))
+        )}
+      </div>
+    </div>
+  )
 }
 
 const meta = {

@@ -1,0 +1,4 @@
+# Stray installs at the repo root — every package lives in frontend/.
+/node_modules/
+/package.json
+/package-lock.json

@@ -29,6 +29,13 @@ user agent, or account. Report emails live in `report_subscribers`, which has no
 relation to `responses` on purpose. Do not add anything that could re-identify a
 respondent, and do not join those two collections.
 
+The same rule governs analytics. Events may carry survey structure — section
+keys, question keys, counts, durations — and never answer content. The event
+union in `frontend/src/lib/analytics/events.ts` is closed for that reason, and
+`track()` drops any string param that is not a short identifier (throwing in
+dev). Firebase itself still receives an IP and sets a client id; the trade-off
+is written up in `frontend/README.md`.
+
 **The schema is hand-authored.** Nothing generates `backend/schema/*.json`, so
 edit it directly and keep it readable. Prose fields (`description`, `note`,
 `help`, `lead.body`, `closing.body`) are markdown. The two special questions are
