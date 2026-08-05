@@ -12,7 +12,7 @@ export const ESTIMATED_TIME = '15 minutes'
 export const REPORT_PROMISE =
   'Every answer becomes part of a public, anonymised dataset and a written report, both free for anyone to read, quote and re-analyse.'
 
-export const TAGLINE = 'An open, anonymous look at how we build for the web in Davao.'
+export const TAGLINE = 'The Davao web scene, measured by the people who build it.'
 
 export const LANDING = {
   intro:
@@ -20,26 +20,30 @@ export const LANDING = {
 
   /** Why answering is worth the time. See the framing rule in the project docs. */
   why: [
-    'It exists so the community can see itself clearly. What people are actually building with, how they got into this, and what they want more of are all things everyone here has a hunch about and nobody has a number for.',
-    'The results go out as open data. No login wall, no lead form, no report you have to request.',
+    'It exists so the community can see itself clearly. What people are actually building with, what the work pays, what keeps getting in the way, and what everyone wants more of are all things people here have a hunch about and nobody has a number for.',
+    'Whatever it finds comes back to you: the report, and the anonymised data behind it, free to read and free to reuse. No sign-up, no waiting list, no version you have to ask for.',
   ],
 
+  /** Keyed by section key; a section with no entry shows only its title. */
+  sectionBlurbs: {
+    consent: 'What happens to your answers, and your consent to use them.',
+    about_you: 'How you learned, what you do, and where you are based.',
+    tech_stack: 'Languages, frameworks, databases, editors and hosting.',
+    ai: 'Whether you use AI tools, what for, and what your workplace allows.',
+    work_career: 'Your job, where your employer is, pay, and what you want next.',
+    community: 'Events, what gets in the way, and what would make you stay.',
+    demographics: 'Age and gender identity. Both optional, both skippable.',
+    conclusion: 'How you found this, and where to send the report.',
+  } as Record<string, string | undefined>,
+
   promises: [
-    {
-      title: 'Anonymous by design',
-      body: 'No account, no IP address, and no user agent is stored with your answers. If you ask for the report, your email is kept in a separate table with no link back to what you said.',
-    },
     {
       title: 'Almost everything is optional',
       body: 'Only consent and how you heard about the survey are required. Skip anything you would rather not answer. A blank is a perfectly good answer and it will not be counted against you.',
     },
     {
-      title: 'Open results',
-      body: REPORT_PROMISE,
-    },
-    {
       title: 'Your progress stays on this device',
-      body: 'Answers are kept in your browser as you go so a refresh does not lose them. Nothing is sent until you press Submit, and the local copy is cleared once it is.',
+      body: 'Answers are kept in your browser as you go so a refresh does not lose them, and that copy is cleared once you submit. Nothing you type is sent before you press Submit. Usage events, such as which step you are on and how many questions are answered, are sent as you go and never carry your answers.',
     },
   ],
 } as const
