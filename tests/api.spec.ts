@@ -1,0 +1,346 @@
+import { expect, test } from '@playwright/test'
+
+import { BACKEND_URL, EDITION, answersFor, openDb } from './lib/backend'
+
+/**
+ * The submit endpoint, against a real PocketBase.
+ *
+ * Assertions are on error `code` values rather than messages: PocketBase
+ * capitalises messages and appends a period, so the prose is not stable.
+ */
+
+interface Question {
+  key: string
+  type: string
+  required: boolean
+  options?: { key: string; label: string }[]
+  rows?: { key: string }[]
+  columns?: { key: string }[]
+  scale?: { min: number; max: number }
+  showWhen?: unknown
+  minSelect?: number
+  maxSelect?: number
+  role?: string
+}
+
+let questions: Question[]
+let schemaJson: string
+
+test.beforeAll(async ({ request }) => {
+  const schema = await (await request.get(`${BACKEND_URL}/api/survey/schema/${EDITION}`)).json()
+  schemaJson = JSON.stringify(schema)
+  questions = schema.sections.flatMap((s: { questions: Question[] }) => s.questions)
+})
+
+const byKey = (key: string) => questions.find((q) => q.key === key)!
+
+/** A complete, valid payload. Conditional questions are left unanswered. */
+function valid(): Record<string, unknown> {
+  const a: Record<string, unknown> = {}
+  for (const q of questions) {
+    if (q.showWhen) continue
+    if (q.type === 'boolean') a[q.key] = true
+    else if (q.type === 'single_choice') a[q.key] = q.options![0].key
+    else if (q.type === 'multi_choice') {
+      let n = Math.max(2, q.minSelect ?? 0)
+      if (q.maxSelect) n = Math.min(n, q.maxSelect)
+      a[q.key] = q.options!.slice(0, n).map((o) => o.key)
+    } else if (q.type === 'scale') a[q.key] = q.scale!.max
+    else if (q.type === 'text' || q.type === 'long_text') a[q.key] = `sample ${q.key}`
+    else if (q.type === 'matrix') {
+      a[q.key] = Object.fromEntries(q.rows!.map((r) => [r.key, q.columns![0].key]))
+    } else if (q.type === 'email') a[q.key] = 'Nate@Example.COM'
+  }
+  a.pwa_built = 'no' // keeps the one conditional question not applicable
+  return a
+}
+
+test.describe('submit', () => {
+  test('stores a valid submission in the shape analysis expects', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: valid() },
+    })
+    expect(res.status()).toBe(200)
+    const body = await res.json()
+
+    const rows = answersFor(body.id)
+    expect(rows).toHaveLength(body.answers)
+    // One row per matrix row and per selected option, so counting is a GROUP BY.
+    expect(answersFor(body.id, 'frontend_frameworks')).toHaveLength(6)
+    expect(answersFor(body.id, 'languages')).toHaveLength(2)
+    expect(answersFor(body.id, 'job_satisfaction')[0].value_number).toBe(5)
+    expect(answersFor(body.id, 'pwa_features')).toHaveLength(0)
+  })
+
+  test('keeps the report email away from the answers', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: valid() },
+    })
+    const body = await res.json()
+    expect(answersFor(body.id, 'report_email')).toHaveLength(0)
+
+    const db = openDb()
+    const subs = db.all<{ email: string; edition: string }>(
+      'select email, edition from report_subscribers',
+    )
+    expect(subs.some((s) => s.email === 'nate@example.com' && s.edition === EDITION)).toBe(true)
+
+    // The promise in the consent copy is enforced by the schema, not by habit.
+    const subCols = db.all<{ name: string }>('PRAGMA table_info(report_subscribers)')
+    expect(subCols.map((c) => c.name)).not.toContain('response')
+    const respCols = db
+      .all<{ name: string }>('PRAGMA table_info(responses)')
+      .map((c) => c.name)
+    for (const pii of ['ip', 'user_agent', 'email', 'user']) expect(respCols).not.toContain(pii)
+    db.close()
+  })
+
+  test('accepts a repeat email without erroring', async ({ request }) => {
+    const db = openDb()
+    const before = db.one<{ n: number }>('select count(*) as n from report_subscribers').n
+    db.close()
+
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: valid() },
+    })
+    expect(res.status()).toBe(200)
+
+    const after = openDb()
+    expect(after.one<{ n: number }>('select count(*) as n from report_subscribers').n).toBe(before)
+    after.close()
+  })
+
+  test('writes nothing when any answer fails', async ({ request }) => {
+    const db = openDb()
+    const before = db.one<{ n: number }>('select count(*) as n from responses').n
+    db.close()
+
+    await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: { ...valid(), languages: ['bogus'] } },
+    })
+
+    const after = openDb()
+    expect(after.one<{ n: number }>('select count(*) as n from responses').n).toBe(before)
+    after.close()
+  })
+
+  test('rejects an unknown edition', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: '1999', answers: {} },
+    })
+    expect(res.status()).toBe(404)
+  })
+})
+
+test.describe('what stays mandatory', () => {
+  const reject = async (
+    request: import('@playwright/test').APIRequestContext,
+    answers: Record<string, unknown>,
+    key: string,
+    code: string,
+  ) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers },
+    })
+    expect(res.status()).toBe(400)
+    expect((await res.json()).data?.[key]?.code).toBe(code)
+  }
+
+  test('consent is enforced by role, not by the required flag', async ({ request }) => {
+    await reject(request, {}, 'consent', 'validation_consent_required')
+    const { consent: _omitted, ...withoutConsent } = valid()
+    await reject(request, withoutConsent, 'consent', 'validation_consent_required')
+    await reject(request, { ...valid(), consent: false }, 'consent', 'validation_consent_required')
+  })
+
+  test('heard_about is required', async ({ request }) => {
+    const { heard_about: _omitted, ...without } = valid()
+    await reject(request, without, 'heard_about', 'validation_required')
+  })
+
+  test('consent and heard_about alone are enough', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: {
+        edition: EDITION,
+        answers: { consent: true, heard_about: byKey('heard_about').options![0].key },
+      },
+    })
+    expect(res.status()).toBe(200)
+  })
+})
+
+test.describe('optional is not unvalidated', () => {
+  test('omitting an optional question stores nothing for it', async ({ request }) => {
+    const { experience_years: _omitted, ...without } = valid()
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: without },
+    })
+    expect(res.status()).toBe(200)
+    expect(answersFor((await res.json()).id, 'experience_years')).toHaveLength(0)
+  })
+
+  test.describe('but a wrong value is still wrong', () => {
+    const cases: [string, unknown, string, string][] = [
+      ['unknown option', 'bogus', 'experience_years', 'validation_unknown_option'],
+      ['unknown option on an optional question', 'notepad_dot_exe', 'primary_editor', 'validation_unknown_option'],
+      ['out-of-range scale', 9, 'job_satisfaction', 'validation_out_of_range'],
+      ['unknown question', 'x', 'not_a_question', 'validation_unknown_question'],
+    ]
+    for (const [label, value, key, code] of cases) {
+      test(label, async ({ request }) => {
+        const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+          data: { edition: EDITION, answers: { ...valid(), [key]: value } },
+        })
+        expect(res.status()).toBe(400)
+        expect((await res.json()).data?.[key]?.code).toBe(code)
+      })
+    }
+  })
+})
+
+test.describe('conditional questions', () => {
+  test('answering one that does not apply is rejected', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: { ...valid(), pwa_features: ['manifest'] } },
+    })
+    expect(res.status()).toBe(400)
+    expect((await res.json()).data?.pwa_features?.code).toBe('validation_not_applicable')
+  })
+
+  test('a visible one may be answered or left blank', async ({ request }) => {
+    for (const answers of [
+      { ...valid(), pwa_built: 'yes' },
+      { ...valid(), pwa_built: 'yes', pwa_features: ['manifest', 'push_notifications'] },
+    ]) {
+      const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+        data: { edition: EDITION, answers },
+      })
+      expect(res.status()).toBe(200)
+    }
+  })
+})
+
+test.describe('matrix', () => {
+  test('accepts a partial answer, storing only the rows given', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: { ...valid(), frontend_frameworks: { react: 'use_again' } } },
+    })
+    expect(res.status()).toBe(200)
+    const rows = answersFor((await res.json()).id, 'frontend_frameworks')
+    expect(rows.map((r) => r.row_key)).toEqual(['react'])
+  })
+
+  test('rejects an unknown column', async ({ request }) => {
+    const bogus = Object.fromEntries(byKey('frontend_frameworks').rows!.map((r) => [r.key, 'bogus']))
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: { ...valid(), frontend_frameworks: bogus } },
+    })
+    expect(res.status()).toBe(400)
+  })
+})
+
+test.describe('selection bounds', () => {
+  test('job_priorities takes exactly three', async ({ request }) => {
+    const keys = byKey('job_priorities').options!.map((o) => o.key)
+    const send = (n: number) =>
+      request.post(`${BACKEND_URL}/api/survey/submit`, {
+        data: { edition: EDITION, answers: { ...valid(), job_priorities: keys.slice(0, n) } },
+      })
+
+    const tooMany = await send(4)
+    expect((await tooMany.json()).data?.job_priorities?.code).toBe('validation_too_many_options')
+
+    const tooFew = await send(2)
+    expect((await tooFew.json()).data?.job_priorities?.code).toBe('validation_too_few_options')
+
+    expect((await send(3)).status()).toBe(200)
+  })
+})
+
+test.describe('write-in', () => {
+  const withOther = () => ({
+    ...valid(),
+    job_priorities: byKey('job_priorities').options!.slice(0, 3).map((o) => o.key),
+    primary_editor: 'other',
+    primary_editor__other: 'Helix',
+  })
+
+  test('stores the choice as "other" with the text alongside', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: withOther() },
+    })
+    expect(res.status()).toBe(200)
+    const [row] = answersFor((await res.json()).id, 'primary_editor')
+    expect(row.value_key).toBe('other')
+    expect(row.value_text).toBe('Helix')
+  })
+
+  test('sits alongside real options on a multi-select', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: {
+        edition: EDITION,
+        answers: { ...withOther(), languages: ['javascript', 'other'], languages__other: 'Elixir' },
+      },
+    })
+    expect(res.status()).toBe(200)
+    const rows = answersFor((await res.json()).id, 'languages')
+    expect(rows).toHaveLength(2)
+    expect(rows.find((r) => r.value_key === 'other')?.value_text).toBe('Elixir')
+  })
+
+  test.describe('rejects a half-formed write-in', () => {
+    const cases: [string, () => Record<string, unknown>, string][] = [
+      [
+        'choosing other with no text',
+        () => {
+          const a = withOther()
+          delete a.primary_editor__other
+          return a
+        },
+        'validation_other_required',
+      ],
+      [
+        'text without choosing other',
+        () => ({ ...withOther(), primary_editor: 'vscode' }),
+        'validation_other_not_selected',
+      ],
+      [
+        'text longer than the cap',
+        () => ({ ...withOther(), primary_editor__other: 'x'.repeat(250) }),
+        'validation_too_long',
+      ],
+    ]
+    for (const [label, build, code] of cases) {
+      test(label, async ({ request }) => {
+        const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+          data: { edition: EDITION, answers: build() },
+        })
+        expect(res.status()).toBe(400)
+        expect((await res.json()).data?.primary_editor?.code).toBe(code)
+      })
+    }
+  })
+
+  test('is refused where allowOther is off', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: {
+        edition: EDITION,
+        answers: { ...withOther(), ai_trust: 'other', ai_trust__other: 'depends' },
+      },
+    })
+    expect(res.status()).toBe(400)
+    expect((await res.json()).data).toHaveProperty('ai_trust')
+  })
+})
+
+test.describe('served schema', () => {
+  test('marks the two special questions by role', () => {
+    expect(questions.some((q) => q.role === 'consent')).toBe(true)
+    expect(questions.some((q) => q.role === 'report_email')).toBe(true)
+  })
+
+  test('carries no Fillout identifiers and includes the closing block', () => {
+    expect(schemaJson).not.toContain('filloutId')
+    expect(JSON.parse(schemaJson).closing?.title).toBeTruthy()
+  })
+})

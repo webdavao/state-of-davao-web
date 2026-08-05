@@ -1,0 +1,14 @@
+{
+  "name": "state-of-davao-web-tests",
+  "private": true,
+  "type": "module",
+  "description": "Playwright suites covering the API, the survey app and Storybook.",
+  "scripts": {
+    "test": "playwright test",
+    "test:storybook": "playwright test -c playwright.storybook.config.ts",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
