@@ -99,8 +99,8 @@
             },
             {
               "id": "qvPC",
-              "label": "Option 2",
-              "value": "Option 2"
+              "label": "No",
+              "value": "No"
             }
           ]
         },
@@ -256,7 +256,7 @@
           "id": "uKSs",
           "order": 9,
           "type": "MultipleChoice",
-          "title": "Type your question here",
+          "title": "What is your current work arrangement?",
           "required": true,
           "options": [
             {
@@ -500,7 +500,7 @@
           "id": "2yeg",
           "order": 5,
           "type": "Checkboxes",
-          "title": "Which programming/scripting languages have you used significantly in the past year?",
+          "title": "Which CSS frameworks or styling solutions have you used significantly in the past year?",
           "description": "Check all that apply",
           "required": true,
           "options": [
@@ -670,8 +670,8 @@
           "options": [
             {
               "id": "ruSm",
-              "label": "Option 1",
-              "value": "Option 1"
+              "label": "Service Workers for offline support",
+              "value": "Service Workers for offline support"
             },
             {
               "id": "n4Kx",
@@ -1327,7 +1327,7 @@
           "id": "9YKX",
           "order": 4,
           "type": "LongAnswer",
-          "title": "If applicable, what is the biggest challenge you face when trying to find qualified web development talent in Davao?",
+          "title": "Any final thoughts about the state of the web development scene in Davao that you'd like to share?",
           "description": "This is an open-ended question.",
           "required": true
         },

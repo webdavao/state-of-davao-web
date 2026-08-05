@@ -10,14 +10,20 @@
 //      step (section) layout, headings, descriptions and per-widget ordering
 //      that the REST API leaves out.
 //
+// data/survey-schema.json has since been hand-corrected (placeholder titles and
+// options that were left unfixed in Fillout) and is the source of truth for the
+// PocketBase migration. This script will not overwrite it without --force; use
+// --out to write a fresh extract somewhere else and diff it by hand.
+//
 // Usage: FILLOUT_API_KEY=... node scripts/extract-fillout.mjs [formId]
+//                                  [--out <path>] [--force]
 
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, access } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
 const API_BASE = 'https://api.fillout.com/v1/api';
 const PUBLIC_BASE = 'https://forms.fillout.com/t';
-const OUT_FILE = resolve(process.cwd(), 'data/survey-schema.json');
+const DEFAULT_OUT = resolve(process.cwd(), 'data/survey-schema.json');
 
 // Widget types that are layout/content rather than a question.
 const CONTENT_TYPES = new Set([
@@ -242,8 +248,34 @@ function extractSection(step, index) {
   return section;
 }
 
+function parseArgs(argv) {
+  const options = { force: false, out: DEFAULT_OUT, formId: null };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--force') options.force = true;
+    else if (arg === '--out') options.out = resolve(process.cwd(), argv[++i] ?? '');
+    else if (!arg.startsWith('-')) options.formId = arg;
+    else throw new Error(`unknown flag: ${arg}`);
+  }
+  return options;
+}
+
+const exists = (path) => access(path).then(() => true, () => false);
+
 async function main() {
-  const formId = process.argv[2] ?? process.env.FILLOUT_FORM_ID;
+  const { force, out, formId: argFormId } = parseArgs(process.argv.slice(2));
+  const outFile = out;
+
+  // The checked-in schema carries manual corrections that this extract does not
+  // reproduce, so clobbering it silently would lose work.
+  if (!force && outFile === DEFAULT_OUT && (await exists(outFile))) {
+    throw new Error(
+      `${outFile} already exists and has hand-made corrections.\n` +
+        'Re-run with --force to overwrite it, or --out <path> to write elsewhere and diff.',
+    );
+  }
+
+  const formId = argFormId ?? process.env.FILLOUT_FORM_ID;
   let form = formId ? { formId } : null;
 
   if (!form) {
@@ -278,10 +310,10 @@ async function main() {
     sections,
   };
 
-  await mkdir(dirname(OUT_FILE), { recursive: true });
-  await writeFile(OUT_FILE, `${JSON.stringify(schema, null, 2)}\n`);
+  await mkdir(dirname(outFile), { recursive: true });
+  await writeFile(outFile, `${JSON.stringify(schema, null, 2)}\n`);
 
-  console.log(`Wrote ${OUT_FILE}`);
+  console.log(`Wrote ${outFile}`);
   console.log(`  ${sections.length} sections, ${allQuestions.length} questions, ${answerIds.size} answer fields`);
   if (missing.length) {
     console.warn(`  WARNING: ${missing.length} API question(s) not found in the layout: ${missing.join(', ')}`);
