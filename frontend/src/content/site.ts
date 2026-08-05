@@ -18,14 +18,9 @@ export const LANDING = {
   intro:
     'This is a community-run survey of web developers in Davao City and the wider Davao Region: students, freelancers, agency and product engineers, and anyone who ships for the web here. It runs once a year so we can see what actually changes.',
 
-  /**
-   * Why answering is worth the time. This is for the community first: better
-   * topics to cover, more people taking part, planning that can look further
-   * than the next meetup. Not a bargaining chip, and not a complaint about
-   * being missing from anyone else's survey.
-   */
+  /** Why answering is worth the time. See the framing rule in the project docs. */
   why: [
-    'It exists so the community has something concrete to work from. What people are building with, where they are in their careers and what they want more of is what shapes the topics events cover and how far ahead anyone can plan.',
+    'It exists so the community can see itself clearly. What people are actually building with, how they got into this, and what they want more of are all things everyone here has a hunch about and nobody has a number for.',
     'The results go out as open data. No login wall, no lead form, no report you have to request.',
   ],
 
