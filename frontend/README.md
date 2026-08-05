@@ -66,13 +66,13 @@ npm run dev        # http://localhost:5173
 alongside it and the app stays same-origin — no CORS setup.
 
 The backend ships with `"status": "draft"`, which renders a "not open yet"
-notice instead of the form. Flip `backend/schema/2025.json` to `"open"` to fill
+notice instead of the form. Flip `backend/schema/2026.json` to `"open"` to fill
 it in locally.
 
 | variable | default | purpose |
 |---|---|---|
 | `VITE_POCKETBASE_URL` | same origin | set only if the backend is hosted separately |
-| `VITE_SURVEY_EDITION` | `2025` | which edition this build collects |
+| `VITE_SURVEY_EDITION` | `2026` | which edition this build collects |
 | `VITE_FIREBASE_*` | unset | Firebase Analytics; see below. Unset means no analytics at all |
 
 ## Analytics

@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useSurveySchema } from '@/hooks/use-survey'
 
 /** Which edition this build collects for. */
-const EDITION = import.meta.env.VITE_SURVEY_EDITION || '2025'
+const EDITION = import.meta.env.VITE_SURVEY_EDITION || '2026'
 
 interface SurveySearch {
   step: number

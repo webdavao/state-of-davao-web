@@ -1,6 +1,6 @@
 import type { EditionSchema, Question } from '@/lib/survey-schema'
 
-// Sample questions for Storybook, one per type. Kept close to the real 2025
+// Sample questions for Storybook, one per type. Kept close to the real 2026
 // wording so stories show realistic label lengths and option counts — a matrix
 // with two short rows would not reveal the layout problems a six-row one does.
 //
@@ -58,7 +58,7 @@ export const consent: Question = {
   type: 'boolean',
   role: 'consent',
   title:
-    "I understand the purpose and consent to my anonymous data being used for the 'State of the Davao Web 2025' report.",
+    "I understand the purpose and consent to my anonymous data being used for the 'State of the Davao Web 2026' report.",
   required: true,
   lead: {
     title: 'Your Consent',
@@ -134,9 +134,9 @@ export const unknownType = {
 
 /** Two short steps, enough to exercise progress, validation and submit. */
 export const miniSchema: EditionSchema = {
-  edition: '2025',
-  version: '2025.2-storybook',
-  title: 'State of Davao Web 2025',
+  edition: '2026',
+  version: '2026.1-storybook',
+  title: 'State of Davao Web 2026',
   status: 'open',
   sections: [
     {
