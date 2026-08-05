@@ -1,6 +1,6 @@
 {
   "edition": "2026",
-  "version": "2026.2",
+  "version": "2026.3",
   "title": "State of Davao Web 2026",
   "status": "draft",
   "sections": [
@@ -258,19 +258,57 @@
           "options": [
             {
               "key": "onsite",
-              "label": "Fully On-site (working from an office in the Davao Region)"
+              "label": "Fully on-site"
             },
             {
               "key": "hybrid",
-              "label": "Hybrid (a mix of on-site and remote work)"
+              "label": "Hybrid (a mix of on-site and remote)"
             },
             {
-              "key": "remote_local",
-              "label": "Fully Remote (for a company based in the Davao Region)"
+              "key": "remote",
+              "label": "Fully remote"
             },
             {
-              "key": "remote_outside",
-              "label": "Fully Remote (for a company based outside of the Davao Region)"
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ],
+          "help": "Where you work from. The next question asks where your employer is based."
+        },
+        {
+          "key": "employer_location",
+          "type": "single_choice",
+          "title": "Where is your employer or main client based?",
+          "help": "Whoever pays you, wherever you happen to work from.",
+          "required": false,
+          "options": [
+            {
+              "key": "davao",
+              "label": "In the Davao Region"
+            },
+            {
+              "key": "philippines",
+              "label": "Elsewhere in the Philippines (Manila, Cebu, etc.)"
+            },
+            {
+              "key": "apac",
+              "label": "Abroad — Asia-Pacific (Singapore, Australia, Japan, etc.)"
+            },
+            {
+              "key": "north_america",
+              "label": "Abroad — North America"
+            },
+            {
+              "key": "europe",
+              "label": "Abroad — Europe"
+            },
+            {
+              "key": "other_abroad",
+              "label": "Abroad — elsewhere"
+            },
+            {
+              "key": "multiple",
+              "label": "Multiple places / it varies"
             },
             {
               "key": "not_working",
@@ -1042,6 +1080,36 @@
             {
               "key": "prefer_not_to_say",
               "label": "Prefer not to say"
+            }
+          ]
+        },
+        {
+          "key": "salary_currency",
+          "type": "single_choice",
+          "title": "What currency are you actually paid in?",
+          "help": "The question above asks for a peso figure; this tells us whether it started as pesos.",
+          "required": false,
+          "allowOther": true,
+          "options": [
+            {
+              "key": "php",
+              "label": "Philippine peso (PHP)"
+            },
+            {
+              "key": "usd",
+              "label": "US dollar (USD)"
+            },
+            {
+              "key": "eur",
+              "label": "Euro (EUR)"
+            },
+            {
+              "key": "sgd",
+              "label": "Singapore dollar (SGD)"
+            },
+            {
+              "key": "aud",
+              "label": "Australian dollar (AUD)"
             }
           ]
         },
