@@ -29,7 +29,7 @@ export function SurveyHeader() {
             aria-label="Leave the survey, back to webDavao"
             className="shrink-0 rounded-sm focus-visible:ring-3 focus-visible:ring-banner-foreground/40 focus-visible:outline-none"
           >
-            <Wordmark className="h-5" onDark />
+            <Wordmark className="h-5" tone="deep" />
           </Link>
           <ThemeToggle onDark />
         </div>

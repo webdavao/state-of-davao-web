@@ -39,7 +39,7 @@ hold the palette in oklch; the source hexes are:
 | | |
 |---|---|
 | `#F0FFEF` mint | `--secondary`, `--muted`, `--accent` |
-| `#44955B` green | `--ring`, and `--primary` brightened for dark |
+| `#44955B` green | `--ring`, `--hero`, and `--primary` brightened for dark |
 | `#16321D` deep | `--primary` (light), `--banner` (both) |
 | `#F9C75C` gold | `--brand` |
 | `#FBFFF8` paper | `--background` (light) |
@@ -54,8 +54,15 @@ Two of those slots are easy to get wrong:
   segment of the progress bar, where it marks where you are.
 - **The green band is `--banner`, not `--primary`.** `--primary` inverts to a
   bright green in dark mode, which would glow across the top of every step.
-  `--banner` is the deep green in both themes, and the navbar, the landing hero
-  and the progress segments all sit on it.
+  `--banner` is the deep green in both themes; the survey header and its
+  progress segments sit on it.
+- **`--hero` is the main green, darkened.** The landing hero uses the `#44955B`
+  swatch stepped down to `oklch(0.54 …)`. At the exact swatch, white text lands
+  at 3.64:1 — enough for the 48px title, short of the 4.5:1 that the tagline and
+  the facts row need. Restore the exact value only if the hero loses everything
+  under 24px.
+- **Do not dim text on either green with an opacity utility.** It is what took
+  the hero under AA in the first place; differentiate with size and weight.
 
 Headings run at Medium, not at the ExtraBold the brand specimen shows. Alan
 Sans at 800 is right for a specimen page and shouty across six steps of a form;
