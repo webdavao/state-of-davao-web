@@ -19,7 +19,8 @@ interface SurveyProgressProps {
  * between nodes is what keeps a thirteen-question step from freezing: nodes
  * mark the sections, the fill marks progress inside the one you are on.
  *
- * It shows no counts. Progress feedback helps when it encourages and hurts
+ * It shows no counts and no section names. Progress feedback helps when it
+ * encourages and hurts
  * when it quantifies what is outstanding — and on an instrument where nearly
  * every question is optional, "0 of 12 answered" reads as a debt and
  * contradicts the line above it saying you may skip anything. The fill still
@@ -33,17 +34,16 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
     total,
   })
   const currentIndex = Math.min(Math.max(index, 0), sections.length - 1)
-  const current = sections[currentIndex]
 
   return (
     <div className="grid gap-2">
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        {/* One string: the browser tests wait on it to know a step changed. */}
-        <span className="shrink-0 font-heading font-bold tabular-nums">
-          Step {index + 1} of {sections.length}
-        </span>
-        <span className="truncate text-banner-foreground/70">{current?.title}</span>
-      </div>
+      {/* No section name here: the step's h1 is directly below it, so this
+          would print the title twice — and a long one would then have to
+          truncate in a bar it does not fit. The tests wait on this string to
+          know a step actually changed. */}
+      <p className="text-sm font-heading font-bold tabular-nums">
+        Step {index + 1} of {sections.length}
+      </p>
 
       <div
         role="progressbar"

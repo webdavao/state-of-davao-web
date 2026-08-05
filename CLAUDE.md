@@ -266,6 +266,9 @@ is the ceiling on what the report can claim.
 - **The section list belongs on the landing page, not in the form.** It is
   read once, before committing, where knowing the shape of the thing helps.
   Repeating it under the rail on every step is an itinerary nobody re-reads.
+- **A section is named once per step, by its `h1`.** The rail carries position
+  only. Naming it in the bar as well prints the title twice a few pixels apart,
+  and forces a long one to truncate in a place it cannot wrap.
 - **Selection markers are the brand atom** — a circle crossed by a bar, the
   globe from the durian and the wordmark. Round for one-of, square for
   many-of; the motif never overrides that, because shape is how a respondent
