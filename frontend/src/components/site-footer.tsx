@@ -10,7 +10,7 @@ import { CREDIT } from '@/content/site'
  */
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-border/60">
+    <footer className="mt-12 border-t border-border/60">
       <div className="mx-auto grid w-full max-w-5xl gap-5 px-4 py-7">
         <div className="flex items-center gap-3">
           <span className="text-xs text-muted-foreground">{CREDIT.lead}</span>
@@ -31,7 +31,10 @@ export function SiteFooter() {
               Anonymous. No account, no IP address, and no user agent is stored with your answers.
             </span>
           </p>
-          <p>Results published as open data.</p>
+          <div className="grid gap-1 sm:text-right">
+            <p>Results published as open data.</p>
+            <p>Your progress is saved in this browser only.</p>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { ArrowRight, Clock, Database, Lock, SkipForward } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 
 import { WebDavaoLogo, Wordmark } from '@/components/brand/wordmark'
 import { ThemeToggle } from '@/components/theme-toggle'
@@ -13,8 +13,8 @@ import { Button } from '@/components/ui/button'
 import { CREDIT, ESTIMATED_TIME, LANDING, TAGLINE } from '@/content/site'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
 import { useSurveySchema } from '@/hooks/use-survey'
-import { allQuestions } from '@/lib/answers'
 import { EDITION } from '@/lib/edition'
+import { cn } from '@/lib/utils'
 import type { EditionSchema } from '@/lib/survey-schema'
 
 export const Route = createFileRoute('/')({
@@ -65,6 +65,15 @@ function LandingPage() {
   return <OpenEdition schema={schema} />
 }
 
+function Rail({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('absolute left-1/2 w-px -translate-x-1/2 bg-primary/25', className)}
+    />
+  )
+}
+
 /** A closed or unreachable edition still gets the brand, just no hero. */
 function Bare({ children }: { children: ReactNode }) {
   return (
@@ -82,21 +91,6 @@ function Bare({ children }: { children: ReactNode }) {
 
 function OpenEdition({ schema }: { schema: EditionSchema }) {
   const track = useAnalytics()
-  const questions = allQuestions(schema)
-  const required = questions.filter((question) => question.required).length
-
-  const facts = [
-    { icon: Clock, label: `About ${ESTIMATED_TIME}` },
-    {
-      icon: SkipForward,
-      label:
-        required === questions.length
-          ? `${questions.length} questions`
-          : `${questions.length} questions, ${required === 1 ? 'one is' : `${required} are`} required`,
-    },
-    { icon: Lock, label: 'Anonymous' },
-    { icon: Database, label: 'Open data' },
-  ]
 
   // Gold, not the deep green primary: the CTA has to carry against a hero in
   // that same green. It also separates "start" from the form's own Next.
@@ -120,12 +114,12 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
       {/* The hero owns the top edge — no navbar above it. The wordmark sits
           inside it as brand rather than as chrome. */}
       <section className="bg-hero text-hero-foreground">
-        <div className="mx-auto grid w-full max-w-3xl gap-7 px-4 pt-5 pb-14 sm:pb-20">
+        <div className="mx-auto grid w-full max-w-3xl gap-5 px-4 pt-3 pb-8 sm:pb-10">
           <div className="flex justify-end">
             <ThemeToggle onDark />
           </div>
 
-          <div className="mt-6 grid gap-5 sm:mt-10">
+          <div className="grid gap-3">
             {/* The lockup is the title — it carries the name and the edition,
                 so setting both as type as well would say it twice. The h1 is
                 real: screen readers get the alt as its text. */}
@@ -135,23 +129,14 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
             <p className="max-w-xl text-lg text-hero-foreground/90 text-pretty">{TAGLINE}</p>
           </div>
 
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-hero-foreground/90">
-            {facts.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-1.5">
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
-                {label}
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {start}
-            <p className="text-sm text-hero-foreground/90">No account needed.</p>
+            <p className="text-sm text-hero-foreground/90">Takes {ESTIMATED_TIME}.</p>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto grid w-full max-w-3xl gap-12 px-4 py-12 sm:py-16">
+      <div className="mx-auto grid w-full max-w-3xl gap-10 px-4 pt-8 pb-8 sm:pb-10">
         <section className="grid gap-4 text-base leading-relaxed">
           <p>{LANDING.intro}</p>
           {LANDING.why.map((line) => (
@@ -177,24 +162,44 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           </div>
         </section>
 
-        {/* Total length made concrete: a better answer to "how long is this
-            really" than a progress bar can give once you are already inside. */}
         <section aria-labelledby="whats-inside" className="grid gap-4">
           <h2 id="whats-inside" className="font-heading text-lg font-semibold">
             What it asks about
           </h2>
-          <ol className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ol className="grid">
             {schema.sections.map((section, index) => (
-              <li key={section.key} className="flex items-baseline gap-3 px-4 py-3 text-sm">
-                <span className="w-4 shrink-0 font-heading font-bold tabular-nums text-primary">
-                  {index + 1}
-                </span>
-                <span className="flex-1 font-medium">{section.title}</span>
-                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {section.questions.length === 1
-                    ? '1 question'
-                    : `${section.questions.length} questions`}
-                </span>
+              <li
+                key={section.key}
+                className="grid grid-cols-[1.25rem_1fr] gap-x-3 pb-5 last:pb-0"
+              >
+                <div className="relative">
+                  {index > 0 && <Rail className="top-0 h-[0.8125rem]" />}
+                  {/* -bottom-5: this column is a grid item, so bottom-0 stops
+                      above the li's pb-5 and breaks the rail between nodes. */}
+                  {index < schema.sections.length - 1 && (
+                    <Rail className="top-[0.8125rem] -bottom-5" />
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-[0.5rem] left-1/2 size-2.5 -translate-x-1/2 rounded-full border-2 border-primary bg-background"
+                  />
+                </div>
+
+                <div className="grid gap-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <h3 className="font-heading font-semibold">{section.title}</h3>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {section.questions.length === 1
+                        ? '1 question'
+                        : `${section.questions.length} questions`}
+                    </span>
+                  </div>
+                  {LANDING.sectionBlurbs[section.key] && (
+                    <p className="text-sm text-muted-foreground text-pretty">
+                      {LANDING.sectionBlurbs[section.key]}
+                    </p>
+                  )}
+                </div>
               </li>
             ))}
           </ol>
@@ -204,9 +209,11 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           <h2 id="the-promises" className="font-heading text-lg font-semibold">
             Before you start
           </h2>
+          {/* content-start, or the shorter card's rows stretch to the taller
+              one and its body floats away from its title. */}
           <dl className="grid gap-5 sm:grid-cols-2">
             {LANDING.promises.map((promise) => (
-              <div key={promise.title} className="grid gap-1.5">
+              <div key={promise.title} className="grid content-start gap-1.5">
                 <dt className="text-sm font-medium">{promise.title}</dt>
                 <dd className="text-sm leading-relaxed text-muted-foreground">{promise.body}</dd>
               </div>
