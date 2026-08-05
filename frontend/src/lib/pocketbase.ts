@@ -8,10 +8,16 @@ import type {
   SubmitResult,
 } from './survey-schema'
 
-// Empty base URL means same origin, which is what both deployments look like:
-// in dev Vite proxies /api to PocketBase, and in production PocketBase serves
-// the built app itself. Override for a separately hosted backend.
-export const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL || '')
+// "/" means same origin, which is what both deployments look like: in dev Vite
+// proxies /api to PocketBase, and in production PocketBase serves the built app
+// itself. Override for a separately hosted backend.
+//
+// It must be "/" and not "": the SDK only treats a base URL as origin-relative
+// when it starts with a slash. Given "" it appends window.location.pathname
+// instead, so a request from /survey goes to /survey/api/... — which the SPA
+// fallback answers with index.html, and the app decides the edition is not
+// open. Harmless while every page lived at /, and invisible until one did not.
+export const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL || '/')
 
 /**
  * A failed submission, with the backend's per-question reasons unwrapped.

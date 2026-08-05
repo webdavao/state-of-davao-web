@@ -1,7 +1,15 @@
 import { expect, test } from '@playwright/test'
 
 import { answersFor } from './lib/backend'
-import { advance, allQuestions, fetchSchema, gotoSurvey, latestResponseId, watchErrors } from './lib/survey'
+import {
+  advance,
+  allQuestions,
+  fetchSchema,
+  gotoSurvey,
+  latestResponseId,
+  questionError,
+  watchErrors,
+} from './lib/survey'
 import type { Schema } from './lib/survey'
 
 /**
@@ -82,7 +90,7 @@ test('stores write-ins from both control types', async ({ page }) => {
   const priorities = page.locator('#q-job_priorities')
   for (let i = 0; i < 2; i++) await priorities.getByRole('checkbox').nth(i).check()
   await page.getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByText('Choose exactly 3.')).toBeVisible()
+  await expect(questionError(page, 'job_priorities')).toHaveText('Choose exactly 3.')
   await priorities.getByRole('checkbox').nth(2).check()
 
   for (let i = 3; i < schema.sections.length; i++) {

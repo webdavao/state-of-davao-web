@@ -51,6 +51,9 @@ export function selectionCount(q: Question): number {
   return Math.min(want, q.options?.length ?? 0)
 }
 
+/** The form. `/` is the landing page that leads to it. */
+export const SURVEY_PATH = '/survey'
+
 /**
  * Opens the survey and waits until it has actually rendered.
  *
@@ -59,10 +62,22 @@ export function selectionCount(q: Question): number {
  * against an empty page and silently skips every question.
  */
 export async function gotoSurvey(page: Page, schema: Schema) {
-  await page.goto('/')
+  await page.goto(SURVEY_PATH)
   await page
     .locator(`#q-${schema.sections[0].questions[0].key}`)
     .waitFor({ state: 'visible', timeout: 15_000 })
+}
+
+/**
+ * The message under a question that failed validation. Scoped by id, not
+ * matched by text: a failed step prints the same sentence in the summary too.
+ */
+export function questionError(page: Page, key: string) {
+  return page.locator(`#${key}-error`)
+}
+
+export function errorSummary(page: Page) {
+  return page.getByRole('alert').filter({ hasText: 'needs attention' })
 }
 
 export interface FillOptions {
@@ -85,7 +100,9 @@ export async function fillSection(page: Page, section: Section, opts: FillOption
     else if (q.type === 'multi_choice') {
       const want = selectionCount(q)
       for (let i = 0; i < want; i++) await scope.getByRole('checkbox').nth(i).check()
-    } else if (q.type === 'scale') await scope.getByRole('button').first().click()
+    }
+    // A scale is a radio group, not a row of toggle buttons.
+    else if (q.type === 'scale') await scope.getByRole('radio').first().check()
     else if (q.type === 'matrix') {
       for (const row of q.rows ?? []) {
         await scope.locator(`input[name="${q.key}-${row.key}"]`).first().check()

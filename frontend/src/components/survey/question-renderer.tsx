@@ -1,6 +1,9 @@
+import { Check } from 'lucide-react'
+
 import { Prose } from '@/components/prose'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Label } from '@/components/ui/label'
+import { isBlank } from '@/lib/answers'
 import type { AnswerValue, Question } from '@/lib/survey-schema'
 
 import { getFieldRenderer } from './fields'
@@ -13,15 +16,19 @@ interface QuestionRendererProps {
   otherText?: string
   onOtherChange?: (text: string | undefined) => void
   error?: string
+  /** Position within the step, 1-based. Omitted outside a stepped form. */
+  number?: number
+  /** How many questions the step is showing. */
+  total?: number
 }
 
 /**
- * Renders one question: the chrome every question shares (lead, label, help,
- * error) plus whichever control the question's type maps to.
+ * The chrome every question shares — position, label, help, answered state,
+ * error — plus whichever control its type maps to. A field component only
+ * implements the input.
  *
- * Field components only render their control — labelling, help text and error
- * wiring live here so all eight types stay consistent and a new type only has
- * to implement the input itself.
+ * The `lead` block is not rendered here: it marks a sub-topic boundary, so
+ * `QuestionGroup` renders it once for the run of questions it opens.
  */
 export function QuestionRenderer({
   question,
@@ -30,21 +37,40 @@ export function QuestionRenderer({
   otherText,
   onOtherChange,
   error,
+  number,
+  total,
 }: QuestionRendererProps) {
   const renderer = getFieldRenderer(question.type)
 
   const errorId = error ? `${question.key}-error` : undefined
   const helpId = question.help ? `${question.key}-help` : undefined
   const describedBy = [errorId, helpId].filter(Boolean).join(' ') || undefined
+  const answered = !isBlank(value)
+  // "1 / 1" is noise: on a one-question step the position is not in doubt.
+  const showNumber = number !== undefined && (total ?? 0) > 1
 
   return (
-    <div className="grid gap-3 scroll-mt-24" id={`q-${question.key}`}>
-      {question.lead && (
-        <div className="mt-2 border-t pt-6 first:mt-0 first:border-0 first:pt-0">
-          {question.lead.title && (
-            <h3 className="font-heading text-lg font-semibold">{question.lead.title}</h3>
+    // scroll-mt clears the sticky progress bar, which a question jumped to
+    // from the error summary would otherwise land under.
+    <div className="grid scroll-mt-28 gap-3" id={`q-${question.key}`}>
+      {(showNumber || answered) && (
+        <div className="flex items-center justify-between gap-3">
+          {showNumber && (
+            <p className="text-xs font-medium text-muted-foreground tabular-nums">
+              <span className="sr-only">Question </span>
+              {number}
+              <span aria-hidden="true"> / </span>
+              <span className="sr-only"> of </span>
+              {total}
+            </p>
           )}
-          {question.lead.body && <Prose className="mt-2">{question.lead.body}</Prose>}
+          {/* Without this, a skipped question and a missed one look alike. */}
+          {answered && (
+            <p className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+              <Check aria-hidden="true" className="size-3.5" />
+              <span className="sr-only">Answered</span>
+            </p>
+          )}
         </div>
       )}
 
@@ -78,14 +104,15 @@ export function QuestionRenderer({
           otherText={otherText}
           onOtherChange={onOtherChange}
           describedBy={describedBy}
+          invalid={Boolean(error)}
         />
       ) : (
         // The schema is served at runtime and can name a type this build does
         // not know. Say so plainly rather than crashing the whole step.
         <Alert variant="destructive">
           <AlertDescription>
-            This question can’t be shown in your browser yet. Please refresh, or
-            skip ahead and let us know if it keeps happening.
+            This question can’t be shown in your browser yet. Please refresh, or skip ahead and let
+            us know if it keeps happening.
           </AlertDescription>
         </Alert>
       )}

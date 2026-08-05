@@ -2,10 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="An anonymous survey of how we build for the web in Davao." />
-    <title>State of Davao Web 2025</title>
+
+    <title>State of Davao Web 2026</title>
+    <meta
+      name="description"
+      content="An open data survey of the developer community in Davao City and the Davao Region. Takes about 10-15 minutes, almost every question is optional, and the results are published openly."
+    />
+
+    <!-- The survey recruits through shared links, so the unfurl is the first
+         thing most respondents see of it. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="State of Davao Web" />
+    <meta property="og:title" content="State of Davao Web 2026" />
+    <meta
+      property="og:description"
+      content="An open data survey of the developer community in Davao. About 10-15 minutes, almost every question optional, results published openly."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="State of Davao Web 2026" />
+    <meta
+      name="twitter:description"
+      content="An open data survey of the developer community in Davao. About 10-15 minutes, almost every question optional, results published openly."
+    />
+
+    <meta property="og:image" content="/brand/og.png" />
+    <meta name="twitter:image" content="/brand/og.png" />
+
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBFFF8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1710" />
+
+    <script>
+      // Applies the stored theme before first paint, or the page renders light
+      // and flips. Mirrors applyTheme() in src/lib/theme.ts.
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('sod:theme')
+          var dark =
+            stored === 'dark' ||
+            ((stored === null || stored === 'system') &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+        } catch (e) {
+          // Storage blocked. Light is a fine default.
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

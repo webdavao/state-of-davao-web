@@ -1,6 +1,6 @@
 {
   "edition": "2026",
-  "version": "2026.4",
+  "version": "2026.6",
   "title": "State of Davao Web 2026",
   "status": "draft",
   "sections": [
@@ -111,7 +111,7 @@
           "key": "learned_to_code",
           "type": "multi_choice",
           "title": "How did you learn to code?",
-          "help": "Check all that apply — most people take more than one path.",
+          "help": "Check all that apply. Most people take more than one path.",
           "required": false,
           "options": [
             {
@@ -1160,7 +1160,7 @@
     {
       "key": "community",
       "title": "Our Davao Community (The \"Where\")",
-      "description": "This final section is all about us—the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem.",
+      "description": "This final section is all about us, the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of webDavao and help us understand how we can grow together as an ecosystem.",
       "questions": [
         {
           "key": "community_health_rating",
@@ -1263,7 +1263,7 @@
         {
           "key": "desired_community_support",
           "type": "multi_choice",
-          "title": "What kind of events, content, or support would you like to see more of from communities like PWA Pilipinas Davao?",
+          "title": "What kind of events, content, or support would you like to see more of from communities like webDavao?",
           "help": "Check all that apply",
           "required": false,
           "options": [
@@ -1301,7 +1301,7 @@
         {
           "key": "stay_or_leave",
           "type": "long_text",
-          "title": "What would make you stay in Davao — or what would make you leave?",
+          "title": "What would make you stay in Davao, or what would make you leave?",
           "help": "Answer whichever half applies to you.",
           "required": false
         },
@@ -1323,12 +1323,12 @@
           "key": "heard_about",
           "type": "single_choice",
           "title": "How did you hear about this survey?",
-          "help": "This helps us understand who the survey reached — and, just as importantly, who it did not.",
+          "help": "This helps us understand who the survey reached, and just as importantly, who it did not.",
           "required": true,
           "options": [
             {
               "key": "pwa_davao",
-              "label": "PWA Pilipinas Davao (Facebook page, event, or chat)"
+              "label": "webDavao (Facebook page, event, or chat)"
             },
             {
               "key": "friend_colleague",
@@ -1382,6 +1382,6 @@
   ],
   "closing": {
     "title": "You're All Set! Thank You.",
-    "body": "Daghang salamat! Your time and insights are what make this entire project possible.\n\nBy completing this survey, you've contributed to Davao's first open data developer report. You have played a direct role in creating a clearer picture of our local tech scene, helping us all move the Davao web ecosystem forward.\n\nStay updated on the report's release and join us at our next event by following [PWA Pilipinas Davao](https://www.facebook.com/pwapilipinasdavao).\n\nWe look forward to sharing the results with you!\n\n#StateOfDavaoWeb2026 #PWAPilipinasDavao"
+    "body": "Daghang salamat! Your time and insights are what make this entire project possible.\n\nBy completing this survey, you've contributed to Davao's first open data developer report. You have played a direct role in creating a clearer picture of our local tech scene, helping us all move the Davao web ecosystem forward.\n\nStay updated on the report's release and join us at our next event by following [webDavao](https://www.facebook.com/pwapilipinasdavao).\n\nWe look forward to sharing the results with you!\n\n#StateOfDavaoWeb2026 #webDavao"
   }
 }

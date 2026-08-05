@@ -54,6 +54,12 @@ a question is a backend edit. Adding a question *type* means a new component in
 and the matching rule in both validators; the registry is a total record over
 `QuestionType`, so a missing entry is a build error.
 
+**A `lead` opens a group, not just a heading.** `groupByLead` folds a section at
+every `lead` and `QuestionGroup` renders each run as its own card, which is what
+lets a thirteen-question step read as three short ones. The consequence is that
+a partly-marked section files its unmarked questions under whichever heading
+came last — so if a section changes topic, give the new topic a `lead`.
+
 **Validation lives in two places by design.** `frontend/src/lib/answers.ts`
 mirrors `backend/pb_hooks/lib/survey.js` so problems surface on the step where
 they were made; the server remains the authority. Change a rule in one and you
@@ -64,6 +70,29 @@ generates the react-hook-form resolver from the schema by delegating to
 **Write-in keys use `__`, not `.`** — `languages__other`. react-hook-form reads
 a dot as a nested path, and `languages.other` written onto an array answer is
 silently dropped.
+
+## Comments
+
+Comment the surprising, not the visible. A comment earns its place when it
+records something the code cannot: a constraint from outside the file, a trap
+that will otherwise be rediscovered the expensive way, or why the obvious
+simpler version does not work. Anything else is noise, and noise goes stale
+without anyone noticing.
+
+- **Do not restate the code.** `// clear the draft` above `clearDraft()` is the
+  same fact twice, and only one copy gets updated.
+- **Do not narrate the design.** Rationale that governs more than one file
+  belongs in this file or a README, once. At a call site it is a paragraph
+  nobody reads and everybody has to scroll past.
+- **One line is usually enough.** A four-line preamble over a six-line function
+  normally means the function or its name is wrong.
+- **Keep the ones that cost debugging time.** Every entry in the gotchas
+  sections below is worth a short comment at the site as well.
+- **Docblocks are for the non-obvious contract** — what a caller must know and
+  cannot see from the signature. A `/** Renders a button. */` on `Button` is not
+  documentation.
+
+This is a rule for new and edited code. Do not sweep the existing tree for it.
 
 ## Writing survey questions
 
@@ -139,6 +168,24 @@ expensive way; apply them to every question added or reworded.
 anonymity measurably increase disclosure on sensitive items. Weakening the
 promise weakens the salary data along with it.
 
+**No em-dashes in respondent-facing sentences.** House style. Use a colon, a
+comma or a full stop instead. It covers prose a respondent reads, in
+`backend/schema/*.json` and `frontend/src/content/site.ts` alike. Option
+labels are exempt, where a dash is a separator rather than punctuation
+("Abroad — Europe"), and so are code comments.
+
+**The survey is for the community first.** The case made to a respondent is
+that the community gets to see itself clearly, and that the results are open
+for anyone to use. Do not frame it as leverage in a salary negotiation, as a
+pitch for the region, or as a complaint about Davao being absent from other
+people's surveys.
+
+**Do not put the organisers' reasons in respondent-facing copy.** Better topics
+for events, more participants, planning further ahead: all real, all internal.
+On the landing page they tell a respondent the data is for somebody else's
+roadmap, which is the same problem as the salary-negotiation framing wearing a
+friendlier face.
+
 **Freeze wording once an edition opens.** Reword after responses exist and the
 change is indistinguishable from real year-over-year movement. Keys preserve
 *linkage* across editions; they cannot preserve *comparability*. Get the
@@ -210,8 +257,63 @@ PocketBase also capitalises the message and appends a period, so assert on
 stories stub `fetch`. Prefer adding a story over walking the form to reach a
 state.
 
+## Frontend layout and flow
+
+The presentation rules are as evidence-driven as the question rules, and for the
+same reason: on a voluntary anonymous survey, who answers and how far they get
+is the ceiling on what the report can claim.
+
+- **`/` is the landing page, `/survey` is the form.** The stated length, the
+  "almost everything is optional" line and the anonymity promise live on the
+  landing page because that is where the decision to start is made — stated
+  length measurably moves whether people begin (Crawford, Couper & Lamias 2001).
+  Keep the length there in step with what the consent section says; two
+  different numbers discredit both.
+- **Section per step, scroll within it.** Scrolling beats paging on mobile
+  (Mavletova & Couper 2014) and costs nothing on desktop (Peytchev et al. 2006).
+  Do not turn this into one question per screen.
+- **The progress rail is question-weighted, and shows no counts.**
+  `stepProgress` gives each section a fixed share and fills the current one as
+  questions are answered. A bar that jumps for a single checkbox and then
+  freezes through thirteen questions is worse than none — constant indicators
+  do not reduce drop-off, and only fast-to-slow ones do (Villar, Callegaro &
+  Yang 2013). But it never prints how many are outstanding: progress feedback
+  helps when it encourages and hurts when it quantifies what is left, and on an
+  instrument where nearly everything is optional a count reads as a quota.
+  Motion, not numbers.
+- **The section list belongs on the landing page, not in the form.** It is
+  read once, before committing, where knowing the shape of the thing helps.
+  Repeating it under the rail on every step is an itinerary nobody re-reads.
+- **A section is named once per step, by its `h1`.** The rail carries position
+  only. Naming it in the bar as well prints the title twice a few pixels apart,
+  and forces a long one to truncate in a place it cannot wrap.
+- **Selection markers are the brand atom** — a circle crossed by a bar, the
+  globe from the durian and the wordmark. Round for one-of, square for
+  many-of; the motif never overrides that, because shape is how a respondent
+  knows whether a second pick replaces the first.
+- **Tap targets are 44px, floor 24px.** WCAG 2.2 SC 2.5.8 requires 24×24 CSS px
+  at AA. A bare 16px radio in a table cell fails it, which is why the matrix
+  makes the whole cell the label.
+- **Drafts are offered, never restored silently.** See `lib/draft.ts`. Device
+  only, discarded on a schema `version` change, cleared on submit.
+- **Copy that is not a question lives in `frontend/src/content/site.ts`.** The
+  schema stays a pure question definition; the landing and closing prose does
+  not need a backend deploy.
+- **Brand colour and type come from the tokens, never from a literal.** The
+  palette, the two slots that are easy to misuse (`--brand`, `--banner`) and the
+  `public/brand/` asset paths are in `frontend/README.md`. Fonts are
+  self-hosted; a Google Fonts CDN request would carry the respondent's IP to a
+  third party.
+- **`index.css` carries no comments.** It is a list of values; anything worth
+  saying about them goes in `frontend/README.md`.
+
 ## Frontend gotchas
 
+- **The PocketBase base URL must be `"/"`, never `""`.** The SDK treats a base
+  URL as origin-relative only when it starts with a slash; given `""` it appends
+  `window.location.pathname`, so a call from `/survey` goes to `/survey/api/...`
+  and the SPA fallback answers with `index.html`. It looks like "the edition is
+  not open" and it only appears once a second route exists.
 - **shadcn's `Label` is `flex items-center gap-2`.** Two children become two flex
   items, so a trailing required-asterisk gets pushed to the far end of a wrapped
   label. Wrap title and asterisk in one `<span>`.
@@ -249,3 +351,10 @@ Two traps worth knowing, both of which cost real debugging time here:
 - **A stale server survives a killed run.** Playwright's `reuseExistingServer`
   is off for the API config for that reason; an orphan on the port serves an old
   module graph and the failure looks exactly like a code regression.
+- **A draft survives a second `gotoSurvey()` in one test.** Opening the survey
+  again after part-filling it lands on the resume prompt, and the failure reads
+  as "the page never rendered". Contexts are per-test, so clear `localStorage`
+  only when one test opens the form twice.
+- **A failed step prints each problem twice** — in the summary and under the
+  question. Use `questionError()` / `errorSummary()` from `tests/lib/survey.ts`
+  rather than matching the message text, which is now ambiguous.

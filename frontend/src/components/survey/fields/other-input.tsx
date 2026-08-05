@@ -28,8 +28,7 @@ export function OtherInput({
       placeholder="Please specify"
       aria-label="Other, please specify"
       onChange={(e) => onChange(e.target.value || undefined)}
-      // Indented to read as belonging to the option above it.
-      className="ml-7 w-[calc(100%-1.75rem)]"
+      className="w-full"
     />
   )
 }

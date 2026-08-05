@@ -19,6 +19,8 @@ export interface FieldProps {
   onOtherChange?: (text: string | undefined) => void
   /** ids of the help and error text, for aria-describedby on the control. */
   describedBy?: string
+  /** Failed validation. Becomes `aria-invalid` on the control. */
+  invalid?: boolean
 }
 
 export type FieldComponent = ComponentType<FieldProps>
