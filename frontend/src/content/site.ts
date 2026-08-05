@@ -7,7 +7,7 @@
  * numbers give a respondent reason to trust neither, and the schema's wording
  * is the frozen side. Re-time it when the question count moves.
  */
-export const ESTIMATED_TIME = '10-15 minutes'
+export const ESTIMATED_TIME = '15 minutes'
 
 export const REPORT_PROMISE =
   'Every answer becomes part of a public, anonymised dataset and a written report, both free for anyone to read, quote and re-analyse.'
