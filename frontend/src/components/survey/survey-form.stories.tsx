@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
 
 import { resetAnalytics, setAnalyticsProvider } from '@/lib/analytics'
+import { clearDraft, writeDraft } from '@/lib/draft'
 import type { EditionSchema } from '@/lib/survey-schema'
 
 import { SurveyForm } from './survey-form'
 import { miniSchema } from './__fixtures__/questions'
 
 type SubmitOutcome = 'accepts' | 'rejects' | 'fails'
+
+/** Whether the browser already holds a part-finished response. */
+type DraftState = 'none' | 'saved'
 
 /**
  * Answers the submit call so the whole flow runs with no backend.
@@ -55,6 +59,34 @@ interface HarnessProps {
   outcome: SubmitOutcome
   /** Step to open on. */
   initialStep: number
+  /** What is sitting in localStorage when the story opens. */
+  draft: DraftState
+}
+
+/**
+ * Puts localStorage into the state the story is about, before the form reads
+ * it.
+ *
+ * Storybook shares one origin across every story, so a draft written by one
+ * would otherwise greet the next with a resume prompt — and the stories that
+ * walk the form would be answering a question they never meant to ask. A
+ * useState initialiser runs in the parent's render, which is the last moment
+ * before SurveyForm looks.
+ */
+function useSeededDraft(schema: EditionSchema, state: DraftState) {
+  useState(() => {
+    if (state === 'saved') {
+      writeDraft(schema.edition, {
+        version: schema.version,
+        step: 1,
+        answers: { consent: true, experience_years: '3_5' },
+        savedAt: Date.now() - 45 * 60_000,
+      })
+    } else {
+      clearDraft(schema.edition)
+    }
+    return null
+  })
 }
 
 interface CapturedEvent {
@@ -79,7 +111,8 @@ function useCapturedAnalytics() {
   return events
 }
 
-function Harness({ schema, outcome, initialStep }: HarnessProps) {
+function Harness({ schema, outcome, initialStep, draft }: HarnessProps) {
+  useSeededDraft(schema, draft)
   useStubbedSubmit(outcome)
   const events = useCapturedAnalytics()
   // The real app keeps this in the URL; a story holds it locally so the
@@ -111,7 +144,7 @@ function Harness({ schema, outcome, initialStep }: HarnessProps) {
 const meta = {
   title: 'Survey/SurveyForm',
   component: Harness,
-  args: { schema: miniSchema, outcome: 'accepts', initialStep: 0 },
+  args: { schema: miniSchema, outcome: 'accepts', initialStep: 0, draft: 'none' },
   argTypes: {
     outcome: {
       control: 'inline-radio',
@@ -119,6 +152,11 @@ const meta = {
       description: 'How the stubbed backend answers Submit',
     },
     initialStep: { control: { type: 'number', min: 0, max: 2 } },
+    draft: {
+      control: 'inline-radio',
+      options: ['none', 'saved'],
+      description: 'What is already in localStorage for this edition',
+    },
   },
 } satisfies Meta<typeof Harness>
 
@@ -142,3 +180,21 @@ export const ServerRejects: Story = { args: { outcome: 'rejects', initialStep: 2
 
 /** A transport failure, which has no per-question detail to show. */
 export const SubmitFails: Story = { args: { outcome: 'fails', initialStep: 2 } }
+
+/**
+ * Coming back to a part-finished response.
+ *
+ * The draft is offered rather than restored: someone returning to start fresh,
+ * or on a shared machine, should not find the form already filled in with
+ * answers that may not be theirs. Continue restores and jumps to the saved
+ * step; Start over deletes it.
+ */
+export const ResumesADraft: Story = { args: { draft: 'saved' } }
+
+/**
+ * The step that fails validation.
+ *
+ * Press Next without ticking consent: the summary appears above the question,
+ * takes focus, and links to the problem rather than only scrolling to it.
+ */
+export const ValidationSummary: Story = { args: { initialStep: 0 } }

@@ -8,21 +8,66 @@ src/
   lib/pocketbase.ts                 the PocketBase client and the three API calls
   lib/answers.ts                    visibility + validation, mirroring the server
   lib/survey-resolver.ts            schema -> react-hook-form resolver
+  lib/edition.ts                    which edition this build collects
+  lib/draft.ts                      the part-finished response, kept on device
+  lib/progress.ts                   how far through the survey somebody is
+  lib/question-groups.ts            folds a section on its `lead` boundaries
+  lib/theme.ts                      light / dark / system
+  content/site.ts                   copy that is not a question
   hooks/use-survey.ts               React Query hooks
   components/survey/
-    survey-form.tsx                 steps, progress, submit
+    survey-form.tsx                 steps, submit, draft persistence
+    survey-progress.tsx             sticky step header and segmented bar
+    question-group.tsx              one sub-topic within a step
     question-renderer.tsx           shared chrome + dispatch on question type
+    error-summary.tsx               what needs attention, at the top of a step
+    resume-prompt.tsx               offered when a draft is found
+    survey-complete.tsx             the screen after a response is stored
+    survey-states.tsx               loading, load failure, not-open / closed
     fields/index.ts                 type -> component registry
     fields/<type>-field.tsx         one control per question type
-  routes/                           file-based routes
+  routes/index.tsx                  the landing page
+  routes/survey.tsx                 the form
 ```
+
+## Two routes
+
+`/` is the landing page and `/survey` is the form. The landing page carries what
+somebody weighs before starting — an honest length, that almost everything is
+optional, the anonymity promise, the open-data pledge — because a voluntary
+survey's sample is decided there and cannot be repaired afterwards. Facts on it
+(question counts, section list, status) come from the schema; the prose lives in
+`content/site.ts`.
+
+Both routes call `useSurveySchema`, which is `staleTime: Infinity`, so pressing
+Start hands the form a warm cache rather than a second request.
+
+Keep `content/site.ts` and the consent section's own copy telling the same story
+— the stated length appears in both, and a respondent who reads two different
+numbers has a reason to trust neither.
+
+## Draft answers
+
+Answers are written to `localStorage` under `sod:draft:<edition>` as you go, and
+offered back — never restored silently — when you return. Nothing is sent
+anywhere; the copy is deleted the moment a response is accepted. A draft whose
+`version` no longer matches the schema is discarded rather than offered, because
+wording that moved under a key it kept would mix two different questions.
+
+Storage can throw outright (private mode, site data blocked), so every access in
+`lib/draft.ts` degrades to no-persistence instead of taking the form down.
 
 ## Adding a question type
 
-`QuestionRenderer` renders what every question shares — the `lead` block, label,
-required asterisk, help text, error and the `aria-describedby` wiring — then
-looks the question's type up in `fields/index.ts` and renders that control. A
-field component only implements the input.
+`QuestionRenderer` renders what every question shares — position, label,
+required asterisk, help text, answered state, error and the `aria-describedby`
+and `aria-invalid` wiring — then looks the question's type up in
+`fields/index.ts` and renders that control. A field component only implements
+the input.
+
+The `lead` block is *not* rendered there: it marks a sub-topic boundary, so
+`groupByLead` folds the section on it and `QuestionGroup` renders it once for
+the run of questions it opens.
 
 To add a type:
 
@@ -49,9 +94,14 @@ trapping the respondent on a question they cannot answer.
 
 Nothing here knows the questions. The app fetches
 `/api/survey/schema/<edition>` and renders whatever comes back: one step per
-section, a renderer per question type, `lead` blocks as sub-headings, markdown
-for prose. Adding or reordering questions is a backend schema edit — no change
-here.
+section, groups within a step at each `lead`, a renderer per question type,
+markdown for prose. Adding or reordering questions is a backend schema edit — no
+change here.
+
+Because a `lead` now opens a *group* rather than a floating heading, a section
+whose sub-topics are only partly marked will file the unmarked ones under the
+last heading that appeared. That is a schema fix (add the missing `lead`), not a
+frontend one.
 
 Answers are held as `{ [questionKey]: value }`, which is exactly the submit
 payload, so there is no mapping layer between form state and the API.
@@ -65,6 +115,12 @@ npm run dev        # http://localhost:5173
 
 `/api` is proxied to `http://127.0.0.1:8090` in dev, so run the backend
 alongside it and the app stays same-origin — no CORS setup.
+
+The PocketBase client's base URL must stay `"/"` and not `""`. The SDK only
+treats a base URL as origin-relative when it starts with a slash; given `""` it
+appends `window.location.pathname`, so a request from `/survey` goes to
+`/survey/api/...`, the SPA fallback answers it with `index.html`, and the app
+concludes the edition is not open.
 
 The backend ships with `"status": "draft"`, which renders a "not open yet"
 notice instead of the form. Flip `backend/schema/2026.json` to `"open"` to fill

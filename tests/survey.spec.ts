@@ -1,7 +1,16 @@
 import { expect, test } from '@playwright/test'
 
 import { answersFor, openDb } from './lib/backend'
-import { completeSurvey, fetchSchema, gotoSurvey, latestResponseId, watchErrors } from './lib/survey'
+import {
+  SURVEY_PATH,
+  completeSurvey,
+  errorSummary,
+  fetchSchema,
+  gotoSurvey,
+  latestResponseId,
+  questionError,
+  watchErrors,
+} from './lib/survey'
 import type { Schema } from './lib/survey'
 
 /** The whole survey, filled in and submitted, checked all the way to SQLite. */
@@ -12,16 +21,35 @@ test.beforeAll(async () => {
   schema = await fetchSchema()
 })
 
-test('renders the edition and its first step', async ({ page }) => {
+test('the landing page leads into the form', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: schema.title }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: schema.title, level: 1 })).toBeVisible()
+
+  // What somebody weighs before starting: how long, and how much they have to
+  // answer. Both are derived from the schema, so neither can drift out of date.
+  await expect(page.getByText(/About \d+(–\d+)? minutes/)).toBeVisible()
+  await expect(page.getByText(`${schema.sections[0].title}`).first()).toBeVisible()
+
+  await page.getByRole('link', { name: /Start the survey/ }).first().click()
+  await expect(page).toHaveURL(new RegExp(`${SURVEY_PATH}\\?step=0`))
+  await expect(page.getByText(`Step 1 of ${schema.sections.length}`)).toBeVisible()
+})
+
+test('renders the edition and its first step', async ({ page }) => {
+  await page.goto(SURVEY_PATH)
+  await expect(page.getByRole('heading', { name: schema.sections[0].title }).first()).toBeVisible()
   await expect(page.getByText(`Step 1 of ${schema.sections.length}`)).toBeVisible()
 })
 
 test('will not advance past consent unanswered', async ({ page }) => {
-  await page.goto('/')
+  await page.goto(SURVEY_PATH)
   await page.getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByText('You must consent before continuing.')).toBeVisible()
+  await expect(questionError(page, 'consent')).toHaveText('You must consent before continuing.')
+
+  // The summary is what a keyboard or screen-reader user gets instead of a
+  // silent scroll to the first problem, and it links to the question.
+  await expect(errorSummary(page)).toBeVisible()
+  await expect(errorSummary(page).getByRole('link')).toHaveAttribute('href', '#q-consent')
 })
 
 test('completes end to end and stores what was answered', async ({ page }) => {

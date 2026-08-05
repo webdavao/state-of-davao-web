@@ -3,7 +3,7 @@ import { Label } from '@/components/ui/label'
 import type { FieldProps } from './types'
 
 /** Renders the question title beside the box, so the registry marks it ownLabel. */
-export function BooleanField({ question, value, onChange, describedBy }: FieldProps) {
+export function BooleanField({ question, value, onChange, describedBy, invalid }: FieldProps) {
   return (
     <Label
       htmlFor={question.key}
@@ -14,6 +14,7 @@ export function BooleanField({ question, value, onChange, describedBy }: FieldPr
         checked={value === true}
         onCheckedChange={(next) => onChange(next === true ? true : undefined)}
         aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
         className="mt-0.5"
       />
       <span className="text-sm leading-snug">

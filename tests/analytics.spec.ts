@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { completeSurvey, fetchSchema, gotoSurvey, watchErrors } from './lib/survey'
+import { completeSurvey, fetchSchema, gotoSurvey, questionError, watchErrors } from './lib/survey'
 import type { Schema } from './lib/survey'
 
 /**
@@ -45,7 +45,7 @@ test('reports the funnel without leaking any answer', async ({ page }) => {
 
   // Trip validation once so a failure event is captured too.
   await page.getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByText('You must consent before continuing.')).toBeVisible()
+  await expect(questionError(page, 'consent')).toHaveText('You must consent before continuing.')
 
   await completeSurvey(page, schema, { text: SECRET, email: EMAIL })
   await expect(page.getByText(schema.closing.title)).toBeVisible()

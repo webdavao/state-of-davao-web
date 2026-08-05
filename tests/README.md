@@ -10,8 +10,9 @@ tests/
   lib/backend.ts                  paths, PocketBase download, database access
   lib/survey.ts                   helpers for driving the form
   api.spec.ts                     the submit endpoint
-  survey.spec.ts                  fill it in, submit, check what was stored
+  survey.spec.ts                  the landing page, then fill it in and submit
   minimal.spec.ts                 skip everything the survey lets you skip
+  resume.spec.ts                  the draft: offered, restored, discarded
   writein.spec.ts                 "Other" answers and exact-N selection
   analytics.spec.ts               the funnel, and that no answer leaks into it
   storybook.spec.ts               every story renders
@@ -57,7 +58,12 @@ enforced by role, selection bounds, write-in handling, visibility, and pruning.
 They need no browser and finish in well under a second, which is the point:
 those rules change often enough to want a fast loop.
 
-## Two things that will bite
+`draft.test.ts`, `progress.test.ts` and `question-groups.test.ts` cover the
+presentation logic the same way. `lib/draft.ts` takes its storage as a
+parameter so these stay pure units under the `node` environment the rest of the
+suite runs in.
+
+## Four things that will bite
 
 **Do not use `count()` to decide whether a question is present** without
 waiting first. The schema is fetched after page load, and `count()` does not
@@ -68,3 +74,14 @@ first question before returning.
 **`advance()` waits for the step counter to move**, not for a fixed delay. A
 step blocked by validation then fails at the step that blocked it rather than at
 the end of the run.
+
+**A draft outlives a navigation within the same context.** Filling part of the
+form then calling `gotoSurvey()` again lands on the resume prompt, not on the
+form, and the failure looks like the page never rendered. Playwright gives each
+*test* a fresh context, so this only bites when one test opens the survey twice
+— clear it with `page.evaluate(() => localStorage.clear())` first.
+
+**Assert on the inline error, not on its text.** A failed step now prints every
+problem twice: once in the summary at the top and once under its question.
+`questionError(page, key)` scopes to the inline one; `errorSummary(page)` gets
+the summary.

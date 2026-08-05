@@ -11,8 +11,19 @@
  * `assertNoAnswerContent` re-checks at runtime in dev.
  */
 export type AnalyticsEvent =
+  /** The landing page resolved. `status` is the edition status it showed. */
+  | { name: 'landing_viewed'; edition: string; status: string }
+  /** Start was pressed on the landing page. The gap to `survey_loaded` is the
+   *  cost of the front door; the gap to `step_completed` is the cost of consent. */
+  | { name: 'survey_started'; edition: string; sections: number }
   /** The schema loaded and the form is on screen. */
   | { name: 'survey_loaded'; edition: string; version: string; sections: number }
+  /** A saved draft was offered on return. `answers` is a count, never content. */
+  | { name: 'draft_offered'; edition: string; answers: number; step: number }
+  /** The respondent chose to carry on from a saved draft. */
+  | { name: 'draft_restored'; edition: string; answers: number; step: number }
+  /** The respondent chose to start over, throwing the draft away. */
+  | { name: 'draft_discarded'; edition: string; answers: number }
   /** The schema could not be fetched. */
   | { name: 'survey_load_failed'; edition: string }
   /** The edition is not accepting responses, so no form was shown. */
