@@ -62,6 +62,43 @@ const isBlank = (v) => v === undefined || v === null || v === '';
 // a generic "Invalid value.", which would hide the per-question reason.
 const problem = (code, message) => ({ code: code, message: message });
 
+// Reserved option key for a write-in answer. A schema must not define an option
+// with this key; the guard in buildRows enforces that.
+const OTHER_KEY = 'other';
+const OTHER_MAX = 200;
+
+/**
+ * Validates the free text that accompanies a selected "other".
+ *
+ * Returns { text } when acceptable, or { error } describing what is wrong.
+ * Shared by single_choice and multi_choice so the two cannot drift.
+ */
+function readOtherText(question, answers, selected) {
+  const raw = answers[`${question.key}.${OTHER_KEY}`];
+  const text = typeof raw === 'string' ? raw.trim() : '';
+
+  if (!selected) {
+    if (text) {
+      return {
+        error: problem('validation_other_not_selected', 'text given without choosing "other"'),
+      };
+    }
+    return { text: '' };
+  }
+  if (!question.allowOther) {
+    return { error: problem('validation_unknown_option', `unknown option "${OTHER_KEY}"`) };
+  }
+  if (!text) {
+    return { error: problem('validation_other_required', 'choosing "other" needs a value') };
+  }
+  if (text.length > OTHER_MAX) {
+    return {
+      error: problem('validation_too_long', `longer than ${OTHER_MAX} characters`),
+    };
+  }
+  return { text: text };
+}
+
 // Turns a payload into flat answer rows, or throws BadRequestError listing the
 // per-question problems. Pure: no database work happens here.
 function buildRows(edition, answers) {
@@ -70,8 +107,14 @@ function buildRows(edition, answers) {
   let email = null;
 
   const questions = allQuestions(edition);
+  // A question with allowOther accepts a second payload entry, "<key>.other",
+  // carrying what the respondent typed. It is a sibling rather than part of the
+  // answer itself so a multi-select stays a plain array of option keys.
   const known = {};
-  for (const q of questions) known[q.key] = true;
+  for (const q of questions) {
+    known[q.key] = true;
+    if (q.allowOther) known[`${q.key}.${OTHER_KEY}`] = true;
+  }
   for (const key of Object.keys(answers)) {
     if (!known[key]) errors[key] = problem('validation_unknown_question', 'unknown question');
   }
@@ -135,11 +178,19 @@ function buildRows(edition, answers) {
           errors[key] = problem('validation_invalid_type', 'expected a single option key');
           break;
         }
-        if (!optionKeys[value]) {
+        const chose = value === OTHER_KEY;
+        if (!chose && !optionKeys[value]) {
           errors[key] = problem('validation_unknown_option', `unknown option "${value}"`);
           break;
         }
-        add({ value_key: value });
+        const other = readOtherText(question, answers, chose);
+        if (other.error) {
+          errors[key] = other.error;
+          break;
+        }
+        // Stored as value_key "other" with the text alongside, so counting by
+        // option still works and the write-ins are readable in one query.
+        add(chose ? { value_key: OTHER_KEY, value_text: other.text } : { value_key: value });
         break;
       }
 
@@ -148,7 +199,8 @@ function buildRows(edition, answers) {
           errors[key] = problem('validation_invalid_type', 'expected an array of option keys');
           break;
         }
-        const unknown = value.filter((v) => !optionKeys[v]);
+        const choseOther = value.indexOf(OTHER_KEY) !== -1;
+        const unknown = value.filter((v) => !optionKeys[v] && v !== OTHER_KEY);
         if (unknown.length) {
           errors[key] = problem('validation_unknown_option', `unknown option(s): ${unknown.join(', ')}`);
           break;
@@ -170,7 +222,23 @@ function buildRows(edition, answers) {
           );
           break;
         }
-        for (const v of value) add({ value_key: v });
+        // Only checked when the question was answered at all — the question
+        // itself stays skippable, but a partial answer is not a valid one.
+        if (question.minSelect && value.length < question.minSelect) {
+          errors[key] = problem(
+            'validation_too_few_options',
+            `select at least ${question.minSelect}`,
+          );
+          break;
+        }
+        const otherMulti = readOtherText(question, answers, choseOther);
+        if (otherMulti.error) {
+          errors[key] = otherMulti.error;
+          break;
+        }
+        for (const v of value) {
+          add(v === OTHER_KEY ? { value_key: OTHER_KEY, value_text: otherMulti.text } : { value_key: v });
+        }
         break;
       }
 

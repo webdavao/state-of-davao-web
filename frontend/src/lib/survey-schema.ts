@@ -52,6 +52,22 @@ export interface ShowWhen {
   equals: string
 }
 
+/**
+ * Reserved option key for a write-in answer.
+ *
+ * A question with `allowOther` accepts this key alongside its real options, and
+ * the text the respondent typed travels as a sibling payload entry — see
+ * `otherAnswerKey`. No schema may define an option with this key.
+ */
+export const OTHER_OPTION_KEY = 'other'
+
+/** Payload key carrying the write-in text for a question, e.g. `languages.other`. */
+export function otherAnswerKey(questionKey: string): string {
+  return `${questionKey}.${OTHER_OPTION_KEY}`
+}
+
+export const OTHER_MAX_LENGTH = 200
+
 export interface Question {
   key: string
   type: QuestionType
@@ -64,6 +80,12 @@ export interface Question {
   lead?: Lead
   /** Cap on multi_choice selections. */
   maxSelect?: number
+  /** Floor on multi_choice selections, applied only when the question is answered. */
+  minSelect?: number
+  /** Offers a write-in option on single_choice and multi_choice. */
+  allowOther?: boolean
+  /** Label for the write-in option. Defaults to "Other". */
+  otherLabel?: string
   showWhen?: ShowWhen
   scale?: Scale
   options?: Option[]

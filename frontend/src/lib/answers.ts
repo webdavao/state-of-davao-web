@@ -1,4 +1,9 @@
-import { isKnownQuestionType } from './survey-schema'
+import {
+  OTHER_MAX_LENGTH,
+  OTHER_OPTION_KEY,
+  isKnownQuestionType,
+  otherAnswerKey,
+} from './survey-schema'
 import type {
   AnswerValue,
   Answers,
@@ -33,8 +38,26 @@ export function allQuestions(schema: EditionSchema): Question[] {
   return schema.sections.flatMap((section) => section.questions)
 }
 
+/**
+ * The write-in text lives in a sibling payload entry, so it is validated
+ * alongside the option that selects it rather than as its own question.
+ */
+function otherProblem(question: Question, answers: Answers, chose: boolean): string | null {
+  const raw = answers[otherAnswerKey(question.key)]
+  const text = typeof raw === 'string' ? raw.trim() : ''
+  if (!chose) return text ? 'Remove the other value or select "Other".' : null
+  if (!question.allowOther) return 'Choose one of the options.'
+  if (!text) return 'Please say what "Other" is.'
+  if (text.length > OTHER_MAX_LENGTH) return `Please keep this under ${OTHER_MAX_LENGTH} characters.`
+  return null
+}
+
 /** Returns a user-facing problem, or null when the answer is acceptable. */
-export function validateQuestion(question: Question, value: AnswerValue | undefined): string | null {
+export function validateQuestion(
+  question: Question,
+  value: AnswerValue | undefined,
+  answers: Answers = {},
+): string | null {
   // A type this build cannot render also cannot be answered, so holding the
   // respondent on the step would be a dead end. Let the server rule on it.
   if (!isKnownQuestionType(question.type)) return null
@@ -56,18 +79,28 @@ export function validateQuestion(question: Question, value: AnswerValue | undefi
 
     case 'single_choice': {
       const keys = new Set((question.options ?? []).map((o) => o.key))
-      if (typeof value !== 'string' || !keys.has(value)) return 'Choose one of the options.'
-      return null
+      if (typeof value !== 'string') return 'Choose one of the options.'
+      const chose = value === OTHER_OPTION_KEY
+      if (!chose && !keys.has(value)) return 'Choose one of the options.'
+      return otherProblem(question, answers, chose)
     }
 
     case 'multi_choice': {
       if (!Array.isArray(value)) return 'Choose one or more options.'
       const keys = new Set((question.options ?? []).map((o) => o.key))
-      if (value.some((v) => !keys.has(v))) return 'Choose one or more options.'
+      if (value.some((v) => !keys.has(v) && v !== OTHER_OPTION_KEY)) {
+        return 'Choose one or more options.'
+      }
       if (question.maxSelect && value.length > question.maxSelect) {
         return `Choose at most ${question.maxSelect}.`
       }
-      return null
+      // Only when answered — the question itself stays skippable.
+      if (question.minSelect && value.length < question.minSelect) {
+        return question.minSelect === question.maxSelect
+          ? `Choose exactly ${question.minSelect}.`
+          : `Choose at least ${question.minSelect}.`
+      }
+      return otherProblem(question, answers, value.includes(OTHER_OPTION_KEY))
     }
 
     case 'scale': {
@@ -118,7 +151,7 @@ export function validateQuestion(question: Question, value: AnswerValue | undefi
 export function validateSection(section: Section, answers: Answers): FieldErrors {
   const errors: FieldErrors = {}
   for (const question of visibleQuestions(section, answers)) {
-    const problem = validateQuestion(question, answers[question.key])
+    const problem = validateQuestion(question, answers[question.key], answers)
     if (problem) errors[question.key] = problem
   }
   return errors
@@ -139,6 +172,17 @@ export function pruneHidden(schema: EditionSchema, answers: Answers): Answers {
     if (!isVisible(question, answers)) continue
     if (isBlank(value)) continue
     out[question.key] = value
+
+    // The write-in text only travels when its option is actually selected;
+    // otherwise the server rejects it as text without a choice.
+    if (!question.allowOther) continue
+    const chose = Array.isArray(value)
+      ? value.includes(OTHER_OPTION_KEY)
+      : value === OTHER_OPTION_KEY
+    const text = answers[otherAnswerKey(question.key)]
+    if (chose && typeof text === 'string' && text.trim()) {
+      out[otherAnswerKey(question.key)] = text.trim()
+    }
   }
   return out
 }

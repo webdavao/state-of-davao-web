@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
 
 import { validateQuestion } from '@/lib/answers'
-import type { AnswerValue, Question } from '@/lib/survey-schema'
+import { otherAnswerKey } from '@/lib/survey-schema'
+import type { AnswerValue, Answers, Question } from '@/lib/survey-schema'
 
 import { QuestionRenderer } from './question-renderer'
 import * as fixtures from './__fixtures__/questions'
@@ -23,11 +24,23 @@ interface HarnessProps {
  */
 function Harness({ question, initialValue, error }: HarnessProps) {
   const [value, setValue] = useState<AnswerValue | undefined>(initialValue)
-  const problem = validateQuestion(question, value)
+  const [otherText, setOtherText] = useState<string | undefined>(undefined)
+  // The validator reads the write-in from a sibling key, so hand it a map
+  // shaped the way the real form would.
+  const answers: Answers = { [question.key]: value as AnswerValue }
+  if (otherText !== undefined) answers[otherAnswerKey(question.key)] = otherText
+  const problem = validateQuestion(question, value, answers)
 
   return (
     <div className="grid gap-6">
-      <QuestionRenderer question={question} value={value} onChange={setValue} error={error} />
+      <QuestionRenderer
+        question={question}
+        value={value}
+        onChange={setValue}
+        otherText={otherText}
+        onOtherChange={setOtherText}
+        error={error}
+      />
 
       <div className="grid gap-2 rounded-md border border-dashed p-3 text-xs">
         <div className="flex items-center justify-between gap-4">
@@ -72,6 +85,19 @@ export const MultiChoice: Story = { args: { question: fixtures.multiChoice } }
 /** `maxSelect` disables the remaining boxes rather than failing after the fact. */
 export const MultiChoiceCapped: Story = {
   args: { question: fixtures.cappedMultiChoice, initialValue: ['compensation', 'tech_stack'] },
+}
+
+/**
+ * A write-in option, restored from the Fillout original where eleven questions
+ * had it. Choosing "Other" reveals the text box; leaving it drops the text.
+ */
+export const SingleChoiceWithOther: Story = {
+  args: { question: fixtures.singleChoiceWithOther },
+}
+
+/** The same on a multi-select, alongside real selections. */
+export const MultiChoiceWithOther: Story = {
+  args: { question: fixtures.multiChoiceWithOther, initialValue: ['javascript'] },
 }
 
 /** `role: consent` renders its title beside the box and must be affirmative. */

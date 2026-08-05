@@ -86,8 +86,12 @@ expensive way; apply them to every question added or reworded.
 - **Optional is not unvalidated.** A skipped question is fine; a wrong option
   key is still rejected. Both validators enforce that, and the backend suite
   covers it.
-- **Every non-trivial list needs an escape** — a "none of these" or an "other".
-  A required list with no way out produces a false answer, not a blank.
+- **Every non-trivial list needs an escape** — `allowOther` for a write-in, or a
+  "none of these" option. A list with no way out produces a false answer, not a
+  blank. `other` is a reserved option key: never define an option with it.
+- **A write-in beats a static "Something else".** The static version records
+  *that* someone is outside the list; the write-in records *what* they are,
+  which is how the next edition's option list gets written.
 - **Sensitive items get an explicit refusal** ("prefer not to say") *and* stay
   skippable. Income, age and gender identity are the sensitive ones here.
 - **Do not add "don't know" to non-sensitive questions.** Research is

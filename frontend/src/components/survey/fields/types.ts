@@ -8,6 +8,15 @@ export interface FieldProps {
   value: AnswerValue | undefined
   /** Pass `undefined` to clear the answer — blank values are never submitted. */
   onChange: (value: AnswerValue | undefined) => void
+  /**
+   * The write-in text, for questions with `allowOther`.
+   *
+   * It is a separate channel because it lives under its own payload key rather
+   * than inside the answer, which keeps a multi-select a plain array of option
+   * keys no matter whether "Other" is offered.
+   */
+  otherText?: string
+  onOtherChange?: (text: string | undefined) => void
   /** ids of the help and error text, for aria-describedby on the control. */
   describedBy?: string
 }

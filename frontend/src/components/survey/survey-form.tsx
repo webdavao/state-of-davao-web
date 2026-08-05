@@ -9,6 +9,7 @@ import { Progress } from '@/components/ui/progress'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
 import { useSubmitSurvey } from '@/hooks/use-survey'
 import { pruneHidden, validateSection, visibleQuestions } from '@/lib/answers'
+import { otherAnswerKey } from '@/lib/survey-schema'
 import type { AnswerValue, Answers, EditionSchema, FieldErrors } from '@/lib/survey-schema'
 
 interface SurveyFormProps {
@@ -47,11 +48,14 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
       return next
     })
     // Clear the problem as soon as the respondent acts on it; re-validation
-    // happens when they try to advance.
+    // happens when they try to advance. A write-in lives under "<key>.other"
+    // but its error is reported on the question, so clear that too.
     setErrors((prev) => {
-      if (!(key in prev)) return prev
+      const owner = key.includes('.') ? key.slice(0, key.indexOf('.')) : key
+      if (!(key in prev) && !(owner in prev)) return prev
       const next = { ...prev }
       delete next[key]
+      delete next[owner]
       return next
     })
   }, [])
@@ -190,6 +194,8 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
               value={answers[question.key]}
               error={errors[question.key]}
               onChange={(value) => setAnswer(question.key, value)}
+              otherText={answers[otherAnswerKey(question.key)] as string | undefined}
+              onOtherChange={(text) => setAnswer(otherAnswerKey(question.key), text)}
             />
           ))}
         </CardContent>
