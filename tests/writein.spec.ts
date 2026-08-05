@@ -7,7 +7,6 @@ import {
   fetchSchema,
   gotoSurvey,
   latestResponseId,
-  questionError,
   watchErrors,
 } from './lib/survey'
 import type { Schema } from './lib/survey'
@@ -95,12 +94,12 @@ test('stores write-ins from both control types', async ({ page }) => {
     }
 
     if (i === stepOf('job_priorities')) {
-      // job_priorities takes at most three, so a fourth must not get past here.
+      // The cap is held by disabling what is left, not by validation, so a
+      // fourth pick cannot be made here at all. api.spec.ts covers the server
+      // rejecting a payload the form itself cannot produce.
       const priorities = page.locator('#q-job_priorities')
-      for (let n = 0; n < 4; n++) await priorities.getByRole('checkbox').nth(n).check()
-      await page.getByRole('button', { name: 'Next' }).click()
-      await expect(questionError(page, 'job_priorities')).toHaveText('Choose at most 3.')
-      await priorities.getByRole('checkbox').nth(3).uncheck()
+      for (let n = 0; n < 3; n++) await priorities.getByRole('checkbox').nth(n).check()
+      await expect(priorities.getByRole('checkbox').nth(3)).toBeDisabled()
     }
 
     if (await page.locator('#q-heard_about').count()) {
