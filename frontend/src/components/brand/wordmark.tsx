@@ -9,25 +9,31 @@ import { cn } from '@/lib/utils'
 export type WordmarkTone = 'light' | 'deep' | 'mid'
 
 /**
- * The webDavao lockup, from `public/brand/` when the files are there.
+ * The State of Davao Web lockup, from `public/brand/`.
  *
- * The real wordmark is custom-lettered — the barred `b`, the globe `o` — so
- * there is nothing to draw here. Until the SVGs land this renders the name in
- * Alan Sans, which is honest about being a stand-in rather than a bad trace.
+ * It is a two-line wordmark beside a badge, so its height buys half what a
+ * single-line one would: below about 32px the type falls under 11px. Size it
+ * from that, not from the height a one-line mark would take.
+ *
+ * The text fallback only renders if the file is missing.
  */
-export function Wordmark({ className, tone = 'light' }: { className?: string; tone?: WordmarkTone }) {
+export function Wordmark({
+  className,
+  tone = 'light',
+  alt = 'State of Davao Web',
+}: {
+  className?: string
+  tone?: WordmarkTone
+  /** Set it to the edition title where the lockup stands in for a heading. */
+  alt?: string
+}) {
   const [failed, setFailed] = useState(false)
   const src = tone === 'light' ? '/brand/wordmark.svg' : '/brand/wordmark-dark.svg'
 
   if (failed) return <WordmarkFallback className={className} tone={tone} />
 
   return (
-    <img
-      src={src}
-      alt="webDavao"
-      className={cn('h-6 w-auto', className)}
-      onError={() => setFailed(true)}
-    />
+    <img src={src} alt={alt} className={cn('h-6 w-auto', className)} onError={() => setFailed(true)} />
   )
 }
 
@@ -45,8 +51,8 @@ function WordmarkFallback({ className, tone }: { className?: string; tone: Wordm
         className,
       )}
     >
-      <span className={tone === 'deep' ? 'text-brand' : undefined}>web</span>
-      <span className={tone === 'deep' ? 'text-banner-foreground' : undefined}>Davao</span>
+      <span className={tone === 'deep' ? 'text-banner-foreground' : undefined}>State of Davao </span>
+      <span className={tone === 'deep' ? 'text-brand' : undefined}>Web</span>
     </span>
   )
 }

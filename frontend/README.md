@@ -83,16 +83,23 @@ with no code change.
 
 ```
 public/brand/
-  wordmark.svg        the webDavao lockup, for light backgrounds
-  wordmark-dark.svg   the same for dark backgrounds
-  mark.svg            the durian mark on its own
-  og.png              1200x630 social card
-public/favicon.svg    currently a placeholder — overwrite it
+  wordmark.svg        the lockup in green, for light backgrounds
+  wordmark-dark.svg   the lockup in white, for either green
+  mark.svg            the '26 badge alone — carries its own green disc, so
+                      one file works on paper and on both greens
+  og.png              social card
+public/favicon.ico    plus apple-touch-icon.png and the icon-*.png set
+public/manifest.webmanifest
 ```
 
-Until `wordmark.svg` exists the header sets the name in Alan Sans with the
-brand colour split. That is a stand-in, not an attempt at the real lockup,
-whose lettering is custom.
+**The lockup is two lines of type beside a badge**, so a given height buys half
+the type a single-line mark would: at 20px each line is under 7px. Nothing
+should render it below about 32px. The landing hero uses it *as* the `h1` —
+the lockup carries the name and the edition year, so setting both as type
+alongside it would say the same thing twice.
+
+Logotypes are exempt from WCAG contrast (SC 1.4.3), which is why the green
+lockup on paper is fine at 3.6:1 and should not be "fixed".
 
 ## Two routes
 

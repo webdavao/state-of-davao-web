@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, Clock, Database, Lock, SkipForward } from 'lucide-react'
 
-import { DurianMark, Wordmark } from '@/components/brand/wordmark'
+import { Wordmark } from '@/components/brand/wordmark'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
   SurveyLoadError,
@@ -71,7 +71,7 @@ function Bare({ children }: { children: ReactNode }) {
     <>
       <div className="bg-banner text-banner-foreground">
         <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
-          <Wordmark className="h-5" tone="deep" />
+          <Wordmark className="h-8" tone="deep" />
           <ThemeToggle onDark />
         </div>
       </div>
@@ -121,20 +121,18 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           inside it as brand rather than as chrome. */}
       <section className="bg-hero text-hero-foreground">
         <div className="mx-auto grid w-full max-w-3xl gap-7 px-4 pt-5 pb-14 sm:pb-20">
-          <div className="flex items-center justify-between gap-4">
-            <Wordmark className="h-6" tone="mid" />
+          <div className="flex justify-end">
             <ThemeToggle onDark />
           </div>
 
-          <div className="mt-8 flex items-start justify-between gap-8 sm:mt-12">
-            <div className="grid gap-4">
-              <h1 className="font-heading text-4xl font-medium tracking-tight text-balance sm:text-5xl">
-                {schema.title}
-              </h1>
-              <p className="text-lg text-hero-foreground/90 text-pretty">{TAGLINE}</p>
-            </div>
-            {/* Renders nothing until the mark is in public/brand/. */}
-            <DurianMark className="hidden h-24 shrink-0 sm:block" />
+          <div className="mt-6 grid gap-5 sm:mt-10">
+            {/* The lockup is the title — it carries the name and the edition,
+                so setting both as type as well would say it twice. The h1 is
+                real: screen readers get the alt as its text. */}
+            <h1>
+              <Wordmark className="h-20 sm:h-28" tone="mid" alt={schema.title} />
+            </h1>
+            <p className="max-w-xl text-lg text-hero-foreground/90 text-pretty">{TAGLINE}</p>
           </div>
 
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-hero-foreground/90">

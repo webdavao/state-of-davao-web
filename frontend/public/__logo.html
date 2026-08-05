@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+:root{--deep:#16321D;--hero:#2F8249;--paper:#FBFFF8}
+*{margin:0;box-sizing:border-box}
+body{font:13px/1.4 system-ui;background:#ddd;padding:20px}
+h3{font:600 10px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#555;margin:18px 0 8px}
+.row{display:flex;align-items:center;gap:22px;padding:14px 18px;border-radius:6px;margin-bottom:8px}
+.deep{background:var(--deep)}.hero{background:var(--hero)}.paper{background:var(--paper)}
+.cell{display:flex;flex-direction:column;align-items:center;gap:5px}
+.cell span{font:10px system-ui;color:#8888;}
+.deep .cell span,.hero .cell span{color:#ffffff99}
+.paper .cell span{color:#666}
+img{display:block}
+</style></head><body>
+
+<h3>wordmark-dark.svg — on the deep green (survey header)</h3>
+<div class="row deep">
+  <div class="cell"><img src="/brand/wordmark-dark.svg" style="height:20px"><span>h-5 · 20px</span></div>
+  <div class="cell"><img src="/brand/wordmark-dark.svg" style="height:24px"><span>h-6 · 24px</span></div>
+  <div class="cell"><img src="/brand/wordmark-dark.svg" style="height:32px"><span>32px</span></div>
+  <div class="cell"><img src="/brand/wordmark-dark.svg" style="height:48px"><span>48px</span></div>
+</div>
+
+<h3>wordmark-dark.svg — on the hero green</h3>
+<div class="row hero">
+  <div class="cell"><img src="/brand/wordmark-dark.svg" style="height:24px"><span>24px</span></div>
+  <div class="cell"><img src="/brand/wordmark-dark.svg" style="height:40px"><span>40px</span></div>
+  <div class="cell"><img src="/brand/wordmark-dark.svg" style="height:64px"><span>64px</span></div>
+</div>
+
+<h3>wordmark.svg — on paper</h3>
+<div class="row paper">
+  <div class="cell"><img src="/brand/wordmark.svg" style="height:20px"><span>20px</span></div>
+  <div class="cell"><img src="/brand/wordmark.svg" style="height:24px"><span>24px</span></div>
+  <div class="cell"><img src="/brand/wordmark.svg" style="height:48px"><span>48px</span></div>
+</div>
+
+<h3>mark.svg — same file on all three surfaces</h3>
+<div class="row paper">
+  <div class="cell"><img src="/brand/mark.svg" style="height:16px"><span>16</span></div>
+  <div class="cell"><img src="/brand/mark.svg" style="height:24px"><span>24</span></div>
+  <div class="cell"><img src="/brand/mark.svg" style="height:32px"><span>32</span></div>
+  <div class="cell"><img src="/brand/mark.svg" style="height:48px"><span>48</span></div>
+  <div class="cell"><img src="/brand/mark.svg" style="height:96px"><span>96 (hero)</span></div>
+</div>
+<div class="row hero">
+  <div class="cell"><img src="/brand/mark.svg" style="height:32px"><span>32</span></div>
+  <div class="cell"><img src="/brand/mark.svg" style="height:96px"><span>96 (hero slot)</span></div>
+</div>
+<div class="row deep">
+  <div class="cell"><img src="/brand/mark.svg" style="height:32px"><span>32</span></div>
+  <div class="cell"><img src="/brand/mark.svg" style="height:96px"><span>96</span></div>
+</div>
+
+<h3>favicon.ico / apple-touch / maskable</h3>
+<div class="row paper">
+  <div class="cell"><img src="/favicon.ico" style="height:16px"><span>ico 16</span></div>
+  <div class="cell"><img src="/favicon.ico" style="height:32px"><span>ico 32</span></div>
+  <div class="cell"><img src="/apple-touch-icon.png" style="height:60px"><span>apple 60</span></div>
+  <div class="cell"><img src="/icon-192.png" style="height:64px"><span>192 @64</span></div>
+  <div class="cell"><img src="/icon-192-maskable.png" style="height:64px"><span>maskable @64</span></div>
+</div>
+</body></html>

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- Placeholder. Brand colours and the globe motif only — deliberately not an
-       attempt at the durian mark. Overwrite this file with the real one. -->
-  <rect width="32" height="32" rx="7" fill="#16321D"/>
-  <circle cx="15.5" cy="17" r="7" fill="none" stroke="#44955B" stroke-width="2.5"/>
-  <path d="M8.5 17h14M15.5 10c2.6 3.9 2.6 10.1 0 14M15.5 10c-2.6 3.9-2.6 10.1 0 14"
-        fill="none" stroke="#44955B" stroke-width="2"/>
-  <rect x="20" y="3.5" width="5" height="5" rx="1.2" fill="#F9C75C"/>
-</svg>

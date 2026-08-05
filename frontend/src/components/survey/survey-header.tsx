@@ -26,10 +26,10 @@ export function SurveyHeader() {
         <div className="flex h-14 items-center justify-between gap-4">
           <Link
             to="/"
-            aria-label="Leave the survey, back to webDavao"
+            aria-label="Leave the survey, back to the start"
             className="shrink-0 rounded-sm focus-visible:ring-3 focus-visible:ring-banner-foreground/40 focus-visible:outline-none"
           >
-            <Wordmark className="h-5" tone="deep" />
+            <Wordmark className="h-8" tone="deep" />
           </Link>
           <ThemeToggle onDark />
         </div>
