@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 
 import { Prose } from '@/components/prose'
-import { QuestionField } from '@/components/survey/question-field'
+import { QuestionRenderer } from '@/components/survey/question-renderer'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -141,7 +141,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
 
         <CardContent className="grid gap-8">
           {questions.map((question) => (
-            <QuestionField
+            <QuestionRenderer
               key={question.key}
               question={question}
               value={answers[question.key]}

@@ -1,15 +1,29 @@
 // Mirrors backend/schema/<edition>.json. The backend serves this verbatim, so
 // these types are the contract between the two.
 
-export type QuestionType =
-  | 'single_choice'
-  | 'multi_choice'
-  | 'boolean'
-  | 'text'
-  | 'long_text'
-  | 'scale'
-  | 'matrix'
-  | 'email'
+/**
+ * Every question type this build understands.
+ *
+ * The union is derived from the array so the field registry and the validator
+ * cannot drift apart, and so a type can be checked at runtime — the schema is
+ * data fetched from the server and may name a type added after this build.
+ */
+export const QUESTION_TYPES = [
+  'single_choice',
+  'multi_choice',
+  'boolean',
+  'text',
+  'long_text',
+  'scale',
+  'matrix',
+  'email',
+] as const
+
+export type QuestionType = (typeof QUESTION_TYPES)[number]
+
+export function isKnownQuestionType(type: string): type is QuestionType {
+  return (QUESTION_TYPES as readonly string[]).includes(type)
+}
 
 export type QuestionRole = 'consent' | 'report_email'
 

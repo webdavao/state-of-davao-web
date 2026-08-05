@@ -1,3 +1,4 @@
+import { isKnownQuestionType } from './survey-schema'
 import type {
   AnswerValue,
   Answers,
@@ -34,6 +35,10 @@ export function allQuestions(schema: EditionSchema): Question[] {
 
 /** Returns a user-facing problem, or null when the answer is acceptable. */
 export function validateQuestion(question: Question, value: AnswerValue | undefined): string | null {
+  // A type this build cannot render also cannot be answered, so holding the
+  // respondent on the step would be a dead end. Let the server rule on it.
+  if (!isKnownQuestionType(question.type)) return null
+
   if (isBlank(value)) {
     // An unticked consent box reads as blank, so the consent-specific wording
     // has to come before the generic required message.
