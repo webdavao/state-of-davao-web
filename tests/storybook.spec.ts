@@ -99,7 +99,7 @@ test('the form story submits against its stubbed fetch', async ({ page }) => {
     waitUntil: 'networkidle',
   })
   await page.getByRole('button', { name: 'Submit' }).click()
-  await expect(page.getByText("You're All Set! Thank You.")).toBeVisible()
+  await expect(page.getByText('Daghang salamat.')).toBeVisible()
   await expect(page.getByTestId('analytics-event').filter({ hasText: 'survey_submitted' })).toHaveCount(1)
 })
 

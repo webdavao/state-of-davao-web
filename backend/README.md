@@ -25,7 +25,7 @@ Hand-authored. Nothing generates it, so it is laid out to be edited directly:
   "sections": [
     {
       "key": "about_you",
-      "title": "About You (The \"Who\")",
+      "title": "About you",
       "description": "markdown, rendered under the section title",
       "note": "callout box",
       "questions": [
@@ -41,7 +41,7 @@ Hand-authored. Nothing generates it, so it is laid out to be edited directly:
     }
   ],
 
-  "closing": { "title": "You're All Set! Thank You.", "body": "markdown" }
+  "closing": { "title": "Daghang salamat.", "body": "markdown" }
 }
 ```
 

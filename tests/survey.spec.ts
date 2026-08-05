@@ -27,7 +27,7 @@ test('the landing page leads into the form', async ({ page }) => {
 
   // What somebody weighs before starting: how long, and how much they have to
   // answer. Both are derived from the schema, so neither can drift out of date.
-  await expect(page.getByText(/About \d+([-–]\d+)? minutes/)).toBeVisible()
+  await expect(page.getByText(/Takes \d+([-–]\d+)? minutes/)).toBeVisible()
   await expect(page.getByText(`${schema.sections[0].title}`).first()).toBeVisible()
 
   await page.getByRole('link', { name: /Start the survey/ }).first().click()
