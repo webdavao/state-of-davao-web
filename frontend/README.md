@@ -17,7 +17,8 @@ src/
   hooks/use-survey.ts               React Query hooks
   components/survey/
     survey-form.tsx                 steps, submit, draft persistence
-    survey-progress.tsx             sticky step header and segmented bar
+    survey-header.tsx               the form's own chrome bar
+    survey-progress.tsx             segmented bar, the header's bottom edge
     question-group.tsx              one sub-topic within a step
     question-renderer.tsx           shared chrome + dispatch on question type
     error-summary.tsx               what needs attention, at the top of a step
@@ -96,6 +97,12 @@ survey's sample is decided there and cannot be repaired afterwards. Facts on it
 
 Both routes call `useSurveySchema`, which is `staleTime: Infinity`, so pressing
 Start hands the form a warm cache rather than a second request.
+
+They do not share a header. The landing's hero owns its own top edge, and the
+survey has `SurveyHeader` — a site-wide navbar would be a link to the page you
+are already on above a title the h1 repeats. `SurveyForm` publishes its position
+through `lib/survey-chrome.tsx` and the header consumes it, which is what lets
+the progress indicator sit in the bar rather than under it.
 
 Keep `content/site.ts` and the consent section's own copy telling the same story
 — the stated length appears in both, and a respondent who reads two different

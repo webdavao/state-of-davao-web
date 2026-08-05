@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, Clock, Database, Lock, SkipForward } from 'lucide-react'
 
-import { DurianMark } from '@/components/brand/wordmark'
+import { DurianMark, Wordmark } from '@/components/brand/wordmark'
+import { ThemeToggle } from '@/components/theme-toggle'
 import {
   SurveyLoadError,
   SurveyLoading,
@@ -38,29 +40,44 @@ function LandingPage() {
 
   if (isPending) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
+      <Bare>
         <SurveyLoading />
-      </div>
+      </Bare>
     )
   }
 
   if (error || !schema) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
+      <Bare>
         <SurveyLoadError onRetry={() => void refetch()} isRetrying={isFetching} />
-      </div>
+      </Bare>
     )
   }
 
   if (schema.status !== 'open') {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
+      <Bare>
         <SurveyUnavailable title={schema.title} status={schema.status} />
-      </div>
+      </Bare>
     )
   }
 
   return <OpenEdition schema={schema} />
+}
+
+/** A closed or unreachable edition still gets the brand, just no hero. */
+function Bare({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <div className="bg-banner text-banner-foreground">
+        <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
+          <Wordmark className="h-5" onDark />
+          <ThemeToggle onDark />
+        </div>
+      </div>
+      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">{children}</div>
+    </>
+  )
 }
 
 function OpenEdition({ schema }: { schema: EditionSchema }) {
@@ -100,11 +117,16 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
 
   return (
     <>
-      {/* Runs straight out of the navbar in the same green, so the two read as
-          one mass rather than a bar with a page under it. */}
+      {/* The hero owns the top edge — no navbar above it. The wordmark sits
+          inside it as brand rather than as chrome. */}
       <section className="bg-banner text-banner-foreground">
-        <div className="mx-auto grid w-full max-w-3xl gap-7 px-4 py-14 sm:py-20">
-          <div className="flex items-start justify-between gap-8">
+        <div className="mx-auto grid w-full max-w-3xl gap-7 px-4 pt-5 pb-14 sm:pb-20">
+          <div className="flex items-center justify-between gap-4">
+            <Wordmark className="h-6" onDark />
+            <ThemeToggle onDark />
+          </div>
+
+          <div className="mt-8 flex items-start justify-between gap-8 sm:mt-12">
             <div className="grid gap-4">
               <h1 className="font-heading text-4xl font-medium tracking-tight text-balance sm:text-5xl">
                 {schema.title}
