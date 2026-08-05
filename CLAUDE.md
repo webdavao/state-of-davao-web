@@ -168,6 +168,18 @@ expensive way; apply them to every question added or reworded.
 anonymity measurably increase disclosure on sensitive items. Weakening the
 promise weakens the salary data along with it.
 
+**No em-dashes in respondent-facing sentences.** House style. Use a colon, a
+comma or a full stop instead. It covers prose a respondent reads, in
+`backend/schema/*.json` and `frontend/src/content/site.ts` alike. Option
+labels are exempt, where a dash is a separator rather than punctuation
+("Abroad — Europe"), and so are code comments.
+
+**The survey is for the community first.** Its purpose is better topics to
+cover, more people taking part, and planning that can look past the next
+meetup. Do not frame it as leverage in a salary negotiation, as a pitch for the
+region, or as a complaint about Davao being absent from other people's
+surveys. That framing tells respondents the data is for someone else.
+
 **Freeze wording once an edition opens.** Reword after responses exist and the
 change is indistinguishable from real year-over-year movement. Keys preserve
 *linkage* across editions; they cannot preserve *comparability*. Get the

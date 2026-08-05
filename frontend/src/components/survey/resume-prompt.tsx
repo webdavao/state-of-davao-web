@@ -32,7 +32,7 @@ export function ResumePrompt({
         <p className="text-sm leading-relaxed text-muted-foreground">
           This browser has {answers === 1 ? 'an answer' : `${answers} answers`} saved from{' '}
           {relativeTime(savedAt)}, on step {Math.min(step + 1, totalSteps)} of {totalSteps}. Nothing
-          has been submitted yet — the draft is only on this device.
+          has been submitted yet. The draft is only on this device.
         </p>
       </div>
 

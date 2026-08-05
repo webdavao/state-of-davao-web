@@ -219,7 +219,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
         {/* Once for the step, rather than tagging thirty-nine questions. */}
         {questions.length > 1 && required === 0 && (
           <p className="text-sm text-muted-foreground">
-            Every question here is optional — skip anything you would rather not answer.
+            Every question here is optional. Skip anything you would rather not answer.
           </p>
         )}
       </header>

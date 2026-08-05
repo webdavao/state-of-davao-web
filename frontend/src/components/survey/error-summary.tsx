@@ -52,7 +52,7 @@ export function ErrorSummary({ errors }: { errors: SummarisedError[] }) {
             >
               {error.title}
             </a>
-            <span className="text-muted-foreground"> — {error.message}</span>
+            <span className="block text-muted-foreground">{error.message}</span>
           </li>
         ))}
       </ul>
