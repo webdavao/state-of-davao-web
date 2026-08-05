@@ -114,7 +114,7 @@ function buildRows(edition, answers) {
           break;
         }
         // Consent must be affirmative, not merely present.
-        if (key === edition.consentQuestion && value !== true) {
+        if (question.role === 'consent' && value !== true) {
           errors[key] = problem('validation_consent_required', 'consent is required');
           break;
         }
@@ -153,6 +153,13 @@ function buildRows(edition, answers) {
         }
         if (dupe) {
           errors[key] = problem('validation_duplicate_option', 'duplicate options');
+          break;
+        }
+        if (question.maxSelect && value.length > question.maxSelect) {
+          errors[key] = problem(
+            'validation_too_many_options',
+            `select at most ${question.maxSelect}`,
+          );
           break;
         }
         for (const v of value) add({ value_key: v });
@@ -244,12 +251,16 @@ function buildRows(edition, answers) {
       }
 
       case 'email': {
-        // Never stored against the response — see submitResponse().
         if (typeof value !== 'string' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value.trim())) {
           errors[key] = problem('validation_invalid_email', 'expected a valid email address');
           break;
         }
-        email = value.trim().toLowerCase();
+        const address = value.trim().toLowerCase();
+        // role decides where it lands. The report address is diverted away from
+        // the response entirely (see submitResponse); any other email question
+        // is stored like normal text.
+        if (question.role === 'report_email') email = address;
+        else add({ value_text: address });
         break;
       }
 

@@ -1,92 +1,40 @@
 {
   "edition": "2025",
-  "version": "2025.1",
+  "version": "2025.2",
   "title": "State of Davao Web 2025",
   "status": "draft",
-  "emailQuestion": "report_email",
-  "consentQuestion": "consent",
   "sections": [
     {
-      "key": "intro",
-      "title": "Intro",
-      "type": "cover",
-      "content": [],
-      "questions": []
-    },
-    {
       "key": "consent",
-      "title": "Additional Information",
-      "type": "form",
-      "heading": "Your Privacy is Our Priority",
-      "description": "We take your privacy seriously. Please read the following carefully:\n\nThis survey is 100% anonymous. We do not collect any personal identifiers (like your name or IP address) with your responses.\nAll data will be aggregated for the final report. No individual responses will ever be published or shared.\nAn optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\nSurvey Details\n\nTime to Complete: This should take approximately 10-15 minutes. Grab a coffee and let's begin!\nSurvey Period: This survey will be open for 10 weeks, from August 30, 2025, to November 8, 2025.\n\nYour Consent\n\nPlease confirm you understand and agree before proceeding.",
-      "content": [
-        {
-          "type": "image",
-          "imageUrl": "https://images.fillout.com/orgid-437398/flowpublicid-u5BUBFnZ8ius/widgetid-5zBJ/72Njv1kNASnXNc5wj1pGbH/Twitter-post---6.png?a=1BVouc4LNAHmRKPv8D6Edm"
-        },
-        {
-          "type": "text",
-          "text": "Your Privacy is Our Priority"
-        },
-        {
-          "type": "paragraph",
-          "text": "We take your privacy seriously. Please read the following carefully:\n\nThis survey is 100% anonymous. We do not collect any personal identifiers (like your name or IP address) with your responses.\nAll data will be aggregated for the final report. No individual responses will ever be published or shared.\nAn optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers."
-        },
-        {
-          "type": "text",
-          "text": "Survey Details"
-        },
-        {
-          "type": "paragraph",
-          "text": "Time to Complete: This should take approximately 10-15 minutes. Grab a coffee and let's begin!\nSurvey Period: This survey will be open for 10 weeks, from August 30, 2025, to November 8, 2025."
-        },
-        {
-          "type": "paragraph",
-          "text": "Your Consent"
-        },
-        {
-          "type": "paragraph",
-          "text": "Please confirm you understand and agree before proceeding."
-        }
-      ],
+      "title": "Your Privacy is Our Priority",
+      "image": "https://images.fillout.com/orgid-437398/flowpublicid-u5BUBFnZ8ius/widgetid-5zBJ/72Njv1kNASnXNc5wj1pGbH/Twitter-post---6.png?a=1BVouc4LNAHmRKPv8D6Edm",
+      "description": "We take your privacy seriously. Please read the following carefully:\n\n- **This survey is 100% anonymous.** We do not collect any personal identifiers (like your name or IP address) with your responses.\n- All data will be aggregated for the final report. No individual responses will ever be published or shared.\n- An optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\n### Survey Details\n\n**Time to Complete:** This should take approximately 10-15 minutes. Grab a coffee and let's begin!\n\n**Survey Period:** This survey will be open for 10 weeks, from August 30, 2025, to November 8, 2025.",
       "questions": [
         {
           "key": "consent",
           "type": "boolean",
+          "role": "consent",
+          "lead": {
+            "title": "Your Consent",
+            "body": "Please confirm you understand and agree before proceeding."
+          },
           "title": "I understand the purpose and consent to my anonymous data being used for the 'State of the Davao Web 2025' report.",
-          "required": true,
-          "filloutId": "oZGy"
+          "required": true
         }
       ]
     },
     {
       "key": "about_you",
-      "title": "About You",
-      "type": "form",
-      "heading": "About You (The \"Who\")",
-      "description": "This section helps us understand the different segments and experiences within our developer community.\n\nRemember, all of your answers are completely anonymous and will only be viewed in aggregate.",
-      "content": [
-        {
-          "type": "text",
-          "text": "About You (The \"Who\")"
-        },
-        {
-          "type": "paragraph",
-          "text": "This section helps us understand the different segments and experiences within our developer community."
-        },
-        {
-          "type": "alert",
-          "text": "Remember, all of your answers are completely anonymous and will only be viewed in aggregate."
-        }
-      ],
+      "title": "About You (The \"Who\")",
+      "description": "This section helps us understand the different segments and experiences within our developer community.",
+      "note": "Remember, all of your answers are completely anonymous and will only be viewed in aggregate.",
       "questions": [
         {
           "key": "is_student",
           "type": "single_choice",
           "title": "Are you currently enrolled as a student?",
+          "help": "e.g., in college, a vocational program, or a coding bootcamp",
           "required": true,
-          "filloutId": "1MSj",
-          "description": "e.g., in college, a vocational program, or a coding bootcamp",
           "options": [
             {
               "key": "yes",
@@ -102,9 +50,8 @@
           "key": "experience_years",
           "type": "single_choice",
           "title": "How many years of professional coding experience do you have?",
+          "help": "This includes full-time, part-time, and consistent freelance work.",
           "required": true,
-          "filloutId": "eEkF",
-          "description": "This includes full-time, part-time, and consistent freelance work.",
           "options": [
             {
               "key": "student",
@@ -136,9 +83,8 @@
           "key": "primary_role",
           "type": "single_choice",
           "title": "Which of the following best describes your primary role?",
+          "help": "Please select the one that best describes your main focus.",
           "required": true,
-          "filloutId": "edKh",
-          "description": "Please select the one that best describes your main focus.",
           "options": [
             {
               "key": "frontend",
@@ -179,7 +125,6 @@
           "type": "single_choice",
           "title": "What is your current employment status?",
           "required": true,
-          "filloutId": "4Y47",
           "options": [
             {
               "key": "employed_ft",
@@ -212,7 +157,6 @@
           "type": "single_choice",
           "title": "Are you currently based in Davao City or its surrounding areas (Davao Region)?",
           "required": true,
-          "filloutId": "gTGo",
           "options": [
             {
               "key": "yes",
@@ -229,7 +173,6 @@
           "type": "single_choice",
           "title": "What is your current work arrangement?",
           "required": true,
-          "filloutId": "uKSs",
           "options": [
             {
               "key": "onsite",
@@ -258,7 +201,6 @@
           "type": "single_choice",
           "title": "What is your age?",
           "required": true,
-          "filloutId": "2zky",
           "options": [
             {
               "key": "under_18",
@@ -295,7 +237,6 @@
           "type": "single_choice",
           "title": "What is your gender identity?",
           "required": true,
-          "filloutId": "9hVT",
           "options": [
             {
               "key": "man",
@@ -319,32 +260,15 @@
     },
     {
       "key": "tech_stack",
-      "title": "Technology Stack",
-      "type": "form",
-      "heading": "Your Technology Stack (The \"What\")",
+      "title": "Your Technology Stack (The \"What\")",
       "description": "Now, let's talk about the tools and technologies you use to build for the web.",
-      "content": [
-        {
-          "type": "text",
-          "text": "Your Technology Stack (The \"What\")"
-        },
-        {
-          "type": "paragraph",
-          "text": "Now, let's talk about the tools and technologies you use to build for the web."
-        },
-        {
-          "type": "paragraph",
-          "text": "PWA & Modern Web Technologies\nThis section helps us understand the adoption of modern web capabilities in Davao."
-        }
-      ],
       "questions": [
         {
           "key": "languages",
           "type": "multi_choice",
           "title": "Which programming/scripting languages have you used significantly in the past year?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "oyei",
-          "description": "Check all that apply",
           "options": [
             {
               "key": "javascript",
@@ -384,9 +308,8 @@
           "key": "frontend_frameworks",
           "type": "matrix",
           "title": "Frontend Frameworks & Libraries",
+          "help": "For each of the following frontend frameworks/libraries, please select the option that best describes your experience with it.",
           "required": true,
-          "filloutId": "hmGh",
-          "description": "For each of the following frontend frameworks/libraries, please select the option that best describes your experience with it.",
           "multiple": false,
           "rows": [
             {
@@ -441,9 +364,8 @@
           "key": "css_tooling",
           "type": "multi_choice",
           "title": "Which CSS frameworks or styling solutions have you used significantly in the past year?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "2yeg",
-          "description": "Check all that apply",
           "options": [
             {
               "key": "tailwind",
@@ -475,9 +397,8 @@
           "key": "backend_frameworks",
           "type": "multi_choice",
           "title": "Which backend runtimes, frameworks, or meta-frameworks do you use regularly?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "pHUV",
-          "description": "Check all that apply",
           "options": [
             {
               "key": "nodejs",
@@ -521,9 +442,8 @@
           "key": "databases",
           "type": "multi_choice",
           "title": "Which databases do you work with regularly?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "aMoo",
-          "description": "Check all that apply",
           "options": [
             {
               "key": "postgresql",
@@ -562,9 +482,12 @@
         {
           "key": "pwa_built",
           "type": "single_choice",
+          "lead": {
+            "title": "PWA & Modern Web Technologies",
+            "body": "This section helps us understand the adoption of modern web capabilities in Davao."
+          },
           "title": "Have you ever built or contributed to a Progressive Web App (PWA)?",
           "required": true,
-          "filloutId": "wh9k",
           "options": [
             {
               "key": "yes",
@@ -580,9 +503,12 @@
           "key": "pwa_features",
           "type": "multi_choice",
           "title": "Which PWA features have you implemented?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "aD6W",
-          "description": "Check all that apply",
+          "showWhen": {
+            "question": "pwa_built",
+            "equals": "yes"
+          },
           "options": [
             {
               "key": "service_workers",
@@ -600,19 +526,14 @@
               "key": "background_sync",
               "label": "Background Sync"
             }
-          ],
-          "showWhen": {
-            "question": "pwa_built",
-            "equals": "yes"
-          }
+          ]
         },
         {
           "key": "web_apis_interest",
           "type": "multi_choice",
           "title": "Which modern Web APIs are you most excited about learning or using?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "oa5L",
-          "description": "Check all that apply",
           "options": [
             {
               "key": "wasm",
@@ -641,7 +562,6 @@
           "type": "single_choice",
           "title": "What is your primary code editor?",
           "required": true,
-          "filloutId": "uiWH",
           "options": [
             {
               "key": "vscode",
@@ -665,9 +585,8 @@
           "key": "deployment_targets",
           "type": "multi_choice",
           "title": "Where do you typically deploy your web projects?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "dBVk",
-          "description": "Check all that apply",
           "options": [
             {
               "key": "vercel",
@@ -708,7 +627,6 @@
           "type": "single_choice",
           "title": "How often do you use AI tools (e.g., GitHub Copilot, ChatGPT) in your development workflow?",
           "required": true,
-          "filloutId": "crmy",
           "options": [
             {
               "key": "daily",
@@ -732,27 +650,14 @@
     },
     {
       "key": "work_career",
-      "title": "Your Work & Career",
-      "type": "form",
-      "heading": "Your Work & Career (The \"How\")",
+      "title": "Your Work & Career (The \"How\")",
       "description": "This section explores the professional environment for web developers in Davao. Your anonymous responses will help us map career paths, understand compensation, and identify what makes a great job in our city.",
-      "content": [
-        {
-          "type": "text",
-          "text": "Your Work & Career (The \"How\")"
-        },
-        {
-          "type": "paragraph",
-          "text": "This section explores the professional environment for web developers in Davao. Your anonymous responses will help us map career paths, understand compensation, and identify what makes a great job in our city."
-        }
-      ],
       "questions": [
         {
           "key": "industry",
           "type": "single_choice",
           "title": "What industry does your primary company or client operate in?",
           "required": true,
-          "filloutId": "iXxd",
           "options": [
             {
               "key": "it_software",
@@ -793,7 +698,6 @@
           "type": "single_choice",
           "title": "What is the approximate size of the company you work for?",
           "required": true,
-          "filloutId": "nTi9",
           "options": [
             {
               "key": "1_10",
@@ -825,9 +729,8 @@
           "key": "monthly_salary_php",
           "type": "single_choice",
           "title": "What is your approximate monthly gross salary in PHP?",
+          "help": "A Note Before You Answer: This is one of the most important questions in the survey. This data is vital for creating transparency, understanding the economic health of our local tech scene, and helping developers negotiate fair compensation. We want to stress that your answer is 100% anonymous and will never be linked to you.",
           "required": true,
-          "filloutId": "h1r8",
-          "description": "A Note Before You Answer: This is one of the most important questions in the survey. This data is vital for creating transparency, understanding the economic health of our local tech scene, and helping developers negotiate fair compensation. We want to stress that your answer is 100% anonymous and will never be linked to you.",
           "options": [
             {
               "key": "under_30k",
@@ -863,9 +766,8 @@
           "key": "job_satisfaction",
           "type": "scale",
           "title": "Overall, how satisfied are you with your current job?",
+          "help": "Please rate on a scale of 1 to 5",
           "required": true,
-          "filloutId": "5BqH",
-          "description": "Please rate on a scale of 1 to 5",
           "scale": {
             "min": 1,
             "max": 5,
@@ -877,9 +779,9 @@
           "key": "job_priorities",
           "type": "multi_choice",
           "title": "When considering a new job opportunity, what are the most important factors for you?",
+          "help": "Please select your top three",
           "required": true,
-          "filloutId": "2gn8",
-          "description": "Please select your top three",
+          "maxSelect": 3,
           "options": [
             {
               "key": "compensation",
@@ -916,7 +818,6 @@
           "type": "single_choice",
           "title": "Which of the following best describes your current job-seeking status?",
           "required": false,
-          "filloutId": "tZp8",
           "options": [
             {
               "key": "actively_looking",
@@ -936,31 +837,14 @@
     },
     {
       "key": "community",
-      "title": "Community",
-      "type": "form",
-      "heading": "Our Davao Community (The \"Where\")",
+      "title": "Our Davao Community (The \"Where\")",
       "description": "This final section is all about us—the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem.",
-      "content": [
-        {
-          "type": "text",
-          "text": "Our Davao Community (The \"Where\")"
-        },
-        {
-          "type": "paragraph",
-          "text": "This final section is all about us—the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem."
-        },
-        {
-          "type": "paragraph",
-          "text": "This question is for those involved in the hiring process (e.g., managers, team leads, founders)."
-        }
-      ],
       "questions": [
         {
           "key": "event_attendance",
           "type": "single_choice",
           "title": "How often do you attend local tech meetups or conferences (online or in-person)?",
           "required": true,
-          "filloutId": "umDr",
           "options": [
             {
               "key": "regularly",
@@ -984,9 +868,8 @@
           "key": "event_barriers",
           "type": "multi_choice",
           "title": "If you don't attend local tech events often, what are the main reasons?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "4kEL",
-          "description": "Check all that apply",
           "options": [
             {
               "key": "unaware",
@@ -1022,9 +905,8 @@
           "key": "community_health_rating",
           "type": "single_choice",
           "title": "On a scale of 1 to 5, how would you rate the current health and vibrancy of the Davao web development ecosystem?",
+          "help": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
           "required": true,
-          "filloutId": "wHf1",
-          "description": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
           "options": [
             {
               "key": "1",
@@ -1052,17 +934,15 @@
           "key": "biggest_challenge",
           "type": "text",
           "title": "What is the single biggest challenge for web developers in Davao City today?",
-          "required": true,
-          "filloutId": "uqms",
-          "description": "This is a short-answer question. Please be as specific as possible."
+          "help": "This is a short-answer question. Please be as specific as possible.",
+          "required": true
         },
         {
           "key": "desired_community_support",
           "type": "multi_choice",
           "title": "What kind of events, content, or support would you like to see more of from communities like PWA Pilipinas Davao?",
+          "help": "Check all that apply",
           "required": true,
-          "filloutId": "fhx7",
-          "description": "Check all that apply",
           "options": [
             {
               "key": "workshops",
@@ -1098,70 +978,42 @@
           "key": "hiring_challenge",
           "type": "text",
           "title": "If applicable, what is the biggest challenge you face when trying to find qualified web development talent in Davao?",
-          "required": false,
-          "filloutId": "wzfU"
+          "help": "This question is for those involved in the hiring process (e.g., managers, team leads, founders).",
+          "required": false
         }
       ]
     },
     {
       "key": "conclusion",
       "title": "Conclusion & Follow-up",
-      "type": "form",
-      "heading": "Conclusion & Follow-up",
-      "description": "You're almost done! This is the final part of the survey.\n\nFinal Thoughts",
-      "content": [
-        {
-          "type": "text",
-          "text": "Conclusion & Follow-up"
-        },
-        {
-          "type": "paragraph",
-          "text": "You're almost done! This is the final part of the survey."
-        },
-        {
-          "type": "text",
-          "text": "Final Thoughts"
-        },
-        {
-          "type": "text",
-          "text": "Receive the \"State of Davao Web 2025\" Report"
-        },
-        {
-          "type": "paragraph",
-          "text": "Would you like to receive the final 'State of the Davao Web 2025' report?\n\nIf so, please provide your email address below. We want to reassure you one last time: your email address is optional and will be stored separately from your survey responses. It will only be used to send you the report and will NOT be linked to your answers."
-        }
-      ],
+      "description": "You're almost done! This is the final part of the survey.",
       "questions": [
         {
           "key": "final_thoughts",
           "type": "long_text",
+          "lead": {
+            "title": "Final Thoughts"
+          },
           "title": "Any final thoughts about the state of the web development scene in Davao that you'd like to share?",
-          "required": true,
-          "filloutId": "9YKX",
-          "description": "This is an open-ended question."
+          "help": "This is an open-ended question.",
+          "required": true
         },
         {
           "key": "report_email",
           "type": "email",
+          "role": "report_email",
+          "lead": {
+            "title": "Receive the \"State of Davao Web 2025\" Report",
+            "body": "Would you like to receive the final 'State of the Davao Web 2025' report?\n\nIf so, please provide your email address below. We want to reassure you one last time: your email address is optional and will be stored separately from your survey responses. It will only be used to send you the report and will NOT be linked to your answers."
+          },
           "title": "Email Address",
-          "required": false,
-          "filloutId": "xqWs"
+          "required": false
         }
       ]
-    },
-    {
-      "key": "ending",
-      "title": "Ending",
-      "type": "ending",
-      "description": "You're All Set! Thank You.",
-      "content": [
-        {
-          "type": "thankyou",
-          "text": "You're All Set! Thank You.",
-          "subtitle": "Daghang salamat! Your time and insights are what make this entire project possible.\n\nBy completing this survey, you've contributed to Davao's first open data developer report. You have played a direct role in creating a clearer picture of our local tech scene, helping us all move the Davao web ecosystem forward.\nStay updated on the report's release and join us at our next event by following PWA Pilipinas Davao.\n\nFacebook: https://www.facebook.com/pwapilipinasdavao\n\nWe look forward to sharing the results with you!\n#StateOfDavaoWeb2025\n#PWAPilipinasDavao"
-        }
-      ],
-      "questions": []
     }
-  ]
+  ],
+  "closing": {
+    "title": "You're All Set! Thank You.",
+    "body": "Daghang salamat! Your time and insights are what make this entire project possible.\n\nBy completing this survey, you've contributed to Davao's first open data developer report. You have played a direct role in creating a clearer picture of our local tech scene, helping us all move the Davao web ecosystem forward.\n\nStay updated on the report's release and join us at our next event by following [PWA Pilipinas Davao](https://www.facebook.com/pwapilipinasdavao).\n\nWe look forward to sharing the results with you!\n\n#StateOfDavaoWeb2025 #PWAPilipinasDavao"
+  }
 }
