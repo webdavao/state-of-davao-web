@@ -18,7 +18,7 @@ src/
   components/survey/
     survey-form.tsx                 steps, submit, draft persistence
     survey-header.tsx               the form's own chrome bar
-    survey-progress.tsx             segmented bar, the header's bottom edge
+    survey-progress.tsx             step position and the segmented bar
     question-group.tsx              one sub-topic within a step
     question-renderer.tsx           shared chrome + dispatch on question type
     error-summary.tsx               what needs attention, at the top of a step
