@@ -1,6 +1,6 @@
 {
   "edition": "2026",
-  "version": "2026.3",
+  "version": "2026.4",
   "title": "State of Davao Web 2026",
   "status": "draft",
   "sections": [
@@ -1080,36 +1080,6 @@
             {
               "key": "prefer_not_to_say",
               "label": "Prefer not to say"
-            }
-          ]
-        },
-        {
-          "key": "salary_currency",
-          "type": "single_choice",
-          "title": "What currency are you actually paid in?",
-          "help": "The question above asks for a peso figure; this tells us whether it started as pesos.",
-          "required": false,
-          "allowOther": true,
-          "options": [
-            {
-              "key": "php",
-              "label": "Philippine peso (PHP)"
-            },
-            {
-              "key": "usd",
-              "label": "US dollar (USD)"
-            },
-            {
-              "key": "eur",
-              "label": "Euro (EUR)"
-            },
-            {
-              "key": "sgd",
-              "label": "Singapore dollar (SGD)"
-            },
-            {
-              "key": "aud",
-              "label": "Australian dollar (AUD)"
             }
           ]
         },
