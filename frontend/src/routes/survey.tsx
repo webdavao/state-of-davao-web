@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { SurveyForm } from '@/components/survey/survey-form'
+import { SurveyHeader } from '@/components/survey/survey-header'
 import {
   SurveyLoadError,
   SurveyLoading,
@@ -9,6 +10,7 @@ import {
 import { useTrackOnce } from '@/hooks/use-analytics'
 import { useSurveySchema } from '@/hooks/use-survey'
 import { EDITION } from '@/lib/edition'
+import { SurveyChromeProvider } from '@/lib/survey-chrome'
 
 interface SurveySearch {
   step: number
@@ -46,21 +48,27 @@ function SurveyPage() {
           : { name: 'survey_unavailable', edition: EDITION, status: outcome },
   )
 
+  // The form publishes its position and the header consumes it, so the two
+  // share a provider scoped to this route rather than to the whole app.
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
-      {isPending ? (
-        <SurveyLoading />
-      ) : error || !schema ? (
-        <SurveyLoadError onRetry={() => void refetch()} isRetrying={isFetching} />
-      ) : schema.status !== 'open' ? (
-        <SurveyUnavailable title={schema.title} status={schema.status} />
-      ) : (
-        <SurveyForm
-          schema={schema}
-          step={step}
-          onStepChange={(next) => navigate({ search: { step: next }, replace: false })}
-        />
-      )}
-    </div>
+    <SurveyChromeProvider>
+      <SurveyHeader />
+
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
+        {isPending ? (
+          <SurveyLoading />
+        ) : error || !schema ? (
+          <SurveyLoadError onRetry={() => void refetch()} isRetrying={isFetching} />
+        ) : schema.status !== 'open' ? (
+          <SurveyUnavailable title={schema.title} status={schema.status} />
+        ) : (
+          <SurveyForm
+            schema={schema}
+            step={step}
+            onStepChange={(next) => navigate({ search: { step: next }, replace: false })}
+          />
+        )}
+      </div>
+    </SurveyChromeProvider>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
 
-import { SiteHeader } from '@/components/site-header'
+import { SurveyHeader } from '@/components/survey/survey-header'
 import { resetAnalytics, setAnalyticsProvider } from '@/lib/analytics'
 import { SurveyChromeProvider } from '@/lib/survey-chrome'
 import { clearDraft, writeDraft } from '@/lib/draft'
@@ -121,7 +121,7 @@ function Harness({ schema, outcome, initialStep, draft }: HarnessProps) {
   return (
     <SurveyChromeProvider>
       <div className="-mx-6 -mt-6 mb-6">
-        <SiteHeader />
+        <SurveyHeader />
       </div>
       <SurveyForm schema={schema} step={step} onStepChange={setStep} />
 
