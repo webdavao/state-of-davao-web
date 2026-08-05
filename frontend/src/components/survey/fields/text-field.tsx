@@ -14,8 +14,7 @@ export function TextField({ question, value, onChange, describedBy, invalid }: F
     onChange: (e: { target: { value: string } }) => onChange(e.target.value || undefined),
   }
 
-  // A free-text answer is the most expensive thing this survey asks for, so the
-  // box is sized to invite more than a line and to grow rather than scroll.
+  // Sized to invite more than a line, and grows rather than scrolls.
   if (question.type === 'long_text') {
     return <Textarea {...common} rows={5} className="min-h-32 field-sizing-content" />
   }

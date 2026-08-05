@@ -71,6 +71,29 @@ generates the react-hook-form resolver from the schema by delegating to
 a dot as a nested path, and `languages.other` written onto an array answer is
 silently dropped.
 
+## Comments
+
+Comment the surprising, not the visible. A comment earns its place when it
+records something the code cannot: a constraint from outside the file, a trap
+that will otherwise be rediscovered the expensive way, or why the obvious
+simpler version does not work. Anything else is noise, and noise goes stale
+without anyone noticing.
+
+- **Do not restate the code.** `// clear the draft` above `clearDraft()` is the
+  same fact twice, and only one copy gets updated.
+- **Do not narrate the design.** Rationale that governs more than one file
+  belongs in this file or a README, once. At a call site it is a paragraph
+  nobody reads and everybody has to scroll past.
+- **One line is usually enough.** A four-line preamble over a six-line function
+  normally means the function or its name is wrong.
+- **Keep the ones that cost debugging time.** Every entry in the gotchas
+  sections below is worth a short comment at the site as well.
+- **Docblocks are for the non-obvious contract** — what a caller must know and
+  cannot see from the signature. A `/** Renders a button. */` on `Button` is not
+  documentation.
+
+This is a rule for new and edited code. Do not sweep the existing tree for it.
+
 ## Writing survey questions
 
 The schema is an instrument, not a form. These rules come from survey

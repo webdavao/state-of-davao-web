@@ -19,17 +19,8 @@ export const Route = createFileRoute('/')({
 })
 
 /**
- * The front door.
- *
- * The form used to start cold on a consent checkbox, which asked people to
- * commit before telling them what they were committing to. What goes here —
- * an honest length, who runs it, what happens to the answers — is the part of
- * a voluntary survey that decides whether anyone starts, and a self-selected
- * sample is the one bias no amount of later analysis can undo.
- *
- * It fetches the same schema the form does. `useSurveySchema` is
- * `staleTime: Infinity`, so pressing Start hands the form a warm cache rather
- * than a second request and a second spinner.
+ * The front door: an honest length, who runs it, and what happens to the
+ * answers. See the layout rules in CLAUDE.md for why this is its own page.
  */
 function LandingPage() {
   const { data: schema, isPending, isFetching, error, refetch } = useSurveySchema(EDITION)
@@ -115,8 +106,6 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
             <p className="text-lg text-muted-foreground text-pretty">{TAGLINE}</p>
           </div>
 
-          {/* The four things somebody weighs before deciding to start, above
-              the fold and readable in one pass. */}
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
             {facts.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-1.5">
@@ -141,9 +130,8 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           </div>
         </section>
 
-        {/* Total length, made concrete. Knowing there are six sections and what
-            they cover is a better answer to "how long is this really" than any
-            progress bar can give once you are already inside it. */}
+        {/* Total length made concrete: a better answer to "how long is this
+            really" than a progress bar can give once you are already inside. */}
         <section aria-labelledby="whats-inside" className="grid gap-4">
           <h2 id="whats-inside" className="font-heading text-lg font-semibold">
             What it asks about
@@ -180,9 +168,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           </dl>
         </section>
 
-        {/* Repeated at the bottom: the promises above are exactly what someone
-            reads before deciding, and sending them back up to act on it is a
-            needless scroll. */}
+        {/* Repeated, so acting on the promises above is not a scroll back up. */}
         <div className="flex flex-wrap items-center gap-4 border-t pt-8">{start}</div>
       </div>
     </div>

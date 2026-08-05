@@ -4,20 +4,10 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { EditionStatus } from '@/lib/survey-schema'
 
-/**
- * The three ways the survey can fail to be a form: still loading, failed to
- * load, or not accepting responses.
- *
- * Shared by the landing page and the form route so the same situation never
- * reads two different ways depending on which URL you arrived at.
- */
+// The three ways the survey can fail to be a form. Shared by the landing page
+// and the form route so the same situation reads the same at either URL.
 
-/**
- * Shaped like the page it stands in for.
- *
- * A skeleton whose silhouette does not match what replaces it produces a
- * visible reflow on every load, which reads as jank rather than as speed.
- */
+/** Shaped like the page it stands in for, so nothing reflows on arrival. */
 export function SurveyLoading({ label = 'Loading the survey' }: { label?: string }) {
   return (
     <div className="grid gap-8" aria-busy="true" aria-live="polite" aria-label={label}>
@@ -42,12 +32,13 @@ export function SurveyLoading({ label = 'Loading the survey' }: { label?: string
   )
 }
 
-/**
- * A load failure is usually transient — a flaky connection, a backend
- * restarting mid-deploy — so the useful response is a retry button, not the
- * advice to come back later that this used to give.
- */
-export function SurveyLoadError({ onRetry, isRetrying }: { onRetry?: () => void; isRetrying?: boolean }) {
+export function SurveyLoadError({
+  onRetry,
+  isRetrying,
+}: {
+  onRetry?: () => void
+  isRetrying?: boolean
+}) {
   return (
     <div className="mx-auto grid max-w-md justify-items-center gap-4 py-10 text-center">
       <AlertTriangle aria-hidden="true" className="size-8 text-muted-foreground" />
@@ -67,10 +58,6 @@ export function SurveyLoadError({ onRetry, isRetrying }: { onRetry?: () => void;
   )
 }
 
-/**
- * Draft and closed are different promises, so they get different copy: one is
- * "not yet", the other is "thank you, here is what happens now".
- */
 export function SurveyUnavailable({ title, status }: { title: string; status: EditionStatus }) {
   const closed = status === 'closed'
   const Icon = closed ? CheckCircle2 : CalendarClock

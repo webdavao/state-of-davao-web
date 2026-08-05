@@ -57,9 +57,8 @@ export function SingleChoiceField({
         ))}
       </RadioGroup>
 
-      {/* Rendered after the list rather than nested under its own option: in a
-          two-column layout a write-in confined to one cell is half a text box,
-          and "Other" is always the last option anyway. */}
+      {/* After the list, not nested under its option: in the two-column layout
+          a write-in confined to one cell is half a text box. */}
       {choseOther && (
         <OtherInput
           id={`${question.key}-other-text`}

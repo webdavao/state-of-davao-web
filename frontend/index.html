@@ -11,9 +11,8 @@
       content="An open, anonymous survey of how we build for the web in Davao City and the Davao Region. Takes about 10 minutes; the results are published as open data."
     />
 
-    <!-- The survey recruits almost entirely through shared links, so the
-         unfurl is functional rather than decorative: it is the first thing
-         most respondents see of it. -->
+    <!-- The survey recruits through shared links, so the unfurl is the first
+         thing most respondents see of it. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="State of Davao Web" />
     <meta property="og:title" content="State of Davao Web 2026" />
@@ -32,9 +31,8 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
 
     <script>
-      // Applies the stored theme before first paint. Without this the page
-      // renders light and then flips, which is worse than having no dark mode.
-      // Mirrors applyTheme() in src/lib/theme.ts — keep the two in step.
+      // Applies the stored theme before first paint, or the page renders light
+      // and flips. Mirrors applyTheme() in src/lib/theme.ts.
       ;(function () {
         try {
           var stored = localStorage.getItem('sod:theme')

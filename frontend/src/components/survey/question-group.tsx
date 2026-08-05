@@ -3,18 +3,7 @@ import type { ReactNode } from 'react'
 import { Prose } from '@/components/prose'
 import type { Lead } from '@/lib/survey-schema'
 
-/**
- * One sub-topic within a step.
- *
- * A thirteen-question section presented as a flat list reads as a wall and is
- * answered like one. Broken at the boundaries the schema already marks with
- * `lead`, the same step reads as three short ones — the sub-heading stops being
- * decoration floating in a list and starts being the thing that tells you where
- * you are inside a long step.
- *
- * Questions are separated by a hairline rather than by whitespace alone, so the
- * eye has a fixed unit to move between instead of judging gaps.
- */
+/** One sub-topic within a step — the run of questions a `lead` opens. */
 export function QuestionGroup({ lead, children }: { lead?: Lead; children: ReactNode }) {
   return (
     <section
@@ -32,9 +21,8 @@ export function QuestionGroup({ lead, children }: { lead?: Lead; children: React
         </header>
       )}
 
-      {/* Padding on each child rather than a grid gap: with a gap the divider
-          sits at the top edge of the next question and the spacing around it
-          is lopsided. */}
+      {/* Padding per child rather than a grid gap: with a gap the divider sits
+          at the top edge of the next question and reads lopsided. */}
       <div className="divide-y divide-border/60 *:py-6 *:first:pt-0 *:last:pb-0">{children}</div>
     </section>
   )

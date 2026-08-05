@@ -3,14 +3,7 @@ import { expect, test } from '@playwright/test'
 import { SURVEY_PATH, advance, fetchSchema, fillSection, gotoSurvey } from './lib/survey'
 import type { Schema } from './lib/survey'
 
-/**
- * Answers surviving a reload.
- *
- * The step has always lived in the URL, which made a refresh actively
- * misleading — you came back to step three with everything gone. The draft is
- * the other half of that, and it is offered rather than restored so nobody
- * finds a shared machine pre-filled with somebody else's answers.
- */
+/** Answers surviving a reload, offered back rather than restored silently. */
 
 /** Comfortably past the write debounce in survey-form.tsx. */
 const DEBOUNCE_SETTLE_MS = 1200
@@ -33,7 +26,6 @@ test('offers the draft on return, and restores it on Continue', async ({ page })
   await page.reload()
 
   await expect(page.getByRole('heading', { name: 'Pick up where you left off?' })).toBeVisible()
-  // The count is what makes the offer worth accepting, so it has to be real.
   await expect(page.getByText(/\d+ answers saved from/)).toBeVisible()
 
   await page.getByRole('button', { name: 'Continue' }).click()

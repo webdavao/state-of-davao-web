@@ -7,14 +7,7 @@ export const Route = createRootRoute({
   component: RootLayout,
 })
 
-/**
- * The shell every route sits in.
- *
- * It sets no page width: the landing page wants a wider measure than the form,
- * and a shared `max-w-3xl` here would force one of them into the wrong one. The
- * skip link is first in the tab order so a keyboard user is never made to tab
- * through the header on every step of a six-step form.
- */
+/** Sets no page width — the landing page and the form want different ones. */
 function RootLayout() {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">

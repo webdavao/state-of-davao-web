@@ -10,15 +10,7 @@ interface SurveyProgressProps {
   total: number
 }
 
-/**
- * Sticky step header: where you are, how much is left, and how the current
- * step is going.
- *
- * One segment per section rather than a single continuous bar, because the
- * honest answer to "how long is this" is a count of parts, not a percentage.
- * It stays pinned so that answer is still available three screens into the
- * longest step, which is exactly where it stops being obvious.
- */
+/** One segment per section, so total length is legible without a percentage. */
 export function SurveyProgress({ sections, index, answered, total }: SurveyProgressProps) {
   const { percent, fills } = stepProgress({
     sections: sections.length,
@@ -29,14 +21,12 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
   const current = sections[Math.min(Math.max(index, 0), sections.length - 1)]
 
   return (
-    // Opaque, not translucent: questions scrolling underneath a frosted bar
-    // read as a rendering fault, and the bar has to stay legible over whatever
-    // happens to be behind it.
+    // Opaque, not frosted: questions scrolling visibly under the bar read as a
+    // rendering fault.
     <div className="sticky top-0 z-30 -mx-4 border-b border-border/60 bg-background px-4 py-3">
       <div className="grid gap-2">
         <div className="flex items-baseline justify-between gap-3 text-sm">
-          {/* Kept as one string: the browser tests wait on it to know a step
-              actually changed, rather than sleeping and hoping. */}
+          {/* One string: the browser tests wait on it to know a step changed. */}
           <span className="shrink-0 font-medium tabular-nums">
             Step {index + 1} of {sections.length}
           </span>
@@ -59,8 +49,7 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
               <div
                 className={cn(
                   'h-full rounded-full bg-primary transition-[width] duration-300 ease-out',
-                  // A section that has not been reached should read as empty
-                  // rather than as a hairline of colour.
+                  // Otherwise an unreached section shows a hairline of colour.
                   fill === 0 && 'hidden',
                 )}
                 style={{ width: `${fill * 100}%` }}

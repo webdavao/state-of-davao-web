@@ -8,20 +8,12 @@ export interface SummarisedError {
   message: string
 }
 
-/**
- * The list of what needs attention, at the top of the step.
- *
- * The form used to scroll to the first invalid question and say nothing else,
- * which works if you can see the page. It leaves a screen-reader or
- * keyboard-only respondent with a step that silently refused to advance and no
- * map of why. Taking focus here, then offering one link per problem, is the
- * long-settled pattern for exactly this.
- */
+/** What needs attention, at the top of the step, with a link to each problem. */
 export function ErrorSummary({ errors }: { errors: SummarisedError[] }) {
   const ref = useRef<HTMLDivElement>(null)
 
-  // Focus moves on every failed attempt, not only the first: pressing Next
-  // again and being bounced again is new information both times.
+  // Every failed attempt, not only the first: being bounced again is new
+  // information both times.
   useEffect(() => {
     if (errors.length) ref.current?.focus()
   }, [errors])
@@ -49,10 +41,8 @@ export function ErrorSummary({ errors }: { errors: SummarisedError[] }) {
               href={`#q-${error.key}`}
               className="font-medium text-destructive underline underline-offset-4"
               onClick={(event) => {
-                // The href is a real anchor so it survives with JS disabled,
-                // but the default jump lands the question under the sticky
-                // progress bar. `scroll-mt` on the target plus a smooth scroll
-                // puts it where it can actually be read.
+                // A real anchor so it survives without JS, but the default jump
+                // lands the question under the sticky progress bar.
                 event.preventDefault()
                 const target = document.getElementById(`q-${error.key}`)
                 if (!target) return

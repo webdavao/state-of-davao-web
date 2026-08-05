@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { clearDraft, countAnswers, draftKey, readDraft, writeDraft, type StorageLike } from './draft'
 
-/**
- * A stand-in for localStorage, so these stay pure units under the node
- * environment the rest of the suite runs in.
- */
+/** Stands in for localStorage, which the `node` test environment has not got. */
 function fakeStorage(initial: Record<string, string> = {}) {
   const map = new Map(Object.entries(initial))
   return {
@@ -46,8 +43,6 @@ describe('countAnswers', () => {
   })
 
   it('does not count a write-in as an answer of its own', () => {
-    // languages__other belongs to languages; counting both would tell the
-    // respondent they have two answers when they made one choice.
     expect(countAnswers({ languages: ['other'], languages__other: 'Gleam' })).toBe(1)
   })
 
@@ -114,8 +109,7 @@ describe('readDraft rejects what it should not restore', () => {
     const storage = fakeStorage()
     writeDraft('2026', { version: '2026.4', step: 1, answers: { consent: true } }, storage)
 
-    // Wording may have moved under a key it kept. Restoring would silently mix
-    // answers to two different questions.
+    // Wording may have moved under a key it kept.
     expect(readDraft('2026', '2026.5', storage)).toBeNull()
     expect(storage.size()).toBe(0)
   })

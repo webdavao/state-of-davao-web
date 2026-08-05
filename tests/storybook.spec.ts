@@ -32,8 +32,8 @@ test('every story renders without a page error', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(`${story.id}: ${e}`))
     await page.goto(`/iframe.html?id=${story.id}&viewMode=story`, { waitUntil: 'networkidle' })
-    // Text or elements: a loading skeleton is a legitimate story with nothing
-    // to read, so "produced no DOM at all" is the failure worth catching.
+    // Text or elements: a loading skeleton has nothing to read, so the failure
+    // worth catching is "produced no DOM at all".
     const rendered = await page
       .locator('#storybook-root')
       .evaluate((el) => Boolean(el.innerText.trim() || el.querySelector('*')))

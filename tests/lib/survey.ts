@@ -69,17 +69,13 @@ export async function gotoSurvey(page: Page, schema: Schema) {
 }
 
 /**
- * The message shown under a question that failed validation.
- *
- * Scoped by id rather than matched by text: a failed step now also lists every
- * problem in the summary at the top, so the same sentence is on the page twice
- * and a bare text match is ambiguous.
+ * The message under a question that failed validation. Scoped by id, not
+ * matched by text: a failed step prints the same sentence in the summary too.
  */
 export function questionError(page: Page, key: string) {
   return page.locator(`#${key}-error`)
 }
 
-/** The summary of everything that needs attention, shown above the questions. */
 export function errorSummary(page: Page) {
   return page.getByRole('alert').filter({ hasText: 'needs attention' })
 }
@@ -105,8 +101,7 @@ export async function fillSection(page: Page, section: Section, opts: FillOption
       const want = selectionCount(q)
       for (let i = 0; i < want; i++) await scope.getByRole('checkbox').nth(i).check()
     }
-    // A scale is a radio group, not a row of toggle buttons — that is what
-    // gets it announced as "3 of 5" rather than as five unrelated switches.
+    // A scale is a radio group, not a row of toggle buttons.
     else if (q.type === 'scale') await scope.getByRole('radio').first().check()
     else if (q.type === 'matrix') {
       for (const row of q.rows ?? []) {

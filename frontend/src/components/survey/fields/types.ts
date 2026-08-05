@@ -19,13 +19,7 @@ export interface FieldProps {
   onOtherChange?: (text: string | undefined) => void
   /** ids of the help and error text, for aria-describedby on the control. */
   describedBy?: string
-  /**
-   * The question failed validation.
-   *
-   * Rendered as `aria-invalid` on the control rather than only as red text
-   * underneath it, so the state is announced with the field instead of being
-   * left for the respondent to notice on the way past.
-   */
+  /** Failed validation. Becomes `aria-invalid` on the control. */
   invalid?: boolean
 }
 

@@ -2,13 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import { ThemeToggle } from '@/components/theme-toggle'
 
-/**
- * The one persistent piece of chrome.
- *
- * Deliberately thin: on the survey it sits above a sticky progress bar, and two
- * stacked bars competing for the top of a phone screen is most of the viewport
- * gone before a question appears.
- */
+/** Deliberately thin: on the survey it sits above a sticky progress bar. */
 export function SiteHeader({ title }: { title?: string }) {
   return (
     <header className="border-b border-border/60">

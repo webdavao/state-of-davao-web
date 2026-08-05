@@ -23,15 +23,12 @@ interface QuestionRendererProps {
 }
 
 /**
- * Renders one question: the chrome every question shares (position, label,
- * help, answered state, error) plus whichever control the question's type maps
- * to.
+ * The chrome every question shares — position, label, help, answered state,
+ * error — plus whichever control its type maps to. A field component only
+ * implements the input.
  *
- * Field components only render their control — labelling, help text and error
- * wiring live here so all eight types stay consistent and a new type only has
- * to implement the input itself. The `lead` block is not rendered here: it
- * marks a sub-topic boundary, so `QuestionGroup` owns it and renders it once
- * for the run of questions it opens.
+ * The `lead` block is not rendered here: it marks a sub-topic boundary, so
+ * `QuestionGroup` renders it once for the run of questions it opens.
  */
 export function QuestionRenderer({
   question,
@@ -53,8 +50,8 @@ export function QuestionRenderer({
   const showNumber = number !== undefined && (total ?? 0) > 1
 
   return (
-    // scroll-mt clears the sticky progress bar, so a question jumped to from
-    // the error summary does not land underneath it.
+    // scroll-mt clears the sticky progress bar, which a question jumped to
+    // from the error summary would otherwise land under.
     <div className="grid scroll-mt-28 gap-3" id={`q-${question.key}`}>
       {(showNumber || answered) && (
         <div className="flex items-center justify-between gap-3">
@@ -67,8 +64,7 @@ export function QuestionRenderer({
               {total}
             </p>
           )}
-          {/* Almost every question here is optional, so a skipped one and a
-              missed one look identical without this. */}
+          {/* Without this, a skipped question and a missed one look alike. */}
           {answered && (
             <p className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
               <Check aria-hidden="true" className="size-3.5" />
