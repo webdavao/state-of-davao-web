@@ -3,6 +3,7 @@ import { Label } from '@/components/ui/label'
 import { OTHER_OPTION_KEY } from '@/lib/survey-schema'
 import { cn } from '@/lib/utils'
 
+import { OPTION_CARD, OPTION_CARD_DISABLED } from './option-card'
 import { OtherInput } from './other-input'
 import { shouldColumnise } from './option-layout'
 import type { FieldProps } from './types'
@@ -69,12 +70,7 @@ export function MultiChoiceField({
             <Label
               key={option.key}
               htmlFor={`${question.key}-${option.key}`}
-              className={cn(
-                'flex items-start gap-3 rounded-md border border-input p-3 font-normal transition-colors',
-                disabled
-                  ? 'cursor-not-allowed opacity-50'
-                  : 'cursor-pointer hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent',
-              )}
+              className={disabled ? OPTION_CARD_DISABLED : OPTION_CARD}
             >
               <Checkbox
                 id={`${question.key}-${option.key}`}

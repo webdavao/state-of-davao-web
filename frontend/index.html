@@ -27,8 +27,13 @@
       content="An open, anonymous survey of how we build for the web in Davao. About 10 minutes, almost every question optional, results published as open data."
     />
 
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
+    <!-- Drop the file in and the unfurl picks it up; until then it degrades to
+         a text-only card, exactly as having no tag would. -->
+    <meta property="og:image" content="/brand/og.png" />
+    <meta name="twitter:image" content="/brand/og.png" />
+
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBFFF8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1710" />
 
     <script>
       // Applies the stored theme before first paint, or the page renders light
