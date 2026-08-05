@@ -226,9 +226,13 @@ unconsented response through.
 ## Running it
 
 ```bash
-docker build -t sodw-backend backend/
-docker run -p 8090:8090 -v sodw_data:/pb/pb_data sodw-backend
+# from the repository root — the image builds the frontend too
+docker build -f backend/Dockerfile -t sodw .
+docker run -p 8090:8090 -v sodw_data:/pb/pb_data sodw
 ```
+
+The image serves the built app from `/pb/pb_public` at `/`, so the API and the
+survey share one origin. See the root README for the full deploy notes.
 
 Locally without Docker, from `backend/`:
 

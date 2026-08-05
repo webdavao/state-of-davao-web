@@ -1,0 +1,6 @@
+# Runtime state, created by `pocketbase serve`.
+pb_data/
+
+# The built frontend, copied in by `npm run build:pb` in frontend/.
+# A build artifact: rebuilt on deploy, never committed.
+pb_public/

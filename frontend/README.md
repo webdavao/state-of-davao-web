@@ -178,9 +178,17 @@ work the same in both.
 
 ## Deploying
 
-`npm run build` emits `dist/`. Copying it to `backend/pb_public/` lets
-PocketBase serve the app and the API from one origin, which is why
-`VITE_POCKETBASE_URL` defaults to empty.
+```bash
+npm run build:pb    # build, then copy dist/ into backend/pb_public/
+```
+
+PocketBase serves `pb_public` at `/`, putting the app and the API on one origin
+— which is why `VITE_POCKETBASE_URL` defaults to empty. The copy wipes the
+target first: asset filenames are hashed, so a stale file would never be
+overwritten and would go on being served.
+
+For a real deploy, `docker build -f backend/Dockerfile -t sodw .` from the
+repository root does this as part of the image build.
 
 ## Three things worth knowing
 
