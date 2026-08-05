@@ -61,9 +61,14 @@ export interface ShowWhen {
  */
 export const OTHER_OPTION_KEY = 'other'
 
-/** Payload key carrying the write-in text for a question, e.g. `languages.other`. */
+/**
+ * Payload key carrying the write-in text, e.g. `languages__other`.
+ *
+ * Joined with `__` rather than `.` because react-hook-form reads a dot as a
+ * nested path — `languages.other` written onto an array answer is dropped.
+ */
 export function otherAnswerKey(questionKey: string): string {
-  return `${questionKey}.${OTHER_OPTION_KEY}`
+  return `${questionKey}__${OTHER_OPTION_KEY}`
 }
 
 export const OTHER_MAX_LENGTH = 200

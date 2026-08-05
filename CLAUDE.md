@@ -57,7 +57,13 @@ and the matching rule in both validators; the registry is a total record over
 **Validation lives in two places by design.** `frontend/src/lib/answers.ts`
 mirrors `backend/pb_hooks/lib/survey.js` so problems surface on the step where
 they were made; the server remains the authority. Change a rule in one and you
-must change it in the other.
+must change it in the other — and only those two. `lib/survey-resolver.ts`
+generates the react-hook-form resolver from the schema by delegating to
+`validateQuestion`; it holds no rules of its own, and it should stay that way.
+
+**Write-in keys use `__`, not `.`** — `languages__other`. react-hook-form reads
+a dot as a nested path, and `languages.other` written onto an array answer is
+silently dropped.
 
 ## Writing survey questions
 
