@@ -20,7 +20,7 @@ export const LANDING = {
 
   /** Why answering is worth the time. See the framing rule in CLAUDE.md. */
   why: [
-    'It exists so the community can see itself clearly. What people are actually building with, how they got into this, and what they want more of are all things everyone here has a hunch about and nobody has a number for.',
+    'It exists so the community can see itself clearly. What people are actually building with, what the work pays, what keeps getting in the way, and what everyone wants more of are all things people here have a hunch about and nobody has a number for.',
     'The results go out as open data. No login wall, no lead form, no report you have to request.',
   ],
 
