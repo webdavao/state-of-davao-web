@@ -133,6 +133,19 @@ sets no client id (Plausible and Umami are the usual choices, and both fit
 behind the same `AnalyticsProvider` interface — only
 `firebase-provider.ts` would change).
 
+## Tests
+
+```bash
+npm test          # Vitest, the validation core
+npm run test:watch
+```
+
+`src/lib/answers.test.ts` and `src/lib/survey-resolver.test.ts` cover the rules
+the backend has to mirror. Node environment, no browser, sub-second — the loop
+is meant to be fast enough to leave running.
+
+End-to-end and Storybook coverage lives in `tests/` under Playwright.
+
 ## Storybook
 
 ```bash

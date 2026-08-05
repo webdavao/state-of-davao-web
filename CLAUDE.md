@@ -219,11 +219,28 @@ state.
   `<input type="radio">`; without `color-scheme` on `:root`/`.dark` they render
   light-on-dark and an unselected radio reads as filled.
 
-## Testing the backend
+## Tests
 
-There is no test runner wired up yet. To exercise it by hand, run PocketBase
-against a copy of `backend/` with the edition's `status` flipped to `"open"`,
-then POST to `/api/survey/submit`. Assert on the error `code` values.
+```
+frontend/  npm test              Vitest over the validation core, sub-second
+tests/     npm test              Playwright: API + end-to-end
+tests/     npm run test:storybook
+```
 
-Watch out when scripting this: `pkill -f <pattern>` matches the shell running the
-command too, if the pattern appears anywhere in it. Kill by PID instead.
+Playwright boots PocketBase and Vite itself, against a copy of `backend/` with
+the edition forced to `"open"`, and downloads the version pinned in
+`backend/Dockerfile` on first run. Nothing needs to be running first. See
+`tests/README.md`.
+
+Assert on error `code` values, never on messages — PocketBase capitalises the
+message and appends a period.
+
+Two traps worth knowing, both of which cost real debugging time here:
+
+- **`count()` does not auto-wait.** The schema is fetched after page load, so a
+  fill loop that uses `count()` to skip conditional questions will skip
+  *everything* and fail several steps later somewhere unrelated. Wait for the
+  first question first.
+- **A stale server survives a killed run.** Playwright's `reuseExistingServer`
+  is off for the API config for that reason; an orphan on the port serves an old
+  module graph and the failure looks exactly like a code regression.
