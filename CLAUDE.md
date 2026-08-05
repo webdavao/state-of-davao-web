@@ -4,11 +4,12 @@ Survey and report for the Davao web development community. Migrating off Fillout
 onto a self-hosted PocketBase backend.
 
 ```
-data/survey-schema.json   frozen record of the Fillout form (historical)
-scripts/extract-fillout.mjs  the extractor that produced it (archived tool)
 backend/                  PocketBase: Dockerfile, migrations, hooks, schema
-backend/schema/2025.json  the living survey definition
+backend/schema/2025.json  the survey definition — hand-authored, hand-edited
 ```
+
+The Fillout extract and its extraction script have been deleted; the form was
+migrated and Fillout is no longer a source of anything.
 
 ## Ground rules
 
@@ -27,11 +28,11 @@ user agent, or account. Report emails live in `report_subscribers`, which has no
 relation to `responses` on purpose. Do not add anything that could re-identify a
 respondent, and do not join those two collections.
 
-**`data/survey-schema.json` is frozen.** It records what the Fillout form
-contained, plus hand-fixed placeholder copy that was never corrected upstream.
-`scripts/extract-fillout.mjs` refuses to overwrite it without `--force` because
-those fixes are not reproducible from Fillout. Ongoing survey edits belong in
-`backend/schema/`.
+**The schema is hand-authored.** Nothing generates `backend/schema/*.json`, so
+edit it directly and keep it readable. Prose fields (`description`, `note`,
+`help`, `lead.body`, `closing.body`) are markdown. The two special questions are
+marked with `role` (`consent`, `report_email`) rather than by hard-coded key, so
+adding or renaming questions never means touching the hook code.
 
 ## PocketBase JSVM: the gotchas
 

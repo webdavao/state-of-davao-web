@@ -11,6 +11,61 @@ backend/
   pb_hooks/lib/survey.js    schema loading, validation, persistence
 ```
 
+## The schema file
+
+Hand-authored. Nothing generates it, so it is laid out to be edited directly:
+
+```jsonc
+{
+  "edition": "2025",
+  "version": "2025.2",       // bump when wording changes; stored on each response
+  "title": "State of Davao Web 2025",
+  "status": "draft",         // draft | open | closed — submissions need "open"
+
+  "sections": [
+    {
+      "key": "about_you",
+      "title": "About You (The \"Who\")",
+      "description": "markdown, rendered under the section title",
+      "note": "callout box",
+      "questions": [
+        {
+          "key": "experience_years",   // stable; this is what answers are keyed by
+          "type": "single_choice",
+          "title": "How many years…",
+          "help": "shown under the question",
+          "required": true,
+          "options": [{ "key": "lt_1", "label": "Less than 1 year" }]
+        }
+      ]
+    }
+  ],
+
+  "closing": { "title": "You're All Set! Thank You.", "body": "markdown" }
+}
+```
+
+`description`, `note`, `help`, `lead.body` and `closing.body` are markdown — the
+frontend is expected to render them.
+
+Question types: `single_choice`, `multi_choice`, `boolean`, `text`, `long_text`,
+`scale`, `matrix`, `email`.
+
+Optional per question:
+
+| field | effect |
+|---|---|
+| `help` | guidance shown with the question |
+| `lead` | `{title, body}` sub-heading rendered *before* this question |
+| `maxSelect` | cap on `multi_choice` selections (`job_priorities` is 3) |
+| `showWhen` | `{question, equals}` — asked only when that holds |
+| `scale` | `{min, max, minLabel, maxLabel}` for `scale` |
+| `rows`/`columns`/`multiple` | for `matrix` |
+| `role` | `consent` must be answered `true`; `report_email` is diverted to `report_subscribers` |
+
+`role` is how the two special questions are marked, so nothing is identified by
+hard-coded key.
+
 ## The core idea: questions are files, answers are rows
 
 Questions are **not** stored in the database. Each edition is a JSON file in
@@ -165,8 +220,17 @@ it is `"open"`, and refused again once it is `"closed"`. Flip it and redeploy.
    thing** — that is the entire basis for year-over-year comparison.
 4. Redeploy. No migration, no code change.
 
+Both editions are then served side by side, and every answer already carries its
+`edition`, so nothing needs archiving.
+
 Schema files are read once per JS runtime, so a restart is what picks up an
 edit.
+
+## Before launch
+
+- **The consent-section image is still hosted on Fillout's CDN**
+  (`images.fillout.com/orgid-437398/…`). That account is being abandoned, so the
+  asset will disappear. Rehost it and update `sections[0].image`.
 
 ## Not built yet
 
