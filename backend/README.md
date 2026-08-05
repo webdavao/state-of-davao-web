@@ -1,0 +1,180 @@
+# Backend
+
+PocketBase instance behind the State of Davao Web survey.
+
+```
+backend/
+  Dockerfile
+  schema/2025.json          the questions — the living survey definition
+  pb_migrations/            collections (responses, answers, report_subscribers)
+  pb_hooks/survey.pb.js     route registration
+  pb_hooks/lib/survey.js    schema loading, validation, persistence
+```
+
+## The core idea: questions are files, answers are rows
+
+Questions are **not** stored in the database. Each edition is a JSON file in
+`schema/`, served straight from disk. The database only ever stores answers,
+keyed by the stable `key` values from those files.
+
+That split is what makes later editions cheap. Reword a question, reorder a
+section, add or drop options — edit the JSON and redeploy, with no migration and
+no backfill. Answers whose `question_key` survived stay directly comparable
+across editions.
+
+The rule that keeps this working: **a key means a question**. Keep the key when
+the meaning is the same, even if the wording changes. Mint a new key when the
+meaning changes, even if the wording is identical. Analysis groups by key, so
+reusing a key for a different question silently merges two things that are not
+the same.
+
+## The response model
+
+One row per *atomic* answer, in `answers`:
+
+| column | holds |
+|---|---|
+| `response` | relation to the parent `responses` row (cascade delete) |
+| `edition` | denormalised, so cross-edition aggregates need no join |
+| `question_key` | e.g. `monthly_salary_php` |
+| `row_key` | matrix row (e.g. `react`), empty otherwise |
+| `value_key` | chosen option key |
+| `value_text` | free text |
+| `value_number` | numeric scales |
+
+A multi-select writes one row per selected option; a matrix writes one row per
+row/column pair. That is what keeps analysis a plain `GROUP BY` instead of
+unpacking JSON:
+
+```sql
+-- how many picked each language, this edition
+SELECT value_key, COUNT(*) FROM answers
+WHERE edition = '2025' AND question_key = 'languages'
+GROUP BY value_key ORDER BY 2 DESC;
+
+-- matrix breakdown: sentiment per framework
+SELECT row_key, value_key, COUNT(*) FROM answers
+WHERE edition = '2025' AND question_key = 'frontend_frameworks'
+GROUP BY row_key, value_key;
+
+-- a scale
+SELECT AVG(value_number) FROM answers
+WHERE edition = '2025' AND question_key = 'job_satisfaction';
+
+-- the same question across every edition it appeared in
+SELECT edition, value_key, COUNT(*) FROM answers
+WHERE question_key = 'experience_years'
+GROUP BY edition, value_key;
+```
+
+`idx_answers_analysis (edition, question_key, value_key)` covers the first shape
+entirely — SQLite answers it from the index without touching the table.
+
+Ordered answers (salary bands, experience, age) use range-style keys like
+`under_30k`, `30k_50k`, `11_plus` so they sort sensibly. The 1–5 community rating
+uses `"1"`–`"5"` so it can be cast and averaged.
+
+## Anonymity is enforced by the schema, not by convention
+
+The survey promises respondents full anonymity, so:
+
+- `responses` stores no IP, user agent, account or any other identifier.
+- The optional report email address goes to **`report_subscribers`**, which has
+  no relation to `responses` and no shared identifier. An address handed over to
+  receive the report cannot be joined back to that person's answers.
+- Every collection is superuser-only over REST (`listRule` … `deleteRule` all
+  null). `POST /api/survey/submit` is the only public write path.
+
+If you later add a field that could identify a respondent, that promise breaks —
+the consent copy in `schema/2025.json` is a commitment, not boilerplate.
+
+## API
+
+| method | path | purpose |
+|---|---|---|
+| GET | `/api/survey/editions` | editions and their status |
+| GET | `/api/survey/schema/{edition}` | the questions, for rendering the form |
+| POST | `/api/survey/submit` | validate and store one response |
+
+Submit payload — keyed by question key, so a frontend built from the schema
+needs no mapping layer:
+
+```jsonc
+{
+  "edition": "2025",
+  "source": "web",
+  "answers": {
+    "consent": true,                                    // boolean
+    "experience_years": "3_5",                          // single_choice
+    "languages": ["javascript", "typescript"],          // multi_choice
+    "frontend_frameworks": { "react": "use_again" },    // matrix: row -> column
+    "job_satisfaction": 4,                              // scale
+    "biggest_challenge": "…",                           // text
+    "report_email": "someone@example.com"               // email -> subscribers
+  }
+}
+```
+
+Validation rejects the whole submission (nothing is written) and returns a
+per-question reason:
+
+```jsonc
+{
+  "status": 400,
+  "message": "The submission did not validate.",
+  "data": {
+    "experience_years": { "code": "validation_required",       "message": "Required." },
+    "languages":        { "code": "validation_unknown_option", "message": "Unknown option(s): cobol." }
+  }
+}
+```
+
+Conditional questions are handled both ways: `pwa_features` is required when
+`pwa_built` is `yes`, and rejected as `validation_not_applicable` when it isn't.
+
+## Running it
+
+```bash
+docker build -t sodw-backend backend/
+docker run -p 8090:8090 -v sodw_data:/pb/pb_data sodw-backend
+```
+
+Locally without Docker, from `backend/`:
+
+```bash
+./pocketbase serve            # migrations apply automatically on first boot
+```
+
+Create the first superuser at `http://127.0.0.1:8090/_/`.
+
+The image runs as a non-root user; only `/pb/pb_data` is writable. It also runs
+with `--automigrate=0`, because collections are owned by the files in
+`pb_migrations/`, which are baked into the image. **Change collections in git,
+not in the Dashboard** — Dashboard edits cannot write their migration file back.
+
+## Opening the survey
+
+`schema/2025.json` ships with `"status": "draft"`. Submissions are refused until
+it is `"open"`, and refused again once it is `"closed"`. Flip it and redeploy.
+
+## Adding an edition
+
+1. Copy `schema/2025.json` to `schema/2026.json`.
+2. Set `edition`, `version`, and `status: "draft"`.
+3. Edit the questions. **Keep the key wherever the question still means the same
+   thing** — that is the entire basis for year-over-year comparison.
+4. Redeploy. No migration, no code change.
+
+Schema files are read once per JS runtime, so a restart is what picks up an
+edit.
+
+## Not built yet
+
+- **Aggregate/results endpoint.** Reads are superuser-only today, so the report
+  is generated by querying directly. A public read-only endpoint over
+  pre-aggregated counts would be the next step, and should serve counts only —
+  never raw rows, which are re-identifiable in combination.
+- **Abuse controls.** There is no rate limiting or duplicate-submission
+  detection. Anonymity rules out the usual per-user checks, so this is a real
+  trade-off to decide deliberately: PocketBase's built-in rate limiter keyed on
+  IP is the least-identifying option, since it never stores the address.
