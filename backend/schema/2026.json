@@ -757,38 +757,63 @@
           ],
           "maxSelect": 3,
           "allowOther": true
+        }
+      ]
+    },
+    {
+      "key": "ai",
+      "title": "AI in Your Workflow",
+      "description": "Where AI tools do and do not sit in the work. If you do not use them, this section is a single question.",
+      "questions": [
+        {
+          "key": "ai_used",
+          "type": "single_choice",
+          "title": "Have you used AI tools for development work in the past year?",
+          "help": "For example GitHub Copilot, ChatGPT, Claude, Cursor, or a model you run locally.",
+          "required": false,
+          "options": [
+            {
+              "key": "yes",
+              "label": "Yes"
+            },
+            {
+              "key": "no",
+              "label": "No"
+            }
+          ]
         },
         {
           "key": "ai_tool_usage",
           "type": "single_choice",
-          "lead": {
-            "title": "AI tools"
-          },
-          "title": "How often do you use AI tools (e.g., GitHub Copilot, ChatGPT) in your development workflow?",
+          "title": "How often do you use AI tools in your development work?",
           "required": false,
           "options": [
             {
               "key": "daily",
-              "label": "Daily, it's essential to my workflow"
+              "label": "Every day, or almost every day"
             },
             {
               "key": "weekly",
               "label": "A few times a week"
             },
             {
-              "key": "occasionally",
-              "label": "Occasionally, for specific problems"
+              "key": "monthly",
+              "label": "A few times a month"
             },
             {
-              "key": "rarely_never",
-              "label": "Rarely or never"
+              "key": "rarely",
+              "label": "Less than once a month"
             }
-          ]
+          ],
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          }
         },
         {
           "key": "ai_tools",
           "type": "multi_choice",
-          "title": "Which AI coding tools have you used in the past year?",
+          "title": "Which AI tools have you used for development work in the past year?",
           "help": "Check all that apply.",
           "required": false,
           "options": [
@@ -819,34 +844,138 @@
             {
               "key": "local_models",
               "label": "Locally-run models (Ollama, LM Studio, etc.)"
+            }
+          ],
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          },
+          "allowOther": true
+        },
+        {
+          "key": "ai_purposes",
+          "type": "multi_choice",
+          "title": "What do you use AI tools for?",
+          "help": "Check all that apply.",
+          "required": false,
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          },
+          "options": [
+            {
+              "key": "new_code",
+              "label": "Writing new code"
             },
             {
-              "key": "none",
-              "label": "I have not used AI coding tools"
+              "key": "understand_code",
+              "label": "Understanding unfamiliar code"
+            },
+            {
+              "key": "debugging",
+              "label": "Debugging"
+            },
+            {
+              "key": "tests",
+              "label": "Writing tests"
+            },
+            {
+              "key": "review",
+              "label": "Reviewing code"
+            },
+            {
+              "key": "refactoring",
+              "label": "Refactoring or migrating existing code"
+            },
+            {
+              "key": "boilerplate",
+              "label": "Scaffolding and boilerplate"
+            },
+            {
+              "key": "docs",
+              "label": "Documentation, commit messages, and other writing"
+            },
+            {
+              "key": "learning",
+              "label": "Learning a new language, framework, or tool"
+            },
+            {
+              "key": "non_code",
+              "label": "Work that is not code (email, specs, planning)"
+            }
+          ],
+          "allowOther": true
+        },
+        {
+          "key": "ai_policy",
+          "type": "single_choice",
+          "title": "What is your employer's or client's position on using AI tools for work?",
+          "help": "If you work with more than one, answer for the main one.",
+          "required": false,
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          },
+          "options": [
+            {
+              "key": "required",
+              "label": "It is required or expected"
+            },
+            {
+              "key": "encouraged",
+              "label": "It is encouraged"
+            },
+            {
+              "key": "allowed",
+              "label": "It is allowed, with no particular position on it"
+            },
+            {
+              "key": "restricted",
+              "label": "It is allowed only for certain work, or only certain tools"
+            },
+            {
+              "key": "prohibited",
+              "label": "It is not allowed"
+            },
+            {
+              "key": "no_policy",
+              "label": "There is no policy that I know of"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
             }
           ]
         },
         {
-          "key": "ai_trust",
+          "key": "ai_review_practice",
           "type": "single_choice",
-          "title": "How much do you trust the accuracy of the code AI tools produce?",
+          "title": "Before you use code an AI tool wrote, how closely do you check it?",
           "required": false,
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          },
           "options": [
             {
-              "key": "high",
-              "label": "I usually use it after a light review"
+              "key": "as_is",
+              "label": "I use it as it is"
             },
             {
-              "key": "moderate",
-              "label": "I review it carefully before using it"
+              "key": "skim",
+              "label": "I skim it first"
             },
             {
-              "key": "low",
-              "label": "I rarely trust it and mostly rewrite it"
+              "key": "careful",
+              "label": "I read it carefully first"
             },
             {
-              "key": "not_used",
-              "label": "I do not use AI tools for code"
+              "key": "rewrite",
+              "label": "I read it carefully and usually rewrite much of it"
+            },
+            {
+              "key": "no_code",
+              "label": "I do not use AI to write code"
             }
           ]
         }
@@ -1331,6 +1460,34 @@
             "question": "hiring_involvement",
             "equals": "yes"
           }
+        },
+        {
+          "key": "junior_hiring_trend",
+          "type": "single_choice",
+          "title": "In the past year, has your team hired more or fewer entry-level developers than before?",
+          "required": false,
+          "showWhen": {
+            "question": "hiring_involvement",
+            "equals": "yes"
+          },
+          "options": [
+            {
+              "key": "more",
+              "label": "More than before"
+            },
+            {
+              "key": "same",
+              "label": "About the same"
+            },
+            {
+              "key": "fewer",
+              "label": "Fewer than before"
+            },
+            {
+              "key": "none",
+              "label": "We have not hired entry-level developers"
+            }
+          ]
         }
       ]
     },

@@ -51,7 +51,9 @@ function valid(): Record<string, unknown> {
       a[q.key] = Object.fromEntries(q.rows!.map((r) => [r.key, q.columns![0].key]))
     } else if (q.type === 'email') a[q.key] = 'Nate@Example.COM'
   }
-  a.hiring_involvement = 'no' // keeps the conditional questions not applicable
+  // Both gates answered so that everything behind them stays not applicable.
+  a.ai_used = 'no'
+  a.hiring_involvement = 'no'
   return a
 }
 
@@ -325,11 +327,11 @@ test.describe('write-in', () => {
     const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
       data: {
         edition: EDITION,
-        answers: { ...withOther(), ai_trust: 'other', ai_trust__other: 'depends' },
+        answers: { ...withOther(), job_seeking_status: 'other', job_seeking_status__other: 'sort of' },
       },
     })
     expect(res.status()).toBe(400)
-    expect((await res.json()).data).toHaveProperty('ai_trust')
+    expect((await res.json()).data).toHaveProperty('job_seeking_status')
   })
 })
 
