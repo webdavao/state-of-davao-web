@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { Check, Copy, Share2 } from 'lucide-react'
+
+import { DurianMark } from '@/components/brand/wordmark'
+import { Prose } from '@/components/prose'
+import { Button } from '@/components/ui/button'
+import { CLOSING, shareText } from '@/content/site'
+import type { Closing } from '@/lib/survey-schema'
+
+/**
+ * The screen after a response is accepted, share prompt included: who answers
+ * is the ceiling on what the report can claim, and this is the one moment
+ * somebody has already proved they care.
+ */
+export function SurveyComplete({ closing, title }: { closing: Closing; title: string }) {
+  return (
+    <div className="mx-auto grid max-w-xl gap-8 py-8">
+      <div className="grid justify-items-center gap-4 text-center">
+        <DurianMark className="h-16" />
+        <h1 className="font-heading text-2xl font-medium tracking-tight text-balance">
+          {closing.title}
+        </h1>
+      </div>
+
+      <Prose className="text-base leading-relaxed">{closing.body}</Prose>
+
+      <div className="grid gap-2 rounded-xl border bg-card p-5">
+        <h2 className="font-heading text-sm font-semibold">What happens next</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.next}</p>
+      </div>
+
+      <div className="grid gap-3 border-t pt-6">
+        <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.shareLead}</p>
+        <ShareActions title={title} />
+      </div>
+    </div>
+  )
+}
+
+function ShareActions({ title }: { title: string }) {
+  const [copied, setCopied] = useState(false)
+  const url = typeof window === 'undefined' ? '' : window.location.origin
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard denied. The URL is in the address bar either way.
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {canShare && (
+        <Button
+          type="button"
+          className="h-10"
+          onClick={() => {
+            // Dismissing the share sheet rejects; that is not an error.
+            void navigator.share({ title, text: shareText(title), url }).catch(() => {})
+          }}
+        >
+          <Share2 aria-hidden="true" data-icon="inline-start" />
+          Share it
+        </Button>
+      )}
+      <Button type="button" variant="outline" className="h-10" onClick={() => void copy()}>
+        {copied ? (
+          <Check aria-hidden="true" data-icon="inline-start" />
+        ) : (
+          <Copy aria-hidden="true" data-icon="inline-start" />
+        )}
+        {copied ? 'Link copied' : 'Copy link'}
+      </Button>
+    </div>
+  )
+}

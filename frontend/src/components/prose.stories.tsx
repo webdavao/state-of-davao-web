@@ -33,7 +33,7 @@ export const AllElements: Story = {
       '1. First ordered item',
       '2. Second ordered item',
       '',
-      'Follow [PWA Pilipinas Davao](https://www.facebook.com/pwapilipinasdavao) for updates.',
+      'Follow [webDavao](https://www.facebook.com/pwapilipinasdavao) for updates.',
     ].join('\n'),
   },
 }

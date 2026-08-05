@@ -8,21 +8,146 @@ src/
   lib/pocketbase.ts                 the PocketBase client and the three API calls
   lib/answers.ts                    visibility + validation, mirroring the server
   lib/survey-resolver.ts            schema -> react-hook-form resolver
+  lib/edition.ts                    which edition this build collects
+  lib/draft.ts                      the part-finished response, kept on device
+  lib/progress.ts                   how far through the survey somebody is
+  lib/question-groups.ts            folds a section on its `lead` boundaries
+  lib/theme.ts                      light / dark / system
+  content/site.ts                   copy that is not a question
   hooks/use-survey.ts               React Query hooks
   components/survey/
-    survey-form.tsx                 steps, progress, submit
+    survey-form.tsx                 steps, submit, draft persistence
+    survey-header.tsx               the form's own chrome bar
+    survey-progress.tsx             step position and the node rail
+    fields/marks.tsx                selection markers, drawn from the brand atom
+    question-group.tsx              one sub-topic within a step
     question-renderer.tsx           shared chrome + dispatch on question type
+    error-summary.tsx               what needs attention, at the top of a step
+    resume-prompt.tsx               offered when a draft is found
+    survey-complete.tsx             the screen after a response is stored
+    survey-states.tsx               loading, load failure, not-open / closed
     fields/index.ts                 type -> component registry
     fields/<type>-field.tsx         one control per question type
-  routes/                           file-based routes
+  routes/index.tsx                  the landing page
+  routes/survey.tsx                 the form
 ```
+
+## Brand
+
+Colours and type come from the webDavao brand kit. The tokens in `index.css`
+hold the palette in oklch; the source hexes are:
+
+| | |
+|---|---|
+| `#F0FFEF` mint | `--secondary`, `--muted`, `--accent` |
+| `#44955B` green | `--ring`, `--hero`, and `--primary` brightened for dark |
+| `#16321D` deep | `--primary` (light), `--banner` (both) |
+| `#F9C75C` gold | `--brand` |
+| `#FBFFF8` paper | `--background` (light) |
+| `#1D201C` ink | `--foreground` (light) |
+
+Two of those slots are easy to get wrong:
+
+- **The gold is `--brand`, not `--accent`.** shadcn already uses `--accent` for
+  the subtle hover surface, so putting the gold there tints every hover state.
+  It is used twice and only twice: the landing's Start button, which has to
+  carry against a hero in the same green as the primary button; and the current
+  segment of the progress bar, where it marks where you are.
+- **The green band is `--banner`, not `--primary`.** `--primary` inverts to a
+  bright green in dark mode, which would glow across the top of every step.
+  `--banner` is the deep green in both themes; the survey header and its
+  progress segments sit on it.
+- **`--hero` is the main green, darkened.** The landing hero uses the `#44955B`
+  swatch stepped down to `oklch(0.54 …)`. At the exact swatch, white text lands
+  at 3.64:1 — enough for the 48px title, short of the 4.5:1 that the tagline and
+  the facts row need. Restore the exact value only if the hero loses everything
+  under 24px.
+- **Do not dim text on either green with an opacity utility.** It is what took
+  the hero under AA in the first place; differentiate with size and weight.
+
+Headings run at Medium, not at the ExtraBold the brand specimen shows. Alan
+Sans at 800 is right for a specimen page and shouty across six steps of a form;
+Light loses the hierarchy between a heading and the paragraph under it, and
+thins visibly against the dark green. See the `Survey/Chrome` stories.
+
+Headings are Alan Sans and body is Vend Sans, both self-hosted through
+Fontsource. Do not swap them for the Google Fonts CDN: a font request would
+carry the respondent's IP to a third party, which is the same trade-off the
+analytics section below is careful about.
+
+### Assets
+
+These are read from `public/brand/` at runtime. Each is optional — a missing
+file falls back rather than breaking, so they can be dropped in at any time
+with no code change.
+
+```
+public/brand/
+  wordmark.svg        the lockup in green, for light backgrounds
+  wordmark-dark.svg   the lockup in white, for either green
+  mark.svg            the '26 badge alone — carries its own green disc, so
+                      one file works on paper and on both greens
+  webdavao.svg        the community's lockup, for the "brought to you by"
+                      credit. Green and gold, so it reads on paper and on the
+                      dark theme alike — but never on either green surface
+  og.png              social card
+public/favicon.ico    plus apple-touch-icon.png and the icon-*.png set
+public/manifest.webmanifest
+```
+
+**The lockup is two lines of type beside a badge**, so a given height buys half
+the type a single-line mark would: at 20px each line is under 7px. Nothing
+should render it below about 32px. The landing hero uses it *as* the `h1` —
+the lockup carries the name and the edition year, so setting both as type
+alongside it would say the same thing twice.
+
+Logotypes are exempt from WCAG contrast (SC 1.4.3), which is why the green
+lockup on paper is fine at 3.6:1 and should not be "fixed".
+
+## Two routes
+
+`/` is the landing page and `/survey` is the form. The landing page carries what
+somebody weighs before starting — an honest length, that almost everything is
+optional, the anonymity promise, the open-data pledge — because a voluntary
+survey's sample is decided there and cannot be repaired afterwards. Facts on it
+(question counts, section list, status) come from the schema; the prose lives in
+`content/site.ts`.
+
+Both routes call `useSurveySchema`, which is `staleTime: Infinity`, so pressing
+Start hands the form a warm cache rather than a second request.
+
+They do not share a header. The landing's hero owns its own top edge, and the
+survey has `SurveyHeader` — a site-wide navbar would be a link to the page you
+are already on above a title the h1 repeats. `SurveyForm` publishes its position
+through `lib/survey-chrome.tsx` and the header consumes it, which is what lets
+the progress indicator sit in the bar rather than under it.
+
+Keep `content/site.ts` and the consent section's own copy telling the same story
+— the stated length appears in both, and a respondent who reads two different
+numbers has a reason to trust neither.
+
+## Draft answers
+
+Answers are written to `localStorage` under `sod:draft:<edition>` as you go, and
+offered back — never restored silently — when you return. Nothing is sent
+anywhere; the copy is deleted the moment a response is accepted. A draft whose
+`version` no longer matches the schema is discarded rather than offered, because
+wording that moved under a key it kept would mix two different questions.
+
+Storage can throw outright (private mode, site data blocked), so every access in
+`lib/draft.ts` degrades to no-persistence instead of taking the form down.
 
 ## Adding a question type
 
-`QuestionRenderer` renders what every question shares — the `lead` block, label,
-required asterisk, help text, error and the `aria-describedby` wiring — then
-looks the question's type up in `fields/index.ts` and renders that control. A
-field component only implements the input.
+`QuestionRenderer` renders what every question shares — position, label,
+required asterisk, help text, answered state, error and the `aria-describedby`
+and `aria-invalid` wiring — then looks the question's type up in
+`fields/index.ts` and renders that control. A field component only implements
+the input.
+
+The `lead` block is *not* rendered there: it marks a sub-topic boundary, so
+`groupByLead` folds the section on it and `QuestionGroup` renders it once for
+the run of questions it opens.
 
 To add a type:
 
@@ -49,9 +174,14 @@ trapping the respondent on a question they cannot answer.
 
 Nothing here knows the questions. The app fetches
 `/api/survey/schema/<edition>` and renders whatever comes back: one step per
-section, a renderer per question type, `lead` blocks as sub-headings, markdown
-for prose. Adding or reordering questions is a backend schema edit — no change
-here.
+section, groups within a step at each `lead`, a renderer per question type,
+markdown for prose. Adding or reordering questions is a backend schema edit — no
+change here.
+
+Because a `lead` now opens a *group* rather than a floating heading, a section
+whose sub-topics are only partly marked will file the unmarked ones under the
+last heading that appeared. That is a schema fix (add the missing `lead`), not a
+frontend one.
 
 Answers are held as `{ [questionKey]: value }`, which is exactly the submit
 payload, so there is no mapping layer between form state and the API.
@@ -65,6 +195,12 @@ npm run dev        # http://localhost:5173
 
 `/api` is proxied to `http://127.0.0.1:8090` in dev, so run the backend
 alongside it and the app stays same-origin — no CORS setup.
+
+The PocketBase client's base URL must stay `"/"` and not `""`. The SDK only
+treats a base URL as origin-relative when it starts with a slash; given `""` it
+appends `window.location.pathname`, so a request from `/survey` goes to
+`/survey/api/...`, the SPA fallback answers it with `index.html`, and the app
+concludes the edition is not open.
 
 The backend ships with `"status": "draft"`, which renders a "not open yet"
 notice instead of the form. Flip `backend/schema/2026.json` to `"open"` to fill

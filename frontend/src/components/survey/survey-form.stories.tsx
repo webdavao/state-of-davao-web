@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
 
+import { SurveyHeader } from '@/components/survey/survey-header'
 import { resetAnalytics, setAnalyticsProvider } from '@/lib/analytics'
+import { SurveyChromeProvider } from '@/lib/survey-chrome'
+import { clearDraft, writeDraft } from '@/lib/draft'
 import type { EditionSchema } from '@/lib/survey-schema'
 
 import { SurveyForm } from './survey-form'
 import { miniSchema } from './__fixtures__/questions'
 
 type SubmitOutcome = 'accepts' | 'rejects' | 'fails'
+
+/** Whether the browser already holds a part-finished response. */
+type DraftState = 'none' | 'saved'
 
 /**
  * Answers the submit call so the whole flow runs with no backend.
@@ -55,6 +61,29 @@ interface HarnessProps {
   outcome: SubmitOutcome
   /** Step to open on. */
   initialStep: number
+  /** What is sitting in localStorage when the story opens. */
+  draft: DraftState
+}
+
+/**
+ * Storybook shares one origin across stories, so a draft written by one would
+ * greet the next with a resume prompt. The useState initialiser runs in the
+ * parent's render — the last moment before SurveyForm reads storage.
+ */
+function useSeededDraft(schema: EditionSchema, state: DraftState) {
+  useState(() => {
+    if (state === 'saved') {
+      writeDraft(schema.edition, {
+        version: schema.version,
+        step: 1,
+        answers: { consent: true, experience_years: '3_5' },
+        savedAt: Date.now() - 45 * 60_000,
+      })
+    } else {
+      clearDraft(schema.edition)
+    }
+    return null
+  })
 }
 
 interface CapturedEvent {
@@ -79,15 +108,21 @@ function useCapturedAnalytics() {
   return events
 }
 
-function Harness({ schema, outcome, initialStep }: HarnessProps) {
+function Harness({ schema, outcome, initialStep, draft }: HarnessProps) {
+  useSeededDraft(schema, draft)
   useStubbedSubmit(outcome)
   const events = useCapturedAnalytics()
   // The real app keeps this in the URL; a story holds it locally so the
   // Storybook frame is not navigating.
   const [step, setStep] = useState(initialStep)
 
+  // The header is where the progress indicator lives, so a story without it
+  // would be missing half of what it is showing.
   return (
-    <div className="grid gap-6">
+    <SurveyChromeProvider>
+      <div className="-mx-6 -mt-6 mb-6">
+        <SurveyHeader />
+      </div>
       <SurveyForm schema={schema} step={step} onStepChange={setStep} />
 
       <div className="grid gap-1 rounded-md border border-dashed p-3 text-xs">
@@ -104,14 +139,14 @@ function Harness({ schema, outcome, initialStep }: HarnessProps) {
           ))
         )}
       </div>
-    </div>
+    </SurveyChromeProvider>
   )
 }
 
 const meta = {
   title: 'Survey/SurveyForm',
   component: Harness,
-  args: { schema: miniSchema, outcome: 'accepts', initialStep: 0 },
+  args: { schema: miniSchema, outcome: 'accepts', initialStep: 0, draft: 'none' },
   argTypes: {
     outcome: {
       control: 'inline-radio',
@@ -119,6 +154,11 @@ const meta = {
       description: 'How the stubbed backend answers Submit',
     },
     initialStep: { control: { type: 'number', min: 0, max: 2 } },
+    draft: {
+      control: 'inline-radio',
+      options: ['none', 'saved'],
+      description: 'What is already in localStorage for this edition',
+    },
   },
 } satisfies Meta<typeof Harness>
 
@@ -142,3 +182,9 @@ export const ServerRejects: Story = { args: { outcome: 'rejects', initialStep: 2
 
 /** A transport failure, which has no per-question detail to show. */
 export const SubmitFails: Story = { args: { outcome: 'fails', initialStep: 2 } }
+
+/** Continue restores and jumps to the saved step; Start over deletes it. */
+export const ResumesADraft: Story = { args: { draft: 'saved' } }
+
+/** Press Next without ticking consent to see the summary take focus. */
+export const ValidationSummary: Story = { args: { initialStep: 0 } }
