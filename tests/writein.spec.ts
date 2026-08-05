@@ -19,9 +19,25 @@ test.beforeAll(async () => {
 
 test('the questions that offered a write-in still do', () => {
   const keys = allQuestions(schema).filter((q) => q.allowOther).map((q) => q.key)
-  expect(keys).toHaveLength(11)
-  // Losing this one removed the ability to self-describe, not just some data.
-  expect(keys).toContain('gender_identity')
+
+  // The eleven the Fillout form had, which the migration dropped. Listed rather
+  // than counted so adding a write-in elsewhere does not fail this test, while
+  // quietly losing one of these still does.
+  const fromFillout = [
+    'languages',
+    'css_tooling',
+    'backend_frameworks',
+    'databases',
+    'deployment_targets',
+    'primary_editor',
+    'primary_role',
+    'industry',
+    'event_barriers',
+    'desired_community_support',
+    // Losing this one removed the ability to self-describe, not just some data.
+    'gender_identity',
+  ]
+  expect(keys).toEqual(expect.arrayContaining(fromFillout))
 })
 
 test('reveals a text box on Other and clears it when deselected', async ({ page }) => {

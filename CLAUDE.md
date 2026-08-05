@@ -79,6 +79,11 @@ expensive way; apply them to every question added or reworded.
   invisible in the data.
 - **One concept per question.** "Health and vibrancy" on a single scale is
   unanswerable for anyone who rates them differently. Split it or pick one.
+  This hides well in option *labels* too: `work_arrangement` once offered
+  "Fully Remote (company outside the Davao Region)", which quietly asked where
+  you work *and* where your employer is, and so could not tell a Manila
+  employer from a US one. Work location and `employer_location` are now
+  separate questions.
 - **Item-specific scales, never agree/disagree.** Agree/disagree formats invite
   acquiescence bias. The current instrument avoids them throughout — keep it
   that way.
