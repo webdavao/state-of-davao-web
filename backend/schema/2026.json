@@ -7,6 +7,7 @@
     {
       "key": "consent",
       "title": "Privacy and consent",
+      "description": "This survey is anonymous. Nothing that could identify you, including your name and IP address, is stored with your answers.\n\n- Results are published only in aggregate. No individual response is ever shared.\n- Almost every question is optional. Skip anything you would rather not answer.\n- There is an optional email field at the end if you want the report. It is stored separately and never linked to what you said.\n\nIt takes about 15 minutes.",
       "questions": [
         {
           "key": "consent",
@@ -19,8 +20,7 @@
           "title": "I understand the purpose of this survey and consent to my anonymous answers being used in the State of Davao Web 2026 report.",
           "required": true
         }
-      ],
-      "description": "This survey is anonymous. Nothing that could identify you, including your name and IP address, is stored with your answers.\n\n- Results are published only in aggregate. No individual response is ever shared.\n- Almost every question is optional. Skip anything you would rather not answer.\n- There is an optional email field at the end if you want the report. It is stored separately and never linked to what you said.\n\nIt takes about 15 minutes."
+      ]
     },
     {
       "key": "about_you",
@@ -1473,6 +1473,7 @@
     {
       "key": "demographics",
       "title": "About you",
+      "note": "Your answers are anonymous, and are only ever reported in aggregate.",
       "questions": [
         {
           "key": "age_range",
@@ -1535,8 +1536,7 @@
           ],
           "allowOther": true
         }
-      ],
-      "note": "Your answers are anonymous, and are only ever reported in aggregate."
+      ]
     },
     {
       "key": "conclusion",
