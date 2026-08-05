@@ -88,7 +88,15 @@ function buildRows(edition, answers) {
     }
 
     if (isBlank(value) || (Array.isArray(value) && value.length === 0)) {
-      if (question.required) errors[key] = problem('validation_required', 'required');
+      // Consent is a gate, not an ordinary question. Enforced by role rather
+      // than by the required flag, so that making the rest of the survey
+      // optional — or a later edit to this edition — cannot switch it off by
+      // accident and let unconsented responses through.
+      if (question.role === 'consent') {
+        errors[key] = problem('validation_consent_required', 'consent is required');
+      } else if (question.required) {
+        errors[key] = problem('validation_required', 'required');
+      }
       continue;
     }
 

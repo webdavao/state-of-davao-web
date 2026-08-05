@@ -29,6 +29,11 @@ user agent, or account. Report emails live in `report_subscribers`, which has no
 relation to `responses` on purpose. Do not add anything that could re-identify a
 respondent, and do not join those two collections.
 
+**Consent is enforced by `role`, not by the `required` flag.** Now that almost
+every question is optional, a stray edit to `required` must not be able to let
+an unconsented response through. `role: "consent"` is rejected when blank
+regardless of the flag, in both validators.
+
 The same rule governs analytics. Events may carry survey structure — section
 keys, question keys, counts, durations — and never answer content. The event
 union in `frontend/src/lib/analytics/events.ts` is closed for that reason, and
@@ -74,6 +79,13 @@ expensive way; apply them to every question added or reworded.
 
 **Response options**
 
+- **Required is the exception.** Only `consent` and `heard_about` are required,
+  and adding a third needs a reason. On a voluntary anonymous survey a
+  mandatory question does not produce data — it produces an abandonment or a
+  fabricated answer, and the fabrication is undetectable afterwards.
+- **Optional is not unvalidated.** A skipped question is fine; a wrong option
+  key is still rejected. Both validators enforce that, and the backend suite
+  covers it.
 - **Every non-trivial list needs an escape** — a "none of these" or an "other".
   A required list with no way out produces a false answer, not a blank.
 - **Sensitive items get an explicit refusal** ("prefer not to say") *and* stay

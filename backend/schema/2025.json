@@ -1,6 +1,6 @@
 {
   "edition": "2025",
-  "version": "2025.3",
+  "version": "2025.4",
   "title": "State of Davao Web 2025",
   "status": "draft",
   "sections": [
@@ -33,7 +33,7 @@
           "type": "single_choice",
           "title": "Are you currently enrolled as a student?",
           "help": "e.g., in college, a vocational program, or a coding bootcamp",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "yes",
@@ -50,7 +50,7 @@
           "type": "single_choice",
           "title": "How many years of professional coding experience do you have?",
           "help": "This includes full-time, part-time, and consistent freelance work.",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "student",
@@ -83,7 +83,7 @@
           "type": "single_choice",
           "title": "Which of the following best describes your primary role?",
           "help": "Please select the one that best describes your main focus.",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "frontend",
@@ -123,7 +123,7 @@
           "key": "employment_status",
           "type": "single_choice",
           "title": "What is your current employment status?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "employed_ft",
@@ -155,7 +155,7 @@
           "key": "based_in_davao",
           "type": "single_choice",
           "title": "Are you currently based in Davao City or its surrounding areas (Davao Region)?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "yes",
@@ -171,7 +171,7 @@
           "key": "work_arrangement",
           "type": "single_choice",
           "title": "What is your current work arrangement?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "onsite",
@@ -199,7 +199,7 @@
           "key": "age_range",
           "type": "single_choice",
           "title": "What is your age?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "under_18",
@@ -235,7 +235,7 @@
           "key": "gender_identity",
           "type": "single_choice",
           "title": "What is your gender identity?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "man",
@@ -267,7 +267,7 @@
           "type": "multi_choice",
           "title": "Which programming/scripting languages have you worked with in the past year?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "javascript",
@@ -308,7 +308,7 @@
           "type": "matrix",
           "title": "Frontend Frameworks & Libraries",
           "help": "For each of the following frontend frameworks/libraries, please select the option that best describes your experience with it.",
-          "required": true,
+          "required": false,
           "multiple": false,
           "rows": [
             {
@@ -364,7 +364,7 @@
           "type": "multi_choice",
           "title": "Which CSS frameworks or styling solutions have you worked with in the past year?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "tailwind",
@@ -397,7 +397,7 @@
           "type": "multi_choice",
           "title": "Which of these have you used to build server-side or full-stack applications in the past year?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "nodejs",
@@ -442,7 +442,7 @@
           "type": "multi_choice",
           "title": "Which databases have you worked with in the past year?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "postgresql",
@@ -486,7 +486,7 @@
             "body": "This section helps us understand the adoption of modern web capabilities in Davao."
           },
           "title": "Have you ever built or contributed to a Progressive Web App (PWA)?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "yes",
@@ -503,7 +503,7 @@
           "type": "multi_choice",
           "title": "Which PWA features have you implemented?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "showWhen": {
             "question": "pwa_built",
             "equals": "yes"
@@ -532,7 +532,7 @@
           "type": "multi_choice",
           "title": "Which modern Web APIs are you most excited about learning or using?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "wasm",
@@ -560,7 +560,7 @@
           "key": "primary_editor",
           "type": "single_choice",
           "title": "What is your primary code editor?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "vscode",
@@ -585,7 +585,7 @@
           "type": "multi_choice",
           "title": "Where have you deployed web projects in the past year?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "vercel",
@@ -625,7 +625,7 @@
           "key": "ai_tool_usage",
           "type": "single_choice",
           "title": "How often do you use AI tools (e.g., GitHub Copilot, ChatGPT) in your development workflow?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "daily",
@@ -656,7 +656,7 @@
           "key": "industry",
           "type": "single_choice",
           "title": "What industry does your primary company or client operate in?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "it_software",
@@ -696,7 +696,7 @@
           "key": "company_size",
           "type": "single_choice",
           "title": "What is the approximate size of the company you work for?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "1_10",
@@ -729,7 +729,7 @@
           "type": "single_choice",
           "title": "What is your approximate monthly gross salary in PHP?",
           "help": "A Note Before You Answer: This is one of the most important questions in the survey. This data is vital for creating transparency, understanding the economic health of our local tech scene, and helping developers negotiate fair compensation. We want to stress that your answer is 100% anonymous and will never be linked to you.",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "under_30k",
@@ -766,7 +766,7 @@
           "type": "scale",
           "title": "Overall, how satisfied are you with your current job?",
           "help": "Please rate on a scale of 1 to 5",
-          "required": true,
+          "required": false,
           "scale": {
             "min": 1,
             "max": 5,
@@ -779,7 +779,7 @@
           "type": "multi_choice",
           "title": "When considering a new job opportunity, what are the most important factors for you?",
           "help": "Please select your top three",
-          "required": true,
+          "required": false,
           "maxSelect": 3,
           "options": [
             {
@@ -844,7 +844,7 @@
           "type": "single_choice",
           "title": "How would you rate the current health of the Davao web development community?",
           "help": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "1",
@@ -872,7 +872,7 @@
           "key": "event_attendance",
           "type": "single_choice",
           "title": "How often do you attend local tech meetups or conferences (online or in-person)?",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "regularly",
@@ -897,7 +897,7 @@
           "type": "multi_choice",
           "title": "If you don't attend local tech events often, what are the main reasons?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "unaware",
@@ -934,14 +934,14 @@
           "type": "text",
           "title": "What is the single biggest challenge for web developers in Davao City today?",
           "help": "This is a short-answer question. Please be as specific as possible.",
-          "required": true
+          "required": false
         },
         {
           "key": "desired_community_support",
           "type": "multi_choice",
           "title": "What kind of events, content, or support would you like to see more of from communities like PWA Pilipinas Davao?",
           "help": "Check all that apply",
-          "required": true,
+          "required": false,
           "options": [
             {
               "key": "workshops",
@@ -1032,7 +1032,7 @@
           },
           "title": "Any final thoughts about the state of the web development scene in Davao that you'd like to share?",
           "help": "This is an open-ended question.",
-          "required": true
+          "required": false
         },
         {
           "key": "report_email",
