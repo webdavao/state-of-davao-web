@@ -192,7 +192,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="font-heading text-2xl font-medium tracking-tight focus:outline-none sm:text-3xl"
+          className="font-heading text-2xl font-medium tracking-tight text-balance focus:outline-none sm:text-3xl"
         >
           {section.title}
         </h1>
