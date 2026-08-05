@@ -54,6 +54,12 @@ a question is a backend edit. Adding a question *type* means a new component in
 and the matching rule in both validators; the registry is a total record over
 `QuestionType`, so a missing entry is a build error.
 
+**A `lead` opens a group, not just a heading.** `groupByLead` folds a section at
+every `lead` and `QuestionGroup` renders each run as its own card, which is what
+lets a thirteen-question step read as three short ones. The consequence is that
+a partly-marked section files its unmarked questions under whichever heading
+came last — so if a section changes topic, give the new topic a `lead`.
+
 **Validation lives in two places by design.** `frontend/src/lib/answers.ts`
 mirrors `backend/pb_hooks/lib/survey.js` so problems surface on the step where
 they were made; the server remains the authority. Change a rule in one and you
@@ -210,8 +216,42 @@ PocketBase also capitalises the message and appends a period, so assert on
 stories stub `fetch`. Prefer adding a story over walking the form to reach a
 state.
 
+## Frontend layout and flow
+
+The presentation rules are as evidence-driven as the question rules, and for the
+same reason: on a voluntary anonymous survey, who answers and how far they get
+is the ceiling on what the report can claim.
+
+- **`/` is the landing page, `/survey` is the form.** The stated length, the
+  "almost everything is optional" line and the anonymity promise live on the
+  landing page because that is where the decision to start is made — stated
+  length measurably moves whether people begin (Crawford, Couper & Lamias 2001).
+  Keep the length there in step with what the consent section says; two
+  different numbers discredit both.
+- **Section per step, scroll within it.** Scrolling beats paging on mobile
+  (Mavletova & Couper 2014) and costs nothing on desktop (Peytchev et al. 2006).
+  Do not turn this into one question per screen.
+- **The progress bar is question-weighted.** `stepProgress` gives each section a
+  fixed share and fills the current one as questions are answered. A bar that
+  jumps for a single checkbox and then freezes through thirteen questions is
+  worse than none — constant indicators do not reduce drop-off, and only
+  fast-to-slow ones do (Villar, Callegaro & Yang 2013).
+- **Tap targets are 44px, floor 24px.** WCAG 2.2 SC 2.5.8 requires 24×24 CSS px
+  at AA. A bare 16px radio in a table cell fails it, which is why the matrix
+  makes the whole cell the label.
+- **Drafts are offered, never restored silently.** See `lib/draft.ts`. Device
+  only, discarded on a schema `version` change, cleared on submit.
+- **Copy that is not a question lives in `frontend/src/content/site.ts`.** The
+  schema stays a pure question definition; the landing and closing prose does
+  not need a backend deploy.
+
 ## Frontend gotchas
 
+- **The PocketBase base URL must be `"/"`, never `""`.** The SDK treats a base
+  URL as origin-relative only when it starts with a slash; given `""` it appends
+  `window.location.pathname`, so a call from `/survey` goes to `/survey/api/...`
+  and the SPA fallback answers with `index.html`. It looks like "the edition is
+  not open" and it only appears once a second route exists.
 - **shadcn's `Label` is `flex items-center gap-2`.** Two children become two flex
   items, so a trailing required-asterisk gets pushed to the far end of a wrapped
   label. Wrap title and asterisk in one `<span>`.
@@ -249,3 +289,10 @@ Two traps worth knowing, both of which cost real debugging time here:
 - **A stale server survives a killed run.** Playwright's `reuseExistingServer`
   is off for the API config for that reason; an orphan on the port serves an old
   module graph and the failure looks exactly like a code regression.
+- **A draft survives a second `gotoSurvey()` in one test.** Opening the survey
+  again after part-filling it lands on the resume prompt, and the failure reads
+  as "the page never rendered". Contexts are per-test, so clear `localStorage`
+  only when one test opens the form twice.
+- **A failed step prints each problem twice** — in the summary and under the
+  question. Use `questionError()` / `errorSummary()` from `tests/lib/survey.ts`
+  rather than matching the message text, which is now ambiguous.

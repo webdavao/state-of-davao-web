@@ -4,6 +4,7 @@ import { OTHER_OPTION_KEY } from '@/lib/survey-schema'
 import { cn } from '@/lib/utils'
 
 import { OtherInput } from './other-input'
+import { shouldColumnise } from './option-layout'
 import type { FieldProps } from './types'
 
 /** "3 of 3 selected" style hint, or null when the question has no bounds. */
@@ -21,6 +22,7 @@ export function MultiChoiceField({
   otherText,
   onOtherChange,
   describedBy,
+  invalid,
 }: FieldProps) {
   const selected = Array.isArray(value) ? value : []
   const atLimit = question.maxSelect !== undefined && selected.length >= question.maxSelect
@@ -33,6 +35,7 @@ export function MultiChoiceField({
       ? [{ key: OTHER_OPTION_KEY, label: question.otherLabel ?? 'Other' }]
       : []),
   ]
+  const columns = shouldColumnise(options)
 
   const toggle = (key: string, checked: boolean) => {
     const next = checked ? [...selected, key] : selected.filter((k) => k !== key)
@@ -42,17 +45,29 @@ export function MultiChoiceField({
   }
 
   return (
-    <div className="grid gap-2" aria-describedby={describedBy}>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    <div
+      className="grid gap-2"
+      role="group"
+      aria-describedby={describedBy}
+      aria-invalid={invalid || undefined}
+    >
+      {/* Announced politely: at the cap this line is the only explanation for
+          why the remaining options stopped responding. */}
+      {hint && (
+        <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
+          {hint}
+        </p>
+      )}
 
-      {options.map((option) => {
-        const checked = selected.includes(option.key)
-        // Blocking further ticks communicates the cap better than rejecting the
-        // whole step after the fact.
-        const disabled = !checked && atLimit
-        return (
-          <div key={option.key} className="grid gap-2">
+      <div className={cn('grid gap-2', columns && 'sm:grid-cols-2')}>
+        {options.map((option) => {
+          const checked = selected.includes(option.key)
+          // Blocking further ticks communicates the cap better than rejecting the
+          // whole step after the fact.
+          const disabled = !checked && atLimit
+          return (
             <Label
+              key={option.key}
               htmlFor={`${question.key}-${option.key}`}
               className={cn(
                 'flex items-start gap-3 rounded-md border border-input p-3 font-normal transition-colors',
@@ -70,18 +85,21 @@ export function MultiChoiceField({
               />
               <span className="text-sm leading-snug">{option.label}</span>
             </Label>
+          )
+        })}
+      </div>
 
-            {option.key === OTHER_OPTION_KEY && choseOther && (
-              <OtherInput
-                id={`${question.key}-other-text`}
-                value={otherText ?? ''}
-                onChange={(text) => onOtherChange?.(text)}
-                autoFocus
-              />
-            )}
-          </div>
-        )
-      })}
+      {/* Outside the option grid so the write-in gets a full-width box in both
+          layouts. "Other" is always the last option, so it still reads as
+          belonging to the tick above it. */}
+      {choseOther && (
+        <OtherInput
+          id={`${question.key}-other-text`}
+          value={otherText ?? ''}
+          onChange={(text) => onOtherChange?.(text)}
+          autoFocus
+        />
+      )}
     </div>
   )
 }
