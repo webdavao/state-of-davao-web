@@ -58,7 +58,7 @@ COPY --from=frontend /app/dist /pb/pb_public
 # pb_data is the only writable path; everything else stays owned by root so a
 # compromised runtime cannot rewrite hooks or migrations.
 RUN mkdir -p /pb/pb_data && chown pocketbase:pocketbase /pb/pb_data
-VOLUME /pb/pb_data
+# VOLUME /pb/pb_data
 
 USER pocketbase
 EXPOSE 8090
