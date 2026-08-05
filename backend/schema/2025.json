@@ -1,6 +1,6 @@
 {
   "edition": "2025",
-  "version": "2025.2",
+  "version": "2025.3",
   "title": "State of Davao Web 2025",
   "status": "draft",
   "sections": [
@@ -265,7 +265,7 @@
         {
           "key": "languages",
           "type": "multi_choice",
-          "title": "Which programming/scripting languages have you used significantly in the past year?",
+          "title": "Which programming/scripting languages have you worked with in the past year?",
           "help": "Check all that apply",
           "required": true,
           "options": [
@@ -362,7 +362,7 @@
         {
           "key": "css_tooling",
           "type": "multi_choice",
-          "title": "Which CSS frameworks or styling solutions have you used significantly in the past year?",
+          "title": "Which CSS frameworks or styling solutions have you worked with in the past year?",
           "help": "Check all that apply",
           "required": true,
           "options": [
@@ -395,7 +395,7 @@
         {
           "key": "backend_frameworks",
           "type": "multi_choice",
-          "title": "Which backend runtimes, frameworks, or meta-frameworks do you use regularly?",
+          "title": "Which of these have you used to build server-side or full-stack applications in the past year?",
           "help": "Check all that apply",
           "required": true,
           "options": [
@@ -440,7 +440,7 @@
         {
           "key": "databases",
           "type": "multi_choice",
-          "title": "Which databases do you work with regularly?",
+          "title": "Which databases have you worked with in the past year?",
           "help": "Check all that apply",
           "required": true,
           "options": [
@@ -583,7 +583,7 @@
         {
           "key": "deployment_targets",
           "type": "multi_choice",
-          "title": "Where do you typically deploy your web projects?",
+          "title": "Where have you deployed web projects in the past year?",
           "help": "Check all that apply",
           "required": true,
           "options": [
@@ -733,27 +733,27 @@
           "options": [
             {
               "key": "under_30k",
-              "label": "Less than \u20b130,000"
+              "label": "Less than ₱30,000"
             },
             {
               "key": "30k_50k",
-              "label": "\u20b130,000 - \u20b149,999"
+              "label": "₱30,000 - ₱49,999"
             },
             {
               "key": "50k_80k",
-              "label": "\u20b150,000 - \u20b179,999"
+              "label": "₱50,000 - ₱79,999"
             },
             {
               "key": "80k_120k",
-              "label": "\u20b180,000 - \u20b1119,999"
+              "label": "₱80,000 - ₱119,999"
             },
             {
               "key": "120k_160k",
-              "label": "\u20b1120,000 - \u20b1159,999"
+              "label": "₱120,000 - ₱159,999"
             },
             {
               "key": "160k_plus",
-              "label": "\u20b1160,000 or more"
+              "label": "₱160,000 or more"
             },
             {
               "key": "prefer_not_to_say",
@@ -837,8 +837,37 @@
     {
       "key": "community",
       "title": "Our Davao Community (The \"Where\")",
-      "description": "This final section is all about us\u2014the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem.",
+      "description": "This final section is all about us—the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem.",
       "questions": [
+        {
+          "key": "community_health_rating",
+          "type": "single_choice",
+          "title": "How would you rate the current health of the Davao web development community?",
+          "help": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
+          "required": true,
+          "options": [
+            {
+              "key": "1",
+              "label": "1 - Stagnant"
+            },
+            {
+              "key": "2",
+              "label": "2 - Slowly Growing"
+            },
+            {
+              "key": "3",
+              "label": "3 - Average"
+            },
+            {
+              "key": "4",
+              "label": "4 - Vibrant"
+            },
+            {
+              "key": "5",
+              "label": "5 - Thriving"
+            }
+          ]
+        },
         {
           "key": "event_attendance",
           "type": "single_choice",
@@ -901,35 +930,6 @@
           ]
         },
         {
-          "key": "community_health_rating",
-          "type": "single_choice",
-          "title": "On a scale of 1 to 5, how would you rate the current health and vibrancy of the Davao web development ecosystem?",
-          "help": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
-          "required": true,
-          "options": [
-            {
-              "key": "1",
-              "label": "1 - Stagnant"
-            },
-            {
-              "key": "2",
-              "label": "2 - Slowly Growing"
-            },
-            {
-              "key": "3",
-              "label": "3 - Average"
-            },
-            {
-              "key": "4",
-              "label": "4 - Vibrant"
-            },
-            {
-              "key": "5",
-              "label": "5 - Thriving"
-            }
-          ]
-        },
-        {
           "key": "biggest_challenge",
           "type": "text",
           "title": "What is the single biggest challenge for web developers in Davao City today?",
@@ -987,6 +987,43 @@
       "title": "Conclusion & Follow-up",
       "description": "You're almost done! This is the final part of the survey.",
       "questions": [
+        {
+          "key": "heard_about",
+          "type": "single_choice",
+          "title": "How did you hear about this survey?",
+          "help": "This helps us understand who the survey reached — and, just as importantly, who it did not.",
+          "required": true,
+          "options": [
+            {
+              "key": "pwa_davao",
+              "label": "PWA Pilipinas Davao (Facebook page, event, or chat)"
+            },
+            {
+              "key": "friend_colleague",
+              "label": "A friend or colleague"
+            },
+            {
+              "key": "workplace",
+              "label": "At work"
+            },
+            {
+              "key": "school",
+              "label": "School, university, or bootcamp"
+            },
+            {
+              "key": "online_community",
+              "label": "Another online community or group chat"
+            },
+            {
+              "key": "social_media",
+              "label": "Social media (X, LinkedIn, Reddit, etc.)"
+            },
+            {
+              "key": "elsewhere",
+              "label": "Somewhere else"
+            }
+          ]
+        },
         {
           "key": "final_thoughts",
           "type": "long_text",
