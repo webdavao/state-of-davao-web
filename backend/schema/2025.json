@@ -7,7 +7,6 @@
     {
       "key": "consent",
       "title": "Your Privacy is Our Priority",
-      "image": "https://images.fillout.com/orgid-437398/flowpublicid-u5BUBFnZ8ius/widgetid-5zBJ/72Njv1kNASnXNc5wj1pGbH/Twitter-post---6.png?a=1BVouc4LNAHmRKPv8D6Edm",
       "description": "We take your privacy seriously. Please read the following carefully:\n\n- **This survey is 100% anonymous.** We do not collect any personal identifiers (like your name or IP address) with your responses.\n- All data will be aggregated for the final report. No individual responses will ever be published or shared.\n- An optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\n### Survey Details\n\n**Time to Complete:** This should take approximately 10-15 minutes. Grab a coffee and let's begin!\n\n**Survey Period:** This survey will be open for 10 weeks, from August 30, 2025, to November 8, 2025.",
       "questions": [
         {
@@ -734,27 +733,27 @@
           "options": [
             {
               "key": "under_30k",
-              "label": "Less than ₱30,000"
+              "label": "Less than \u20b130,000"
             },
             {
               "key": "30k_50k",
-              "label": "₱30,000 - ₱49,999"
+              "label": "\u20b130,000 - \u20b149,999"
             },
             {
               "key": "50k_80k",
-              "label": "₱50,000 - ₱79,999"
+              "label": "\u20b150,000 - \u20b179,999"
             },
             {
               "key": "80k_120k",
-              "label": "₱80,000 - ₱119,999"
+              "label": "\u20b180,000 - \u20b1119,999"
             },
             {
               "key": "120k_160k",
-              "label": "₱120,000 - ₱159,999"
+              "label": "\u20b1120,000 - \u20b1159,999"
             },
             {
               "key": "160k_plus",
-              "label": "₱160,000 or more"
+              "label": "\u20b1160,000 or more"
             },
             {
               "key": "prefer_not_to_say",
@@ -838,7 +837,7 @@
     {
       "key": "community",
       "title": "Our Davao Community (The \"Where\")",
-      "description": "This final section is all about us—the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem.",
+      "description": "This final section is all about us\u2014the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem.",
       "questions": [
         {
           "key": "event_attendance",

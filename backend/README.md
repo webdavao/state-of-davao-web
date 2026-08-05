@@ -228,9 +228,16 @@ edit.
 
 ## Before launch
 
-- **The consent-section image is still hosted on Fillout's CDN**
-  (`images.fillout.com/orgid-437398/…`). That account is being abandoned, so the
-  asset will disappear. Rehost it and update `sections[0].image`.
+- **The consent-section banner image needs rehosting.** It pointed at Fillout's
+  CDN, which is going away with the account, so the dead URL was removed from the
+  schema rather than left to 404 in every respondent's browser. The frontend
+  still renders `sections[].image` when present (and hides it if it fails to
+  load), so re-adding the field once the asset is rehosted is all it takes. The
+  original was:
+
+  ```
+  https://images.fillout.com/orgid-437398/flowpublicid-u5BUBFnZ8ius/widgetid-5zBJ/72Njv1kNASnXNc5wj1pGbH/Twitter-post---6.png?a=1BVouc4LNAHmRKPv8D6Edm
+  ```
 
 ## Not built yet
 
