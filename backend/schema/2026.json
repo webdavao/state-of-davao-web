@@ -7,7 +7,7 @@
     {
       "key": "consent",
       "title": "Privacy and Consent",
-      "description": "We take your privacy seriously. Please read the following carefully:\n\n- **This survey is 100% anonymous.** We do not collect any personal identifiers (like your name or IP address) with your responses.\n- All data will be aggregated for the final report. No individual responses will ever be published or shared.\n- An optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\n### Survey Details\n\n**Time to Complete:** This should take approximately 10-15 minutes. Grab a coffee and let's begin!",
+      "description": "We take your privacy seriously. Please read the following carefully:\n\n- **Your answers are anonymous.** No name, no account, no IP address and no user agent is stored with your responses.\n- All data will be aggregated for the final report. No individual responses will ever be published or shared.\n- We measure how far people get through the survey so we can improve it. That measurement records only which step you reached, never anything you typed.\n- An optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\n### Survey Details\n\n**Time to Complete:** This should take about 15 minutes. Grab a coffee and let's begin!",
       "questions": [
         {
           "key": "consent",
@@ -1176,7 +1176,7 @@
             "title": "Pay"
           },
           "title": "What is your approximate monthly gross salary in PHP?",
-          "help": "A Note Before You Answer: This is one of the most important questions in the survey. This data is vital for creating transparency, understanding the economic health of our local tech scene, and helping developers negotiate fair compensation. We want to stress that your answer is 100% anonymous and will never be linked to you.",
+          "help": "Your gross monthly pay before tax, not counting bonuses or 13th month pay. If you are paid in another currency, convert it at the current rate. Your answer is anonymous: it is stored with no name, no email and no IP address, and it is never linked back to you.",
           "required": false,
           "options": [
             {
