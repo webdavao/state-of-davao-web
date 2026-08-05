@@ -37,8 +37,10 @@ adding or renaming questions never means touching the hook code.
 
 **The frontend renders whatever the schema says.** It hard-codes no questions —
 it fetches `/api/survey/schema/<edition>` and dispatches on question type. Adding
-a question is a backend edit. Adding a question *type* means touching both
-`frontend/src/components/survey/question-field.tsx` and the server's validation.
+a question is a backend edit. Adding a question *type* means a new component in
+`frontend/src/components/survey/fields/`, an entry in that directory's registry,
+and the matching rule in both validators; the registry is a total record over
+`QuestionType`, so a missing entry is a build error.
 
 **Validation lives in two places by design.** `frontend/src/lib/answers.ts`
 mirrors `backend/pb_hooks/lib/survey.js` so problems surface on the step where

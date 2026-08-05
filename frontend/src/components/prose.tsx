@@ -7,11 +7,19 @@ import { cn } from '@/lib/utils'
  * help, the closing body). Styling lives here rather than in a typography
  * plugin so the element set stays deliberately small.
  */
-export function Prose({ children, className }: { children?: string; className?: string }) {
+export function Prose({
+  children,
+  className,
+  id,
+}: {
+  children?: string
+  className?: string
+  id?: string
+}) {
   if (!children) return null
 
   return (
-    <div className={cn('text-sm leading-relaxed text-muted-foreground', className)}>
+    <div id={id} className={cn('text-sm leading-relaxed text-muted-foreground', className)}>
       <ReactMarkdown
         components={{
           p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,

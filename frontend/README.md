@@ -4,13 +4,45 @@ The survey itself. React + Vite + TanStack Router + TanStack Query + shadcn/ui.
 
 ```
 src/
-  lib/survey-schema.ts   types mirroring backend/schema/<edition>.json
-  lib/pocketbase.ts      the PocketBase client and the three API calls
-  lib/answers.ts         visibility + validation, mirroring the server
-  hooks/use-survey.ts    React Query hooks
-  components/survey/     the form: step orchestration and field renderers
-  routes/                file-based routes
+  lib/survey-schema.ts              types mirroring backend/schema/<edition>.json
+  lib/pocketbase.ts                 the PocketBase client and the three API calls
+  lib/answers.ts                    visibility + validation, mirroring the server
+  hooks/use-survey.ts               React Query hooks
+  components/survey/
+    survey-form.tsx                 steps, progress, submit
+    question-renderer.tsx           shared chrome + dispatch on question type
+    fields/index.ts                 type -> component registry
+    fields/<type>-field.tsx         one control per question type
+  routes/                           file-based routes
 ```
+
+## Adding a question type
+
+`QuestionRenderer` renders what every question shares — the `lead` block, label,
+required asterisk, help text, error and the `aria-describedby` wiring — then
+looks the question's type up in `fields/index.ts` and renders that control. A
+field component only implements the input.
+
+To add a type:
+
+1. Add it to `QUESTION_TYPES` in `lib/survey-schema.ts`.
+2. Write `fields/<type>-field.tsx` taking `FieldProps`.
+3. Register it in `fields/index.ts`.
+4. Add a case to `validateQuestion` in `lib/answers.ts`, and the matching rule
+   to `backend/pb_hooks/lib/survey.js`.
+
+Step 3 is not optional in practice: the registry is typed as a total record over
+`QuestionType`, so skipping it fails the build rather than shipping a question
+that silently renders nothing.
+
+Set `ownLabel: true` on a registry entry when the control renders the question
+title itself — the consent checkbox wants its text beside the box, not above it.
+
+Types the build does not recognise still render: the schema is data fetched at
+runtime, so a backend deployed ahead of this app can name a type that does not
+exist here. Those questions show a short message instead of the control, the rest
+of the step keeps working, and client validation defers to the server rather than
+trapping the respondent on a question they cannot answer.
 
 ## Schema-driven, not hard-coded
 
