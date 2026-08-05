@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
+import { OPTION_CARD_NATIVE } from './option-card'
 import type { FieldProps } from './types'
 
 /**
@@ -104,10 +105,7 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
               )}
             </legend>
             {columns.map((column) => (
-              <Label
-                key={column.key}
-                className="flex cursor-pointer items-start gap-3 rounded-md border border-input p-2.5 font-normal transition-colors hover:bg-accent/50 has-[:checked]:border-primary has-[:checked]:bg-accent"
-              >
+              <Label key={column.key} className={OPTION_CARD_NATIVE}>
                 <input
                   type="radio"
                   name={`${question.key}-${row.key}-mobile`}

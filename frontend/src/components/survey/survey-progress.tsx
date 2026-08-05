@@ -18,19 +18,21 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
     answered,
     total,
   })
-  const current = sections[Math.min(Math.max(index, 0), sections.length - 1)]
+  const currentIndex = Math.min(Math.max(index, 0), sections.length - 1)
+  const current = sections[currentIndex]
 
   return (
     // Opaque, not frosted: questions scrolling visibly under the bar read as a
-    // rendering fault.
-    <div className="sticky top-0 z-30 -mx-4 border-b border-border/60 bg-background px-4 py-3">
+    // rendering fault. The hairline separates it from the header, which is the
+    // same green in dark mode.
+    <div className="sticky top-0 z-30 -mx-4 border-b border-banner-foreground/15 bg-banner px-4 py-3 text-banner-foreground">
       <div className="grid gap-2">
         <div className="flex items-baseline justify-between gap-3 text-sm">
           {/* One string: the browser tests wait on it to know a step changed. */}
-          <span className="shrink-0 font-medium tabular-nums">
+          <span className="shrink-0 font-heading font-bold tabular-nums">
             Step {index + 1} of {sections.length}
           </span>
-          <span className="truncate text-muted-foreground">{current?.title}</span>
+          <span className="truncate text-banner-foreground/70">{current?.title}</span>
         </div>
 
         <div
@@ -44,11 +46,14 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
           {fills.map((fill, i) => (
             <div
               key={sections[i]?.key ?? i}
-              className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-banner-foreground/20"
             >
               <div
                 className={cn(
-                  'h-full rounded-full bg-primary transition-[width] duration-300 ease-out',
+                  'h-full rounded-full transition-[width] duration-300 ease-out',
+                  // Gold marks where you are, mint what is behind you — the one
+                  // place in the form where the accent carries meaning.
+                  i === currentIndex ? 'bg-brand' : 'bg-banner-foreground/85',
                   // Otherwise an unreached section shows a hairline of colour.
                   fill === 0 && 'hidden',
                 )}
@@ -59,7 +64,7 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
         </div>
 
         {total > 0 && (
-          <p className="text-xs text-muted-foreground tabular-nums">
+          <p className="text-xs text-banner-foreground/70 tabular-nums">
             {answered} of {total} answered on this step
           </p>
         )}

@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, Clock, Database, Lock, SkipForward } from 'lucide-react'
 
+import { DurianMark } from '@/components/brand/wordmark'
 import {
   SurveyLoadError,
   SurveyLoading,
@@ -99,11 +100,16 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
       <div className="grid gap-12">
         <section className="grid gap-6">
-          <div className="grid gap-3">
-            <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              {schema.title}
-            </h1>
-            <p className="text-lg text-muted-foreground text-pretty">{TAGLINE}</p>
+          <div className="flex items-start justify-between gap-8">
+            <div className="grid gap-3">
+              <span aria-hidden="true" className="h-1 w-12 rounded-full bg-brand" />
+              <h1 className="font-heading text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+                {schema.title}
+              </h1>
+              <p className="text-lg text-muted-foreground text-pretty">{TAGLINE}</p>
+            </div>
+            {/* Renders nothing until the mark is in public/brand/. */}
+            <DurianMark className="hidden h-20 shrink-0 sm:block" />
           </div>
 
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -133,16 +139,15 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
         {/* Total length made concrete: a better answer to "how long is this
             really" than a progress bar can give once you are already inside. */}
         <section aria-labelledby="whats-inside" className="grid gap-4">
-          <h2 id="whats-inside" className="font-heading text-lg font-semibold">
+          <h2 id="whats-inside" className="font-heading text-lg font-bold">
             What it asks about
           </h2>
-          <ol className="grid gap-px overflow-hidden rounded-xl ring-1 ring-foreground/10">
+          <ol className="divide-y overflow-hidden rounded-xl border bg-card">
             {schema.sections.map((section, index) => (
-              <li
-                key={section.key}
-                className="flex items-baseline gap-3 bg-card px-4 py-3 text-sm outline outline-border/60"
-              >
-                <span className="w-4 shrink-0 tabular-nums text-muted-foreground">{index + 1}</span>
+              <li key={section.key} className="flex items-baseline gap-3 px-4 py-3 text-sm">
+                <span className="w-4 shrink-0 font-heading font-bold tabular-nums text-primary">
+                  {index + 1}
+                </span>
                 <span className="flex-1 font-medium">{section.title}</span>
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                   {section.questions.length === 1
@@ -155,7 +160,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
         </section>
 
         <section aria-labelledby="the-promises" className="grid gap-4">
-          <h2 id="the-promises" className="font-heading text-lg font-semibold">
+          <h2 id="the-promises" className="font-heading text-lg font-bold">
             Before you start
           </h2>
           <dl className="grid gap-5 sm:grid-cols-2">

@@ -30,6 +30,52 @@ src/
   routes/survey.tsx                 the form
 ```
 
+## Brand
+
+Colours and type come from the webDavao brand kit. The tokens in `index.css`
+hold the palette in oklch; the source hexes are:
+
+| | |
+|---|---|
+| `#F0FFEF` mint | `--secondary`, `--muted`, `--accent` |
+| `#44955B` green | `--ring`, and `--primary` brightened for dark |
+| `#16321D` deep | `--primary` (light), `--banner` (both) |
+| `#F9C75C` gold | `--brand` |
+| `#FBFFF8` paper | `--background` (light) |
+| `#1D201C` ink | `--foreground` (light) |
+
+Two of those slots are easy to get wrong:
+
+- **The gold is `--brand`, not `--accent`.** shadcn already uses `--accent` for
+  the subtle hover surface, so putting the gold there tints every hover state.
+  It is used in exactly one place — the current segment of the progress bar.
+- **The green band is `--banner`, not `--primary`.** `--primary` inverts to a
+  bright green in dark mode, which would glow across the top of every step.
+
+Headings are Alan Sans and body is Vend Sans, both self-hosted through
+Fontsource. Do not swap them for the Google Fonts CDN: a font request would
+carry the respondent's IP to a third party, which is the same trade-off the
+analytics section below is careful about.
+
+### Assets
+
+These are read from `public/brand/` at runtime. Each is optional — a missing
+file falls back rather than breaking, so they can be dropped in at any time
+with no code change.
+
+```
+public/brand/
+  wordmark.svg        the webDavao lockup, for light backgrounds
+  wordmark-dark.svg   the same for dark backgrounds
+  mark.svg            the durian mark on its own
+  og.png              1200x630 social card
+public/favicon.svg    currently a placeholder — overwrite it
+```
+
+Until `wordmark.svg` exists the header sets the name in Alan Sans with the
+brand colour split. That is a stand-in, not an attempt at the real lockup,
+whose lettering is custom.
+
 ## Two routes
 
 `/` is the landing page and `/survey` is the form. The landing page carries what

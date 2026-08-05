@@ -267,6 +267,13 @@ is the ceiling on what the report can claim.
 - **Copy that is not a question lives in `frontend/src/content/site.ts`.** The
   schema stays a pure question definition; the landing and closing prose does
   not need a backend deploy.
+- **Brand colour and type come from the tokens, never from a literal.** The
+  palette, the two slots that are easy to misuse (`--brand`, `--banner`) and the
+  `public/brand/` asset paths are in `frontend/README.md`. Fonts are
+  self-hosted; a Google Fonts CDN request would carry the respondent's IP to a
+  third party.
+- **`index.css` carries no comments.** It is a list of values; anything worth
+  saying about them goes in `frontend/README.md`.
 
 ## Frontend gotchas
 

@@ -8,12 +8,12 @@ export function QuestionGroup({ lead, children }: { lead?: Lead; children: React
   return (
     <section
       aria-labelledby={lead?.title ? slug(lead.title) : undefined}
-      className="grid gap-6 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-6"
+      className="grid gap-6 rounded-xl border bg-card p-4 sm:p-6"
     >
       {(lead?.title || lead?.body) && (
         <header className="grid gap-2 border-b pb-4">
           {lead.title && (
-            <h2 id={slug(lead.title)} className="font-heading text-base font-semibold">
+            <h2 id={slug(lead.title)} className="font-heading text-base font-bold">
               {lead.title}
             </h2>
           )}

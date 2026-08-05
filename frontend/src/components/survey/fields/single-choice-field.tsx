@@ -3,6 +3,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { OTHER_OPTION_KEY } from '@/lib/survey-schema'
 import { cn } from '@/lib/utils'
 
+import { OPTION_CARD } from './option-card'
 import { OtherInput } from './other-input'
 import { shouldColumnise } from './option-layout'
 import type { FieldProps } from './types'
@@ -45,7 +46,7 @@ export function SingleChoiceField({
           <Label
             key={option.key}
             htmlFor={`${question.key}-${option.key}`}
-            className="flex cursor-pointer items-start gap-3 rounded-md border border-input p-3 font-normal transition-colors hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent"
+            className={OPTION_CARD}
           >
             <RadioGroupItem
               id={`${question.key}-${option.key}`}
