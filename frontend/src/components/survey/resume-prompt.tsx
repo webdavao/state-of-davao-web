@@ -28,7 +28,7 @@ export function ResumePrompt({
     <div className="mx-auto grid max-w-md gap-5 py-10">
       <div className="grid justify-items-center gap-3 text-center">
         <History aria-hidden="true" className="size-8 text-muted-foreground" />
-        <h1 className="font-heading text-xl font-bold">Pick up where you left off?</h1>
+        <h1 className="font-heading text-xl font-semibold">Pick up where you left off?</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
           This browser has {answers === 1 ? 'an answer' : `${answers} answers`} saved from{' '}
           {relativeTime(savedAt)}, on step {Math.min(step + 1, totalSteps)} of {totalSteps}. Nothing

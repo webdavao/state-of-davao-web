@@ -36,7 +36,12 @@ export function Wordmark({
   )
 }
 
-/** Two-tone on dark and monotone on light, following the real lockup's variants. */
+/**
+ * Two-tone on dark and monotone on light, following the real lockup's variants.
+ *
+ * The dark half is `banner-foreground`, not `primary`: `primary` is the deep
+ * green the band itself is painted in, so half the name would vanish.
+ */
 function WordmarkFallback({ className, onDark }: { className?: string; onDark?: boolean }) {
   return (
     <span
@@ -46,7 +51,7 @@ function WordmarkFallback({ className, onDark }: { className?: string; onDark?: 
       )}
     >
       <span className={onDark ? 'text-brand' : undefined}>web</span>
-      <span className={onDark ? 'text-primary' : undefined}>Davao</span>
+      <span className={onDark ? 'text-banner-foreground' : undefined}>Davao</span>
     </span>
   )
 }

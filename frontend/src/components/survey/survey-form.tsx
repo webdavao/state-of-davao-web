@@ -7,7 +7,6 @@ import { QuestionGroup } from '@/components/survey/question-group'
 import { QuestionRenderer } from '@/components/survey/question-renderer'
 import { ResumePrompt } from '@/components/survey/resume-prompt'
 import { SurveyComplete } from '@/components/survey/survey-complete'
-import { SurveyProgress } from '@/components/survey/survey-progress'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
@@ -15,6 +14,7 @@ import { useSubmitSurvey } from '@/hooks/use-survey'
 import { isBlank, pruneHidden, visibleQuestions } from '@/lib/answers'
 import { clearDraft, countAnswers, readDraft, writeDraft, type Draft } from '@/lib/draft'
 import { groupByLead } from '@/lib/question-groups'
+import { usePublishSurveyChrome } from '@/lib/survey-chrome'
 import {
   createSectionResolver,
   emptyAnswers,
@@ -68,6 +68,14 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     onStepChange,
     submitted: submit.isSuccess,
   })
+
+  // The header owns the progress indicator, so the form hands it the position
+  // rather than drawing a second band under it.
+  usePublishSurveyChrome(
+    submit.isSuccess || draft
+      ? null
+      : { sections, index, answered: answeredHere, total: questions.length },
+  )
 
   useTrackOnce(`${schema.edition}:${section.key}`, {
     name: 'step_viewed',
@@ -179,19 +187,12 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
 
   return (
     <form onSubmit={form.handleSubmit(onValid, onInvalid)} noValidate className="grid gap-6">
-      <SurveyProgress
-        sections={sections}
-        index={index}
-        answered={answeredHere}
-        total={questions.length}
-      />
-
       <header className="grid gap-3">
         {/* The step is the page, so the section title is the h1. */}
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="font-heading text-2xl font-extrabold tracking-tight focus:outline-none sm:text-3xl"
+          className="font-heading text-2xl font-medium tracking-tight focus:outline-none sm:text-3xl"
         >
           {section.title}
         </h1>

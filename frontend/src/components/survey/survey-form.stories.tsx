@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
 
+import { SiteHeader } from '@/components/site-header'
 import { resetAnalytics, setAnalyticsProvider } from '@/lib/analytics'
+import { SurveyChromeProvider } from '@/lib/survey-chrome'
 import { clearDraft, writeDraft } from '@/lib/draft'
 import type { EditionSchema } from '@/lib/survey-schema'
 
@@ -114,8 +116,13 @@ function Harness({ schema, outcome, initialStep, draft }: HarnessProps) {
   // Storybook frame is not navigating.
   const [step, setStep] = useState(initialStep)
 
+  // The header is where the progress indicator lives, so a story without it
+  // would be missing half of what it is showing.
   return (
-    <div className="grid gap-6">
+    <SurveyChromeProvider>
+      <div className="-mx-6 -mt-6 mb-6">
+        <SiteHeader />
+      </div>
       <SurveyForm schema={schema} step={step} onStepChange={setStep} />
 
       <div className="grid gap-1 rounded-md border border-dashed p-3 text-xs">
@@ -132,7 +139,7 @@ function Harness({ schema, outcome, initialStep, draft }: HarnessProps) {
           ))
         )}
       </div>
-    </div>
+    </SurveyChromeProvider>
   )
 }
 

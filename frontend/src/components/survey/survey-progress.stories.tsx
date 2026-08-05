@@ -15,6 +15,14 @@ const sections = [
 const meta = {
   title: 'Survey/SurveyProgress',
   component: SurveyProgress,
+  // It is the bottom edge of the green navbar, so it is meaningless off it.
+  decorators: [
+    (Story) => (
+      <div className="bg-banner p-0 pt-10">
+        <Story />
+      </div>
+    ),
+  ],
   args: { sections, index: 0, answered: 0, total: 1 },
   argTypes: {
     index: { control: { type: 'number', min: 0, max: 5 } },

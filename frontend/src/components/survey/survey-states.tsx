@@ -43,7 +43,7 @@ export function SurveyLoadError({
     <div className="mx-auto grid max-w-md justify-items-center gap-4 py-10 text-center">
       <AlertTriangle aria-hidden="true" className="size-8 text-muted-foreground" />
       <div className="grid gap-2">
-        <h1 className="font-heading text-xl font-bold">The survey could not be loaded</h1>
+        <h1 className="font-heading text-xl font-semibold">The survey could not be loaded</h1>
         <p className="text-sm text-muted-foreground">
           This is usually a connection hiccup rather than anything you did. Trying again is worth a
           shot.
@@ -66,7 +66,7 @@ export function SurveyUnavailable({ title, status }: { title: string; status: Ed
     <div className="mx-auto grid max-w-md justify-items-center gap-4 py-10 text-center">
       <Icon aria-hidden="true" className="size-8 text-muted-foreground" />
       <div className="grid gap-2">
-        <h1 className="font-heading text-2xl font-extrabold tracking-tight">{title}</h1>
+        <h1 className="font-heading text-2xl font-medium tracking-tight">{title}</h1>
         <p className="text-sm text-muted-foreground">
           {closed
             ? 'This edition has closed. Thank you to everyone who took part — the anonymised dataset and the write-up are being prepared now.'
