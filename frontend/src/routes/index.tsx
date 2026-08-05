@@ -71,7 +71,7 @@ function Bare({ children }: { children: ReactNode }) {
     <>
       <div className="bg-banner text-banner-foreground">
         <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
-          <Wordmark className="h-5" onDark />
+          <Wordmark className="h-5" tone="deep" />
           <ThemeToggle onDark />
         </div>
       </div>
@@ -119,10 +119,10 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
     <>
       {/* The hero owns the top edge — no navbar above it. The wordmark sits
           inside it as brand rather than as chrome. */}
-      <section className="bg-banner text-banner-foreground">
+      <section className="bg-hero text-hero-foreground">
         <div className="mx-auto grid w-full max-w-3xl gap-7 px-4 pt-5 pb-14 sm:pb-20">
           <div className="flex items-center justify-between gap-4">
-            <Wordmark className="h-6" onDark />
+            <Wordmark className="h-6" tone="mid" />
             <ThemeToggle onDark />
           </div>
 
@@ -131,13 +131,13 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
               <h1 className="font-heading text-4xl font-medium tracking-tight text-balance sm:text-5xl">
                 {schema.title}
               </h1>
-              <p className="text-lg text-banner-foreground/75 text-pretty">{TAGLINE}</p>
+              <p className="text-lg text-hero-foreground/90 text-pretty">{TAGLINE}</p>
             </div>
             {/* Renders nothing until the mark is in public/brand/. */}
             <DurianMark className="hidden h-24 shrink-0 sm:block" />
           </div>
 
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-banner-foreground/70">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-hero-foreground/90">
             {facts.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-1.5">
                 <Icon aria-hidden="true" className="size-4 shrink-0" />
@@ -148,7 +148,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
             {start}
-            <p className="text-sm text-banner-foreground/70">No account needed.</p>
+            <p className="text-sm text-hero-foreground/90">No account needed.</p>
           </div>
         </div>
       </section>

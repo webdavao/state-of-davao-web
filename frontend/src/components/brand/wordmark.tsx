@@ -3,28 +3,23 @@ import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
+ * Which surface the lockup is sitting on. The brand kit draws it three ways:
+ * black on light, gold-and-mint on the deep green, solid white on the mid.
+ */
+export type WordmarkTone = 'light' | 'deep' | 'mid'
+
+/**
  * The webDavao lockup, from `public/brand/` when the files are there.
  *
  * The real wordmark is custom-lettered — the barred `b`, the globe `o` — so
  * there is nothing to draw here. Until the SVGs land this renders the name in
- * Alan Sans with the brand colour split, which is honest about being a stand-in
- * rather than a bad trace of the logo.
- *
- * Drop the files in and they take over with no code change; see the brand
- * section of frontend/README.md for the filenames.
+ * Alan Sans, which is honest about being a stand-in rather than a bad trace.
  */
-export function Wordmark({
-  className,
-  onDark = false,
-}: {
-  className?: string
-  /** Picks the light-on-dark file, for the deep green surfaces. */
-  onDark?: boolean
-}) {
+export function Wordmark({ className, tone = 'light' }: { className?: string; tone?: WordmarkTone }) {
   const [failed, setFailed] = useState(false)
-  const src = onDark ? '/brand/wordmark-dark.svg' : '/brand/wordmark.svg'
+  const src = tone === 'light' ? '/brand/wordmark.svg' : '/brand/wordmark-dark.svg'
 
-  if (failed) return <WordmarkFallback className={className} onDark={onDark} />
+  if (failed) return <WordmarkFallback className={className} tone={tone} />
 
   return (
     <img
@@ -37,12 +32,12 @@ export function Wordmark({
 }
 
 /**
- * Two-tone on dark and monotone on light, following the real lockup's variants.
- *
- * The dark half is `banner-foreground`, not `primary`: `primary` is the deep
- * green the band itself is painted in, so half the name would vanish.
+ * Only the deep-green tone is two-tone. On light and on the mid green the
+ * lockup is one colour, so the fallback inherits and needs no classes — and
+ * `--primary` must never be used here, since it is the deep green the bar
+ * itself is painted in.
  */
-function WordmarkFallback({ className, onDark }: { className?: string; onDark?: boolean }) {
+function WordmarkFallback({ className, tone }: { className?: string; tone: WordmarkTone }) {
   return (
     <span
       className={cn(
@@ -50,8 +45,8 @@ function WordmarkFallback({ className, onDark }: { className?: string; onDark?: 
         className,
       )}
     >
-      <span className={onDark ? 'text-brand' : undefined}>web</span>
-      <span className={onDark ? 'text-banner-foreground' : undefined}>Davao</span>
+      <span className={tone === 'deep' ? 'text-brand' : undefined}>web</span>
+      <span className={tone === 'deep' ? 'text-banner-foreground' : undefined}>Davao</span>
     </span>
   )
 }
