@@ -44,6 +44,12 @@ export const LANDING = {
   ],
 } as const
 
+export const CREDIT = {
+  lead: 'Brought to you by',
+  /** Same page the closing copy already links to. */
+  url: 'https://www.facebook.com/pwapilipinasdavao',
+}
+
 export const CLOSING = {
   next: REPORT_PROMISE,
   shareLead:

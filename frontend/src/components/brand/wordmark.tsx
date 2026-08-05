@@ -58,6 +58,33 @@ function WordmarkFallback({ className, tone }: { className?: string; tone: Wordm
 }
 
 /**
+ * The webDavao lockup — the community running the survey, not the survey.
+ *
+ * Green and gold, which carries on the paper background and on the dark
+ * theme's near-black green alike, so there is one file rather than a tone
+ * prop. It has no business on either green surface.
+ */
+export function WebDavaoLogo({ className }: { className?: string }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) {
+    return (
+      <span className={cn('font-heading text-sm font-extrabold tracking-tight', className)}>
+        webDavao
+      </span>
+    )
+  }
+
+  return (
+    <img
+      src="/brand/webdavao.svg"
+      alt="webDavao"
+      className={cn('h-6 w-auto', className)}
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
+/**
  * The durian mark on its own. Renders nothing until the file exists, so a
  * missing asset costs an empty slot rather than a broken-image box.
  */

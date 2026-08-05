@@ -87,6 +87,9 @@ public/brand/
   wordmark-dark.svg   the lockup in white, for either green
   mark.svg            the '26 badge alone — carries its own green disc, so
                       one file works on paper and on both greens
+  webdavao.svg        the community's lockup, for the "brought to you by"
+                      credit. Green and gold, so it reads on paper and on the
+                      dark theme alike — but never on either green surface
   og.png              social card
 public/favicon.ico    plus apple-touch-icon.png and the icon-*.png set
 public/manifest.webmanifest
