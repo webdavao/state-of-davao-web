@@ -51,8 +51,8 @@ export function MultiChoiceField({
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
     >
-      {/* Announced politely: at the cap this line is the only explanation for
-          why the remaining options stopped responding. */}
+      {/* Live: at the cap this is the only explanation for why the remaining
+          options stopped responding. */}
       {hint && (
         <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
           {hint}
@@ -89,9 +89,7 @@ export function MultiChoiceField({
         })}
       </div>
 
-      {/* Outside the option grid so the write-in gets a full-width box in both
-          layouts. "Other" is always the last option, so it still reads as
-          belonging to the tick above it. */}
+      {/* Outside the grid, so the write-in is full width in both layouts. */}
       {choseOther && (
         <OtherInput
           id={`${question.key}-other-text`}

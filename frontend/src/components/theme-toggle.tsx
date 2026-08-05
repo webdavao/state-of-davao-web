@@ -16,14 +16,8 @@ const LABELS: Record<Theme, string> = {
   system: 'System',
 }
 
-/**
- * Cycles light -> dark -> system.
- *
- * A three-item cycle rather than a menu: it is one control in the corner of a
- * survey, and a dropdown would be more chrome than the choice deserves. The
- * label is announced in full so the cycle is not a guessing game for anyone
- * who cannot see the icon change.
- */
+/** Cycles light -> dark -> system. A menu would be more chrome than one
+ *  control in the corner of a survey deserves. */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
   const Icon = ICONS[theme]

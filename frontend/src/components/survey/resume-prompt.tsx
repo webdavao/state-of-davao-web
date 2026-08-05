@@ -3,12 +3,11 @@ import { History } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 /**
- * Offered on return when a part-finished response is sitting in the browser.
+ * Offered on return when a part-finished response is in the browser.
  *
- * Restoring silently would be smoother, but it also means someone who came
- * back to start fresh — or who is handing a laptop to a colleague — begins
- * halfway through a form pre-filled with answers that are not theirs. Asking
- * costs one click and removes the possibility.
+ * Asked rather than restored: someone coming back to start fresh, or on a
+ * shared machine, should not find the form pre-filled with answers that may not
+ * be theirs.
  */
 export function ResumePrompt({
   answers,
@@ -53,7 +52,7 @@ export function ResumePrompt({
   )
 }
 
-/** Coarse on purpose — the useful signal is "recent" versus "a while ago". */
+/** Coarse on purpose — the signal is "recent" versus "a while ago". */
 function relativeTime(savedAt: number): string {
   const minutes = Math.round((Date.now() - savedAt) / 60_000)
   if (minutes < 2) return 'a moment ago'

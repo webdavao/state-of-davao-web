@@ -6,12 +6,9 @@ import { cn } from '@/lib/utils'
 import type { FieldProps } from './types'
 
 /**
- * A grid: one choice per row, out of a shared set of columns.
- *
- * The most expensive widget in the survey and the one most likely to be
- * answered by picking a column and running straight down it, so everything here
- * is aimed at making a row cheap to read and hard to lose your place in. It
- * stays optional; the schema keeps these few.
+ * One choice per row, out of a shared set of columns. The most straightlined
+ * widget in the survey, so the layout is aimed at keeping a row easy to hold
+ * on to across five columns.
  */
 export function MatrixField({ question, value, onChange, describedBy, invalid }: FieldProps) {
   const picked = (value ?? {}) as Record<string, string | string[]>
@@ -57,9 +54,6 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
           </thead>
           <tbody>
             {rows.map((row) => (
-              // Banding plus a hover highlight: across five columns the row is
-              // the thing you have to keep hold of, and a hairline border on
-              // its own does not do that.
               <tr
                 key={row.key}
                 className="border-t transition-colors odd:bg-muted/40 hover:bg-accent/50"
@@ -74,9 +68,8 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
                 </th>
                 {columns.map((column) => (
                   <td key={column.key} className="p-0 text-center">
-                    {/* The label fills the cell, so the tap target is the cell
-                        rather than a 16px radio — which is below the 24px
-                        WCAG 2.5.8 minimum and unusable with a trackpad. */}
+                    {/* The label fills the cell, so the target is the cell and
+                        not a 16px radio — below the 24px WCAG 2.5.8 minimum. */}
                     <Label
                       className={cn(
                         'flex h-11 cursor-pointer items-center justify-center rounded-sm font-normal transition-colors',

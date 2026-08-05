@@ -40,8 +40,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   // Time-to-complete, measured from when the form first mounted.
   const startedAt = useRef(Date.now())
   const headingRef = useRef<HTMLHeadingElement>(null)
-  // Suppresses the focus move on first render: taking focus off the top of the
-  // page on arrival would skip the header for everyone, not only on Next.
+  // Suppresses the focus move on arrival, which would skip the header.
   const mounted = useRef(false)
 
   const sections = schema.sections
@@ -81,8 +80,8 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     index,
   })
 
-  // Moving focus to the step heading is what tells a screen reader the page
-  // changed at all — scrolling the window says nothing.
+  // Scrolling says nothing to a screen reader; moving focus is what announces
+  // that the step changed.
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true
@@ -113,8 +112,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
       index,
       questions: failed,
     })
-    // The error summary takes focus itself, so scrolling to the first problem
-    // as well would fight it. Only jump when there is nothing to summarise.
+    // The summary takes focus itself; only jump when there is none to show.
     if (!failed.some((name) => questions.some((question) => question.key === name))) {
       focusFirst(failed)
     }
@@ -132,8 +130,6 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
       { edition: schema.edition, answers: pruneHidden(schema, values) },
       {
         onSuccess: (result) => {
-          // The draft exists to survive an accident, and there is nothing left
-          // to survive once the response is stored.
           clearDraft(schema.edition)
           track({
             name: 'survey_submitted',
@@ -195,8 +191,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
       />
 
       <header className="grid gap-3">
-        {/* The step is the page as far as anyone reading it is concerned, so
-            the section title is the h1 and the lead blocks below are h2s. */}
+        {/* The step is the page, so the section title is the h1. */}
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -225,8 +220,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
           </Alert>
         )}
 
-        {/* Said once for the step instead of tagging thirty-nine questions
-            individually. Skipping is meant to feel allowed, not exceptional. */}
+        {/* Once for the step, rather than tagging thirty-nine questions. */}
         {questions.length > 1 && required === 0 && (
           <p className="text-sm text-muted-foreground">
             Every question here is optional — skip anything you would rather not answer.
@@ -283,11 +277,8 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
         </Alert>
       )}
 
-      {/* Pinned to the bottom of the viewport: on a phone the alternative is
-          scrolling past thirteen questions to reach Next, and back up again
-          when you change your mind. Opaque for the same reason the progress
-          bar is — a half-visible option sliding under the buttons looks like
-          a bug, not like depth. */}
+      {/* Pinned, so Next is not thirteen questions away on a phone. Opaque for
+          the same reason the progress bar is. */}
       <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-border/60 bg-background px-4 py-3">
         <Button
           type="button"
@@ -321,11 +312,8 @@ function summarise(
 }
 
 /**
- * Keeps the draft in the browser in step with the form, and offers it back on
- * return.
- *
- * Reading happens once, before anything is typed: the prompt is a decision
- * about the visit, not something that can appear halfway through one.
+ * Keeps the stored draft in step with the form, and offers it back on return.
+ * Read once on mount, so the prompt cannot appear mid-visit.
  */
 function useDraft({
   schema,
@@ -346,8 +334,8 @@ function useDraft({
   const [draft, setDraft] = useState<Draft | null>(() =>
     readDraft(schema.edition, schema.version),
   )
-  // Set once the prompt is resolved, so writing cannot begin while a draft is
-  // still on screen waiting to be accepted or thrown away.
+  // Writing waits until the prompt is resolved, or it overwrites the draft
+  // still on screen.
   const [live, setLive] = useState(() => draft === null)
 
   useTrackOnce(
@@ -379,8 +367,8 @@ function useDraft({
       answers: countAnswers(draft.answers),
       step: draft.step,
     })
-    // reset() rather than per-field setValue: it also clears the dirty and
-    // error state left over from whatever the defaults were.
+    // reset() rather than setValue per field: it also clears leftover dirty
+    // and error state.
     form.reset({ ...form.getValues(), ...draft.answers })
     onStepChange(draft.step)
     setDraft(null)

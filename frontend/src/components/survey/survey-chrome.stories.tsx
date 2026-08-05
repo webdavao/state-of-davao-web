@@ -6,13 +6,7 @@ import { SurveyComplete } from './survey-complete'
 import { SurveyLoadError, SurveyLoading, SurveyUnavailable } from './survey-states'
 import { miniSchema } from './__fixtures__/questions'
 
-/**
- * The screens either side of the form.
- *
- * Each of these used to be a paragraph in a card, which made them easy to skip
- * while working on the questions — and they are where a respondent is either
- * lost or kept.
- */
+/** The screens either side of the form. */
 const meta = {
   title: 'Survey/Chrome',
 } satisfies Meta
@@ -47,7 +41,7 @@ export const Resume: StoryObj = {
   ),
 }
 
-/** One problem. The wording is singular so it does not read as generated. */
+/** Singular wording, so one problem does not read as generated. */
 export const OneError: StoryObj = {
   render: () => (
     <ErrorSummary
@@ -81,7 +75,6 @@ export const SeveralErrors: StoryObj = {
   ),
 }
 
-/** The screen after a response is stored, share prompt included. */
 export const Complete: StoryObj = {
   render: () => <SurveyComplete closing={miniSchema.closing} title={miniSchema.title} />,
 }

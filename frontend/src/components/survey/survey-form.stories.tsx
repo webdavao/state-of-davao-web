@@ -64,14 +64,9 @@ interface HarnessProps {
 }
 
 /**
- * Puts localStorage into the state the story is about, before the form reads
- * it.
- *
- * Storybook shares one origin across every story, so a draft written by one
- * would otherwise greet the next with a resume prompt — and the stories that
- * walk the form would be answering a question they never meant to ask. A
- * useState initialiser runs in the parent's render, which is the last moment
- * before SurveyForm looks.
+ * Storybook shares one origin across stories, so a draft written by one would
+ * greet the next with a resume prompt. The useState initialiser runs in the
+ * parent's render — the last moment before SurveyForm reads storage.
  */
 function useSeededDraft(schema: EditionSchema, state: DraftState) {
   useState(() => {
@@ -181,20 +176,8 @@ export const ServerRejects: Story = { args: { outcome: 'rejects', initialStep: 2
 /** A transport failure, which has no per-question detail to show. */
 export const SubmitFails: Story = { args: { outcome: 'fails', initialStep: 2 } }
 
-/**
- * Coming back to a part-finished response.
- *
- * The draft is offered rather than restored: someone returning to start fresh,
- * or on a shared machine, should not find the form already filled in with
- * answers that may not be theirs. Continue restores and jumps to the saved
- * step; Start over deletes it.
- */
+/** Continue restores and jumps to the saved step; Start over deletes it. */
 export const ResumesADraft: Story = { args: { draft: 'saved' } }
 
-/**
- * The step that fails validation.
- *
- * Press Next without ticking consent: the summary appears above the question,
- * takes focus, and links to the problem rather than only scrolling to it.
- */
+/** Press Next without ticking consent to see the summary take focus. */
 export const ValidationSummary: Story = { args: { initialStep: 0 } }

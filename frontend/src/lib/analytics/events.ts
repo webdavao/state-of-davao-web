@@ -13,8 +13,7 @@
 export type AnalyticsEvent =
   /** The landing page resolved. `status` is the edition status it showed. */
   | { name: 'landing_viewed'; edition: string; status: string }
-  /** Start was pressed on the landing page. The gap to `survey_loaded` is the
-   *  cost of the front door; the gap to `step_completed` is the cost of consent. */
+  /** Start was pressed on the landing page. */
   | { name: 'survey_started'; edition: string; sections: number }
   /** The schema loaded and the form is on screen. */
   | { name: 'survey_loaded'; edition: string; version: string; sections: number }

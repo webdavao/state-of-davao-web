@@ -7,12 +7,9 @@ import { CLOSING, shareText } from '@/content/site'
 import type { Closing } from '@/lib/survey-schema'
 
 /**
- * The screen after a response is accepted.
- *
- * It used to be a card with a thank-you in it. That is a waste of the one
- * moment in the whole flow when somebody has just proved they care about this
- * — and since who answers is the ceiling on what the report can claim, an ask
- * to pass it on is worth more here than anywhere else on the site.
+ * The screen after a response is accepted, share prompt included: who answers
+ * is the ceiling on what the report can claim, and this is the one moment
+ * somebody has already proved they care.
  */
 export function SurveyComplete({ closing, title }: { closing: Closing; title: string }) {
   return (
@@ -42,8 +39,6 @@ export function SurveyComplete({ closing, title }: { closing: Closing; title: st
 function ShareActions({ title }: { title: string }) {
   const [copied, setCopied] = useState(false)
   const url = typeof window === 'undefined' ? '' : window.location.origin
-  // Feature-detected rather than assumed: the native sheet is the better
-  // affordance on a phone and does not exist on most desktops.
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
   const copy = async () => {
@@ -63,9 +58,8 @@ function ShareActions({ title }: { title: string }) {
           type="button"
           className="h-10"
           onClick={() => {
-            void navigator.share({ title, text: shareText(title), url }).catch(() => {
-              // Dismissing the share sheet rejects. That is not an error.
-            })
+            // Dismissing the share sheet rejects; that is not an error.
+            void navigator.share({ title, text: shareText(title), url }).catch(() => {})
           }}
         >
           <Share2 aria-hidden="true" data-icon="inline-start" />

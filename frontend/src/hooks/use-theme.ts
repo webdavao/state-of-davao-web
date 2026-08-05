@@ -2,13 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { applyTheme, readTheme, writeTheme, type Theme } from '@/lib/theme'
 
-/**
- * The current theme and a setter that persists it.
- *
- * While the choice is `system` this keeps following the OS: someone whose
- * machine flips to dark at sunset should not have to reload the survey.
- */
-export function useTheme(): { theme: Theme; resolved: 'light' | 'dark'; setTheme: (t: Theme) => void } {
+export function useTheme(): {
+  theme: Theme
+  resolved: 'light' | 'dark'
+  setTheme: (t: Theme) => void
+} {
   const [theme, setThemeState] = useState<Theme>(() =>
     typeof window === 'undefined' ? 'system' : readTheme(),
   )
@@ -16,6 +14,8 @@ export function useTheme(): { theme: Theme; resolved: 'light' | 'dark'; setTheme
 
   useEffect(() => {
     setResolved(applyTheme(theme))
+    // On `system`, keep following the OS: a machine that flips to dark at
+    // sunset should not need a reload mid-survey.
     if (theme !== 'system') return
 
     const media = window.matchMedia('(prefers-color-scheme: dark)')

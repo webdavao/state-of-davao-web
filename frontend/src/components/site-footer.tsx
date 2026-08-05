@@ -1,15 +1,9 @@
 import { Lock } from 'lucide-react'
 
 /**
- * Carries the anonymity assurance on every screen, including every step of the
- * form.
- *
- * This is not decoration. Assurances of anonymity measurably increase
- * disclosure on sensitive items, and this instrument asks for salary, age and
- * gender identity — the promise is doing work for the data quality of those
- * questions, not only for the ethics of them. Repeating it where the sensitive
- * questions actually are is the point of putting it in the footer rather than
- * only on the consent screen.
+ * Repeats the anonymity assurance on every step, not only at consent — it is
+ * doing work for the salary, age and gender answers, which is where it needs
+ * to be visible.
  */
 export function SiteFooter() {
   return (
