@@ -10,9 +10,9 @@ import type { FieldProps } from './types'
 
 /** "3 of 3 selected" style hint, or null when the question has no bounds. */
 function selectionHint(min: number | undefined, max: number | undefined, count: number) {
-  if (min && max && min === max) return `Choose exactly ${max} — ${count} selected`
-  if (max) return `${count} of ${max} selected`
-  if (min) return `Choose at least ${min} — ${count} selected`
+  if (min && max && min === max) return `Choose exactly ${max}. ${count} selected.`
+  if (max) return `${count} of ${max} selected.`
+  if (min) return `Choose at least ${min}. ${count} selected.`
   return null
 }
 
