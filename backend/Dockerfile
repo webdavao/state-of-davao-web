@@ -39,7 +39,7 @@ RUN set -eux; \
     chmod +x pocketbase
 
 FROM alpine:${ALPINE_VERSION}
-RUN apk add --no-cache ca-certificates tzdata wget \
+RUN apk add --no-cache ca-certificates tzdata wget su-exec \
     && adduser -D -H -u 10001 pocketbase
 WORKDIR /pb
 
@@ -58,17 +58,19 @@ COPY --from=frontend /app/dist /pb/pb_public
 # pb_data is the only writable path; everything else stays owned by root so a
 # compromised runtime cannot rewrite hooks or migrations.
 RUN mkdir -p /pb/pb_data && chown pocketbase:pocketbase /pb/pb_data
+COPY backend/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
 # VOLUME /pb/pb_data
 
-USER pocketbase
 EXPOSE 8090
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -q -O- http://127.0.0.1:8090/api/health || exit 1
 
-ENTRYPOINT ["/pb/pocketbase"]
-# --automigrate=0: collections are owned by the files in pb_migrations, which
-# are baked into the image and not writable at runtime. Without this, editing a
-# collection in the Dashboard would try to write a new migration file into that
-# read-only directory and fail. Change schema in git, not in the Dashboard.
+# The entrypoint script chowns /pb/pb_data (needed when an external volume mount
+# replaces the build-time directory with a root-owned one) then drops to the
+# pocketbase user before exec.
+ENTRYPOINT ["/entrypoint.sh"]
+
 CMD ["serve", "--http=0.0.0.0:8090", "--automigrate=0"]
