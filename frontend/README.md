@@ -48,9 +48,18 @@ Two of those slots are easy to get wrong:
 
 - **The gold is `--brand`, not `--accent`.** shadcn already uses `--accent` for
   the subtle hover surface, so putting the gold there tints every hover state.
-  It is used in exactly one place — the current segment of the progress bar.
+  It is used twice and only twice: the landing's Start button, which has to
+  carry against a hero in the same green as the primary button; and the current
+  segment of the progress bar, where it marks where you are.
 - **The green band is `--banner`, not `--primary`.** `--primary` inverts to a
   bright green in dark mode, which would glow across the top of every step.
+  `--banner` is the deep green in both themes, and the navbar, the landing hero
+  and the progress segments all sit on it.
+
+Headings run at Medium, not at the ExtraBold the brand specimen shows. Alan
+Sans at 800 is right for a specimen page and shouty across six steps of a form;
+Light loses the hierarchy between a heading and the paragraph under it, and
+thins visibly against the dark green. See the `Survey/Chrome` stories.
 
 Headings are Alan Sans and body is Vend Sans, both self-hosted through
 Fontsource. Do not swap them for the Google Fonts CDN: a font request would

@@ -81,10 +81,12 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
     { icon: Database, label: 'Open data' },
   ]
 
+  // Gold, not the deep green primary: the CTA has to carry against a hero in
+  // that same green. It also separates "start" from the form's own Next.
   const start = (
     <Button
       asChild
-      className="h-11 px-6 text-base"
+      className="h-11 bg-brand px-6 text-base text-brand-foreground hover:bg-brand/85"
       onClick={() =>
         track({ name: 'survey_started', edition: schema.edition, sections: schema.sections.length })
       }
@@ -97,22 +99,23 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
   )
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
-      <div className="grid gap-12">
-        <section className="grid gap-6">
+    <>
+      {/* Runs straight out of the navbar in the same green, so the two read as
+          one mass rather than a bar with a page under it. */}
+      <section className="bg-banner text-banner-foreground">
+        <div className="mx-auto grid w-full max-w-3xl gap-7 px-4 py-14 sm:py-20">
           <div className="flex items-start justify-between gap-8">
-            <div className="grid gap-3">
-              <span aria-hidden="true" className="h-1 w-12 rounded-full bg-brand" />
-              <h1 className="font-heading text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+            <div className="grid gap-4">
+              <h1 className="font-heading text-4xl font-medium tracking-tight text-balance sm:text-5xl">
                 {schema.title}
               </h1>
-              <p className="text-lg text-muted-foreground text-pretty">{TAGLINE}</p>
+              <p className="text-lg text-banner-foreground/75 text-pretty">{TAGLINE}</p>
             </div>
             {/* Renders nothing until the mark is in public/brand/. */}
-            <DurianMark className="hidden h-20 shrink-0 sm:block" />
+            <DurianMark className="hidden h-24 shrink-0 sm:block" />
           </div>
 
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-banner-foreground/70">
             {facts.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-1.5">
                 <Icon aria-hidden="true" className="size-4 shrink-0" />
@@ -121,25 +124,27 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
             ))}
           </ul>
 
-          <div className="grid gap-4 text-base leading-relaxed">
-            <p>{LANDING.intro}</p>
-            {LANDING.why.map((line) => (
-              <p key={line} className="text-muted-foreground">
-                {line}
-              </p>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
             {start}
-            <p className="text-sm text-muted-foreground">No account needed.</p>
+            <p className="text-sm text-banner-foreground/70">No account needed.</p>
           </div>
+        </div>
+      </section>
+
+      <div className="mx-auto grid w-full max-w-3xl gap-12 px-4 py-12 sm:py-16">
+        <section className="grid gap-4 text-base leading-relaxed">
+          <p>{LANDING.intro}</p>
+          {LANDING.why.map((line) => (
+            <p key={line} className="text-muted-foreground">
+              {line}
+            </p>
+          ))}
         </section>
 
         {/* Total length made concrete: a better answer to "how long is this
             really" than a progress bar can give once you are already inside. */}
         <section aria-labelledby="whats-inside" className="grid gap-4">
-          <h2 id="whats-inside" className="font-heading text-lg font-bold">
+          <h2 id="whats-inside" className="font-heading text-lg font-semibold">
             What it asks about
           </h2>
           <ol className="divide-y overflow-hidden rounded-xl border bg-card">
@@ -160,7 +165,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
         </section>
 
         <section aria-labelledby="the-promises" className="grid gap-4">
-          <h2 id="the-promises" className="font-heading text-lg font-bold">
+          <h2 id="the-promises" className="font-heading text-lg font-semibold">
             Before you start
           </h2>
           <dl className="grid gap-5 sm:grid-cols-2">
@@ -176,6 +181,6 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
         {/* Repeated, so acting on the promises above is not a scroll back up. */}
         <div className="flex flex-wrap items-center gap-4 border-t pt-8">{start}</div>
       </div>
-    </div>
+    </>
   )
 }

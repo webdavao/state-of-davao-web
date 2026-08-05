@@ -1,26 +1,60 @@
 import { Link } from '@tanstack/react-router'
 
 import { Wordmark } from '@/components/brand/wordmark'
+import { SurveyProgress } from '@/components/survey/survey-progress'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { useSurveyChrome } from '@/lib/survey-chrome'
 
-/** Deliberately thin: on the survey it sits above a sticky progress bar. */
+/**
+ * The deep green bar, carrying the survey's progress indicator when there is
+ * one.
+ *
+ * Fused rather than stacked: a second band under the navbar reads as a separate
+ * object and costs most of a phone's viewport before a question appears. The
+ * position sits on the wordmark's row, and the segments are the bar's own
+ * bottom edge.
+ */
 export function SiteHeader() {
+  const chrome = useSurveyChrome()
+
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
+    <header className="sticky top-0 z-40 bg-banner text-banner-foreground">
+      <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-3 px-4">
         <Link
           to="/"
           aria-label="webDavao home"
-          className="flex items-center gap-2.5 rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="shrink-0 rounded-sm focus-visible:ring-3 focus-visible:ring-banner-foreground/40 focus-visible:outline-none"
         >
-          <Wordmark className="h-5" />
-          <span className="hidden text-sm text-muted-foreground sm:inline">
-            <span className="mr-2.5 text-border">/</span>
-            State of Davao Web
-          </span>
+          <Wordmark className="h-5" onDark />
         </Link>
-        <ThemeToggle />
+
+        <span aria-hidden="true" className="shrink-0 text-banner-foreground/30">
+          /
+        </span>
+
+        {/* The tests wait on this string to know a step actually changed. */}
+        <span className="min-w-0 truncate text-sm font-medium tabular-nums">
+          {chrome ? `Step ${chrome.index + 1} of ${chrome.sections.length}` : 'State of Davao Web'}
+        </span>
+
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          {chrome && chrome.total > 0 && (
+            <span className="hidden text-sm text-banner-foreground/70 tabular-nums sm:inline">
+              {chrome.answered} of {chrome.total} answered
+            </span>
+          )}
+          <ThemeToggle onDark />
+        </div>
       </div>
+
+      {chrome && (
+        <SurveyProgress
+          sections={chrome.sections}
+          index={chrome.index}
+          answered={chrome.answered}
+          total={chrome.total}
+        />
+      )}
     </header>
   )
 }
