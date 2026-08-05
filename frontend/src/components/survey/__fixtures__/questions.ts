@@ -10,7 +10,7 @@ export const singleChoice: Question = {
   key: 'experience_years',
   type: 'single_choice',
   title: 'How many years of professional coding experience do you have?',
-  help: 'This includes full-time, part-time, and consistent freelance work.',
+  help: 'Full-time, part-time and steady freelance work all count.',
   required: true,
   options: [
     { key: 'student', label: "I'm a student / I have not worked professionally yet" },
@@ -25,8 +25,7 @@ export const singleChoice: Question = {
 export const multiChoice: Question = {
   key: 'languages',
   type: 'multi_choice',
-  title: 'Which programming/scripting languages have you used significantly in the past year?',
-  help: 'Check all that apply',
+  title: 'Which programming/scripting languages have you worked with in the past year?',
   required: true,
   options: [
     { key: 'javascript', label: 'JavaScript' },
@@ -41,7 +40,6 @@ export const cappedMultiChoice: Question = {
   key: 'job_priorities',
   type: 'multi_choice',
   title: 'When considering a new job opportunity, what are the most important factors for you?',
-  help: 'Please select your top three',
   required: true,
   maxSelect: 3,
   minSelect: 3,
@@ -59,11 +57,11 @@ export const consent: Question = {
   type: 'boolean',
   role: 'consent',
   title:
-    "I understand the purpose and consent to my anonymous data being used for the 'State of the Davao Web 2026' report.",
+    'I understand the purpose of this survey and consent to my anonymous answers being used in the State of Davao Web 2026 report.',
   required: true,
   lead: {
-    title: 'Your Consent',
-    body: 'Please confirm you understand and agree before proceeding.',
+    title: 'Consent',
+    body: 'Please confirm before you continue.',
   },
 }
 
@@ -71,16 +69,14 @@ export const scale: Question = {
   key: 'job_satisfaction',
   type: 'scale',
   title: 'Overall, how satisfied are you with your current job?',
-  help: 'Please rate on a scale of 1 to 5',
   required: true,
-  scale: { min: 1, max: 5, minLabel: 'Very Dissatisfied', maxLabel: 'Very Satisfied' },
+  scale: { min: 1, max: 5, minLabel: 'Very dissatisfied', maxLabel: 'Very satisfied' },
 }
 
 export const matrix: Question = {
   key: 'frontend_frameworks',
   type: 'matrix',
-  title: 'Frontend Frameworks & Libraries',
-  help: 'For each of the following, select the option that best describes your experience with it.',
+  title: 'How would you describe your experience with each of these frontend tools?',
   required: true,
   multiple: false,
   rows: [
@@ -104,7 +100,7 @@ export const shortText: Question = {
   key: 'biggest_challenge',
   type: 'text',
   title: 'What is the single biggest challenge for web developers in Davao City today?',
-  help: 'Please be as specific as possible.',
+  help: 'One sentence is fine. Specific beats general.',
   required: true,
 }
 
@@ -113,14 +109,14 @@ export const longText: Question = {
   type: 'long_text',
   title: "Any final thoughts about the state of the web development scene in Davao?",
   required: false,
-  lead: { title: 'Final Thoughts' },
+  lead: { title: 'Final thoughts' },
 }
 
 export const email: Question = {
   key: 'report_email',
   type: 'email',
   role: 'report_email',
-  title: 'Email Address',
+  title: 'Email address',
   help: 'Optional. Stored separately from your answers and never linked to them.',
   required: false,
 }
@@ -142,28 +138,26 @@ export const miniSchema: EditionSchema = {
   sections: [
     {
       key: 'consent',
-      title: 'Your Privacy is Our Priority',
+      title: 'Privacy and consent',
       description:
-        'We take your privacy seriously.\n\n- **This survey is 100% anonymous.**\n- All data is aggregated for the final report.',
+        'This survey is anonymous. Nothing that could identify you is stored with your answers.\n\n- Results are published only in aggregate.\n- Almost every question is optional.',
       questions: [consent],
     },
     {
       key: 'about_you',
-      title: 'About You (The "Who")',
-      description: 'This section helps us understand the different segments in our community.',
-      note: 'Remember, all of your answers are completely anonymous.',
+      title: 'About you',
+      note: 'Your answers are anonymous, and are only ever reported in aggregate.',
       questions: [singleChoice, scale],
     },
     {
       key: 'wrap_up',
-      title: 'Conclusion & Follow-up',
-      description: "You're almost done!",
+      title: 'Before you go',
       questions: [longText, email],
     },
   ],
   closing: {
-    title: "You're All Set! Thank You.",
-    body: 'Daghang salamat! Your time and insights are what make this project possible.',
+    title: 'Daghang salamat.',
+    body: 'Your time and your answers are what make this report possible.',
   },
 }
 

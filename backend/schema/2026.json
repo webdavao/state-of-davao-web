@@ -1,38 +1,37 @@
 {
   "edition": "2026",
-  "version": "2026.6",
+  "version": "2026.7",
   "title": "State of Davao Web 2026",
   "status": "open",
   "sections": [
     {
       "key": "consent",
-      "title": "Your Privacy is Our Priority",
-      "description": "We take your privacy seriously. Please read the following carefully:\n\n- **This survey is 100% anonymous.** We do not collect any personal identifiers (like your name or IP address) with your responses.\n- All data will be aggregated for the final report. No individual responses will ever be published or shared.\n- An optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\n### Survey Details\n\n**Time to Complete:** This should take approximately 10-15 minutes. Grab a coffee and let's begin!",
+      "title": "Privacy and consent",
+      "description": "This survey is anonymous. Nothing that could identify you, including your name and IP address, is stored with your answers.\n\n- Results are published only in aggregate. No individual response is ever shared.\n- Almost every question is optional. Skip anything you would rather not answer.\n- There is an optional email field at the end if you want the report. It is stored separately and never linked to what you said.\n\nIt takes about 10-15 minutes.",
       "questions": [
         {
           "key": "consent",
           "type": "boolean",
           "role": "consent",
           "lead": {
-            "title": "Your Consent",
-            "body": "Please confirm you understand and agree before proceeding."
+            "title": "Consent",
+            "body": "Please confirm before you continue."
           },
-          "title": "I understand the purpose and consent to my anonymous data being used for the 'State of the Davao Web 2026' report.",
+          "title": "I understand the purpose of this survey and consent to my anonymous answers being used in the State of Davao Web 2026 report.",
           "required": true
         }
       ]
     },
     {
       "key": "about_you",
-      "title": "About You (The \"Who\")",
-      "description": "This section helps us understand the different segments and experiences within our developer community.",
-      "note": "Remember, all of your answers are completely anonymous and will only be viewed in aggregate.",
+      "title": "About you",
+      "note": "Your answers are anonymous, and are only ever reported in aggregate.",
       "questions": [
         {
           "key": "is_student",
           "type": "single_choice",
           "title": "Are you currently enrolled as a student?",
-          "help": "e.g., in college, a vocational program, or a coding bootcamp",
+          "help": "College, a vocational program or a bootcamp all count.",
           "required": false,
           "options": [
             {
@@ -49,7 +48,7 @@
           "key": "years_coding_total",
           "type": "single_choice",
           "title": "How long have you been coding in total, including learning and hobby projects?",
-          "help": "The gap between this and your professional experience tells us how people get started here.",
+          "help": "Asked separately from professional experience, which is the next question.",
           "required": false,
           "options": [
             {
@@ -78,7 +77,7 @@
           "key": "experience_years",
           "type": "single_choice",
           "title": "How many years of professional coding experience do you have?",
-          "help": "This includes full-time, part-time, and consistent freelance work.",
+          "help": "Full-time, part-time and steady freelance work all count.",
           "required": false,
           "options": [
             {
@@ -111,7 +110,7 @@
           "key": "learned_to_code",
           "type": "multi_choice",
           "title": "How did you learn to code?",
-          "help": "Check all that apply. Most people take more than one path.",
+          "help": "Most people take more than one path.",
           "required": false,
           "options": [
             {
@@ -148,7 +147,6 @@
           "key": "primary_role",
           "type": "single_choice",
           "title": "Which of the following best describes your primary role?",
-          "help": "Please select the one that best describes your main focus.",
           "required": false,
           "options": [
             {
@@ -273,7 +271,7 @@
               "label": "I am not currently working"
             }
           ],
-          "help": "Where you work from. The next question asks where your employer is based."
+          "help": "Where you work from. The next question asks where your employer is."
         },
         {
           "key": "employer_location",
@@ -381,14 +379,12 @@
     },
     {
       "key": "tech_stack",
-      "title": "Your Technology Stack (The \"What\")",
-      "description": "Now, let's talk about the tools and technologies you use to build for the web.",
+      "title": "Your stack",
       "questions": [
         {
           "key": "languages",
           "type": "multi_choice",
           "title": "Which programming/scripting languages have you worked with in the past year?",
-          "help": "Check all that apply",
           "required": false,
           "options": [
             {
@@ -449,8 +445,7 @@
         {
           "key": "frontend_frameworks",
           "type": "matrix",
-          "title": "Frontend Frameworks & Libraries",
-          "help": "For each of the following frontend frameworks/libraries, please select the option that best describes your experience with it.",
+          "title": "How would you describe your experience with each of these frontend tools?",
           "required": false,
           "multiple": false,
           "rows": [
@@ -506,7 +501,6 @@
           "key": "css_tooling",
           "type": "multi_choice",
           "title": "Which CSS frameworks or styling solutions have you worked with in the past year?",
-          "help": "Check all that apply",
           "required": false,
           "options": [
             {
@@ -540,7 +534,6 @@
           "key": "backend_frameworks",
           "type": "multi_choice",
           "title": "Which of these have you used to build server-side or full-stack applications in the past year?",
-          "help": "Check all that apply",
           "required": false,
           "options": [
             {
@@ -602,7 +595,6 @@
           "key": "databases",
           "type": "multi_choice",
           "title": "Which databases have you worked with in the past year?",
-          "help": "Check all that apply",
           "required": false,
           "options": [
             {
@@ -648,8 +640,7 @@
           "key": "pwa_built",
           "type": "single_choice",
           "lead": {
-            "title": "PWA & Modern Web Technologies",
-            "body": "This section helps us understand the adoption of modern web capabilities in Davao."
+            "title": "PWAs and modern web"
           },
           "title": "Have you ever built or contributed to a Progressive Web App (PWA)?",
           "required": false,
@@ -668,7 +659,6 @@
           "key": "pwa_features",
           "type": "multi_choice",
           "title": "Which PWA features have you implemented?",
-          "help": "Check all that apply",
           "required": false,
           "showWhen": {
             "question": "pwa_built",
@@ -697,7 +687,6 @@
           "key": "want_to_learn",
           "type": "multi_choice",
           "title": "What do you most want to learn in the next year?",
-          "help": "Check all that apply. This is what we use to plan workshops.",
           "required": false,
           "options": [
             {
@@ -799,7 +788,6 @@
           "key": "deployment_targets",
           "type": "multi_choice",
           "title": "Where have you deployed web projects in the past year?",
-          "help": "Check all that apply",
           "required": false,
           "options": [
             {
@@ -852,7 +840,8 @@
         {
           "key": "ai_tool_usage",
           "type": "single_choice",
-          "title": "How often do you use AI tools (e.g., GitHub Copilot, ChatGPT) in your development workflow?",
+          "title": "How often do you use AI tools when you write code?",
+          "help": "Copilot, ChatGPT, Cursor and the like.",
           "required": false,
           "options": [
             {
@@ -877,7 +866,6 @@
           "key": "ai_tools",
           "type": "multi_choice",
           "title": "Which AI coding tools have you used in the past year?",
-          "help": "Check all that apply.",
           "required": false,
           "options": [
             {
@@ -942,8 +930,7 @@
     },
     {
       "key": "work_career",
-      "title": "Your Work & Career (The \"How\")",
-      "description": "This section explores the professional environment for web developers in Davao. Your anonymous responses will help us map career paths, understand compensation, and identify what makes a great job in our city.",
+      "title": "Work and career",
       "questions": [
         {
           "key": "industry",
@@ -1046,7 +1033,7 @@
           "key": "monthly_salary_php",
           "type": "single_choice",
           "title": "What is your approximate monthly gross salary in PHP?",
-          "help": "A Note Before You Answer: This is one of the most important questions in the survey. This data is vital for creating transparency, understanding the economic health of our local tech scene, and helping developers negotiate fair compensation. We want to stress that your answer is 100% anonymous and will never be linked to you.",
+          "help": "Anonymous like every other answer, and safe to skip. Pay is the one figure nobody here can look up anywhere.",
           "required": false,
           "options": [
             {
@@ -1087,20 +1074,18 @@
           "key": "job_satisfaction",
           "type": "scale",
           "title": "Overall, how satisfied are you with your current job?",
-          "help": "Please rate on a scale of 1 to 5",
           "required": false,
           "scale": {
             "min": 1,
             "max": 5,
-            "minLabel": "Very Dissatisfied",
-            "maxLabel": "Very Satisfied"
+            "minLabel": "Very dissatisfied",
+            "maxLabel": "Very satisfied"
           }
         },
         {
           "key": "job_priorities",
           "type": "multi_choice",
           "title": "When considering a new job opportunity, what are the most important factors for you?",
-          "help": "Please select your top three",
           "required": false,
           "maxSelect": 3,
           "options": [
@@ -1159,14 +1144,12 @@
     },
     {
       "key": "community",
-      "title": "Our Davao Community (The \"Where\")",
-      "description": "This final section is all about us, the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of webDavao and help us understand how we can grow together as an ecosystem.",
+      "title": "The Davao community",
       "questions": [
         {
           "key": "community_health_rating",
           "type": "single_choice",
           "title": "How would you rate the current health of the Davao web development community?",
-          "help": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
           "required": false,
           "options": [
             {
@@ -1175,7 +1158,7 @@
             },
             {
               "key": "2",
-              "label": "2 - Slowly Growing"
+              "label": "2 - Slowly growing"
             },
             {
               "key": "3",
@@ -1219,7 +1202,6 @@
           "key": "event_barriers",
           "type": "multi_choice",
           "title": "If you don't attend local tech events often, what are the main reasons?",
-          "help": "Check all that apply",
           "required": false,
           "options": [
             {
@@ -1257,14 +1239,13 @@
           "key": "biggest_challenge",
           "type": "text",
           "title": "What is the single biggest challenge for web developers in Davao City today?",
-          "help": "This is a short-answer question. Please be as specific as possible.",
+          "help": "One sentence is fine. Specific beats general.",
           "required": false
         },
         {
           "key": "desired_community_support",
           "type": "multi_choice",
           "title": "What kind of events, content, or support would you like to see more of from communities like webDavao?",
-          "help": "Check all that apply",
           "required": false,
           "options": [
             {
@@ -1308,22 +1289,21 @@
         {
           "key": "hiring_challenge",
           "type": "text",
-          "title": "If applicable, what is the biggest challenge you face when trying to find qualified web development talent in Davao?",
-          "help": "This question is for those involved in the hiring process (e.g., managers, team leads, founders).",
+          "title": "What is the hardest part of finding web developers to hire in Davao?",
+          "help": "For anyone who hires: managers, team leads, founders.",
           "required": false
         }
       ]
     },
     {
       "key": "conclusion",
-      "title": "Conclusion & Follow-up",
-      "description": "You're almost done! This is the final part of the survey.",
+      "title": "Before you go",
       "questions": [
         {
           "key": "heard_about",
           "type": "single_choice",
           "title": "How did you hear about this survey?",
-          "help": "This helps us understand who the survey reached, and just as importantly, who it did not.",
+          "help": "This is how we tell who the survey reached, and who it missed.",
           "required": true,
           "options": [
             {
@@ -1360,10 +1340,9 @@
           "key": "final_thoughts",
           "type": "long_text",
           "lead": {
-            "title": "Final Thoughts"
+            "title": "Final thoughts"
           },
           "title": "Any final thoughts about the state of the web development scene in Davao that you'd like to share?",
-          "help": "This is an open-ended question.",
           "required": false
         },
         {
@@ -1371,17 +1350,17 @@
           "type": "email",
           "role": "report_email",
           "lead": {
-            "title": "Receive the \"State of Davao Web 2026\" Report",
-            "body": "Would you like to receive the final 'State of the Davao Web 2026' report?\n\nIf so, please provide your email address below. We want to reassure you one last time: your email address is optional and will be stored separately from your survey responses. It will only be used to send you the report and will NOT be linked to your answers."
+            "title": "Get the report",
+            "body": "If you want the report when it is published, leave your email below. It is stored separately from your answers, is never linked to them, and is used for nothing but sending you the report."
           },
-          "title": "Email Address",
+          "title": "Email address",
           "required": false
         }
       ]
     }
   ],
   "closing": {
-    "title": "You're All Set! Thank You.",
-    "body": "Daghang salamat! Your time and insights are what make this entire project possible.\n\nBy completing this survey, you've contributed to an open data developer report for Davao. You have played a direct role in creating a clearer picture of our local tech scene, helping us all move the Davao web ecosystem forward.\n\nStay updated on the report's release and join us at our next event by following [webDavao](https://www.facebook.com/pwapilipinasdavao).\n\nWe look forward to sharing the results with you!\n\n#StateOfDavaoWeb2026 #webDavao"
+    "title": "Daghang salamat.",
+    "body": "Your time and your answers are what make this report possible.\n\nYou have just helped build a clearer picture of web development in Davao: what we build with, how we got here, and what we want next. The report and the anonymised data behind it will be published openly, free for anyone to read and use.\n\nFollow [webDavao](https://www.facebook.com/pwapilipinasdavao) for the release and for the next event.\n\n#StateOfDavaoWeb2026 #webDavao"
   }
 }
