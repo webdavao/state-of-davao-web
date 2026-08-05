@@ -71,29 +71,38 @@ test('reveals a text box on Other and clears it when deselected', async ({ page 
 test('stores write-ins from both control types', async ({ page }) => {
   const errors = watchErrors(page)
   await gotoSurvey(page, schema)
-  await page.locator('#q-consent').getByRole('checkbox').check()
   const total = schema.sections.length
-  await advance(page, { last: false, nextStep: 2, totalSteps: total })
 
-  const role = page.locator('#q-primary_role')
-  await role.getByRole('radio', { name: 'Other' }).check()
-  await role.locator('#primary_role-other-text').fill('Developer Advocate')
-  await advance(page, { last: false, nextStep: 3, totalSteps: total })
+  // Located by key rather than by step number: sections get reordered, and a
+  // hard-coded index fails several steps later, somewhere unrelated.
+  const stepOf = (key: string) =>
+    schema.sections.findIndex((s) => s.questions.some((q) => q.key === key))
 
-  const langs = page.locator('#q-languages')
-  await langs.getByRole('checkbox').first().check()
-  await langs.getByRole('checkbox', { name: 'Other' }).check()
-  await langs.locator('#languages-other-text').fill('Elixir')
-  await advance(page, { last: false, nextStep: 4, totalSteps: total })
+  for (let i = 0; i < total; i++) {
+    if (i === 0) await page.locator('#q-consent').getByRole('checkbox').check()
 
-  // job_priorities takes exactly three, so two must not get past this step.
-  const priorities = page.locator('#q-job_priorities')
-  for (let i = 0; i < 2; i++) await priorities.getByRole('checkbox').nth(i).check()
-  await page.getByRole('button', { name: 'Next' }).click()
-  await expect(questionError(page, 'job_priorities')).toHaveText('Choose exactly 3.')
-  await priorities.getByRole('checkbox').nth(2).check()
+    if (i === stepOf('primary_role')) {
+      const role = page.locator('#q-primary_role')
+      await role.getByRole('radio', { name: 'Other' }).check()
+      await role.locator('#primary_role-other-text').fill('Developer Advocate')
+    }
 
-  for (let i = 3; i < schema.sections.length; i++) {
+    if (i === stepOf('languages')) {
+      const langs = page.locator('#q-languages')
+      await langs.getByRole('checkbox').first().check()
+      await langs.getByRole('checkbox', { name: 'Other' }).check()
+      await langs.locator('#languages-other-text').fill('Elixir')
+    }
+
+    if (i === stepOf('job_priorities')) {
+      // job_priorities takes at most three, so a fourth must not get past here.
+      const priorities = page.locator('#q-job_priorities')
+      for (let n = 0; n < 4; n++) await priorities.getByRole('checkbox').nth(n).check()
+      await page.getByRole('button', { name: 'Next' }).click()
+      await expect(questionError(page, 'job_priorities')).toHaveText('Choose at most 3.')
+      await priorities.getByRole('checkbox').nth(3).uncheck()
+    }
+
     if (await page.locator('#q-heard_about').count()) {
       await page.locator('#q-heard_about').getByRole('radio').first().check()
     }

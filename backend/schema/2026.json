@@ -85,8 +85,8 @@
           "required": false,
           "options": [
             {
-              "key": "student",
-              "label": "I'm a student / I have not worked professionally yet"
+              "key": "none_yet",
+              "label": "I have not worked professionally yet"
             },
             {
               "key": "lt_1",
@@ -140,12 +140,9 @@
             {
               "key": "on_the_job",
               "label": "On the job, from colleagues or mentors"
-            },
-            {
-              "key": "elsewhere",
-              "label": "Somewhere else"
             }
-          ]
+          ],
+          "allowOther": true
         },
         {
           "key": "primary_role",
@@ -231,6 +228,10 @@
               "label": "Business Owner / Founder"
             },
             {
+              "key": "intern",
+              "label": "Intern / on-the-job training"
+            },
+            {
               "key": "unemployed_looking",
               "label": "Not employed, but looking for work"
             },
@@ -238,21 +239,31 @@
               "key": "unemployed_not_looking",
               "label": "Not employed, and not currently looking for work"
             }
-          ]
+          ],
+          "allowOther": true
         },
         {
-          "key": "based_in_davao",
+          "key": "location",
           "type": "single_choice",
-          "title": "Are you currently based in Davao City or its surrounding areas (Davao Region)?",
+          "title": "Where are you based?",
+          "help": "Where you live. A later question asks where your employer is.",
           "required": false,
           "options": [
             {
-              "key": "yes",
-              "label": "Yes"
+              "key": "davao_city",
+              "label": "Davao City"
             },
             {
-              "key": "no",
-              "label": "No"
+              "key": "davao_region",
+              "label": "Elsewhere in the Davao Region (Digos, Tagum, Panabo, Mati, and so on)"
+            },
+            {
+              "key": "philippines",
+              "label": "Elsewhere in the Philippines"
+            },
+            {
+              "key": "abroad",
+              "label": "Outside the Philippines"
             }
           ]
         }
@@ -355,6 +366,14 @@
             {
               "key": "solidjs",
               "label": "SolidJS"
+            },
+            {
+              "key": "astro",
+              "label": "Astro"
+            },
+            {
+              "key": "jquery",
+              "label": "jQuery"
             },
             {
               "key": "vanilla_js",
@@ -527,35 +546,14 @@
           "allowOther": true
         },
         {
-          "key": "pwa_built",
-          "type": "single_choice",
-          "lead": {
-            "title": "PWA & Modern Web Technologies",
-            "body": "This section helps us understand the adoption of modern web capabilities in Davao."
-          },
-          "title": "Have you ever built or contributed to a Progressive Web App (PWA)?",
-          "required": false,
-          "options": [
-            {
-              "key": "yes",
-              "label": "Yes"
-            },
-            {
-              "key": "no",
-              "label": "No"
-            }
-          ]
-        },
-        {
-          "key": "pwa_features",
+          "key": "platform_features",
           "type": "multi_choice",
-          "title": "Which PWA features have you implemented?",
-          "help": "Check all that apply",
-          "required": false,
-          "showWhen": {
-            "question": "pwa_built",
-            "equals": "yes"
+          "lead": {
+            "title": "Web platform features"
           },
+          "title": "Which of these web platform features have you used in the past year?",
+          "help": "Check all that apply.",
+          "required": false,
           "options": [
             {
               "key": "service_workers",
@@ -572,8 +570,29 @@
             {
               "key": "background_sync",
               "label": "Background Sync"
+            },
+            {
+              "key": "websockets",
+              "label": "WebSockets or server-sent events for realtime updates"
+            },
+            {
+              "key": "web_components",
+              "label": "Web Components"
+            },
+            {
+              "key": "view_transitions",
+              "label": "View Transitions"
+            },
+            {
+              "key": "wasm",
+              "label": "WebAssembly"
+            },
+            {
+              "key": "none",
+              "label": "None of these"
             }
-          ]
+          ],
+          "allowOther": true
         },
         {
           "key": "primary_editor",
@@ -680,7 +699,7 @@
             "title": "Learning next"
           },
           "title": "What do you most want to learn in the next year?",
-          "help": "Check all that apply. This is what we use to plan workshops.",
+          "help": "Choose up to three.",
           "required": false,
           "options": [
             {
@@ -735,7 +754,9 @@
               "key": "nothing_specific",
               "label": "Nothing in particular right now"
             }
-          ]
+          ],
+          "maxSelect": 3,
+          "allowOther": true
         },
         {
           "key": "ai_tool_usage",
@@ -1012,6 +1033,10 @@
             {
               "key": "solo",
               "label": "I am a solo freelancer / business owner"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
             }
           ]
         },
@@ -1026,12 +1051,16 @@
           "required": false,
           "options": [
             {
-              "key": "under_30k",
-              "label": "Less than ₱30,000"
+              "key": "under_20k",
+              "label": "Less than ₱20,000"
             },
             {
-              "key": "30k_50k",
-              "label": "₱30,000 - ₱49,999"
+              "key": "20k_35k",
+              "label": "₱20,000 - ₱34,999"
+            },
+            {
+              "key": "35k_50k",
+              "label": "₱35,000 - ₱49,999"
             },
             {
               "key": "50k_80k",
@@ -1054,6 +1083,10 @@
               "label": "₱250,000 or more"
             },
             {
+              "key": "not_earning",
+              "label": "I am not currently earning"
+            },
+            {
               "key": "prefer_not_to_say",
               "label": "Prefer not to say"
             }
@@ -1066,7 +1099,7 @@
             "title": "What comes next"
           },
           "title": "When considering a new job opportunity, what are the most important factors for you?",
-          "help": "Please select your top three",
+          "help": "Choose up to three.",
           "required": false,
           "maxSelect": 3,
           "options": [
@@ -1099,7 +1132,7 @@
               "label": "Meaningful work / Impact of the product"
             }
           ],
-          "minSelect": 3
+          "allowOther": true
         },
         {
           "key": "job_seeking_status",
@@ -1130,35 +1163,19 @@
       "questions": [
         {
           "key": "community_health_rating",
-          "type": "single_choice",
+          "type": "scale",
           "lead": {
             "title": "The community overall"
           },
-          "title": "How would you rate the current health of the Davao web development community?",
-          "help": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
+          "title": "Overall, how would you rate the Davao web development community right now?",
+          "help": "Your overall impression. The questions after this one ask about specifics.",
           "required": false,
-          "options": [
-            {
-              "key": "1",
-              "label": "1 - Stagnant"
-            },
-            {
-              "key": "2",
-              "label": "2 - Slowly Growing"
-            },
-            {
-              "key": "3",
-              "label": "3 - Average"
-            },
-            {
-              "key": "4",
-              "label": "4 - Vibrant"
-            },
-            {
-              "key": "5",
-              "label": "5 - Thriving"
-            }
-          ]
+          "scale": {
+            "min": 1,
+            "max": 5,
+            "minLabel": "Struggling",
+            "maxLabel": "Thriving"
+          }
         },
         {
           "key": "event_attendance",
@@ -1166,32 +1183,33 @@
           "lead": {
             "title": "Events"
           },
-          "title": "How often do you attend local tech meetups or conferences (online or in-person)?",
+          "title": "In the past year, how many local tech meetups or events did you attend?",
           "required": false,
           "options": [
             {
-              "key": "regularly",
-              "label": "Regularly (most events)"
+              "key": "none",
+              "label": "None"
             },
             {
-              "key": "sometimes",
-              "label": "Sometimes (a few times a year)"
+              "key": "one_two",
+              "label": "1 or 2"
             },
             {
-              "key": "rarely",
-              "label": "Rarely (once a year or less)"
+              "key": "three_five",
+              "label": "3 to 5"
             },
             {
-              "key": "never",
-              "label": "Never"
+              "key": "six_plus",
+              "label": "6 or more"
             }
-          ]
+          ],
+          "help": "Online or in person."
         },
         {
           "key": "event_barriers",
           "type": "multi_choice",
-          "title": "If you don't attend local tech events often, what are the main reasons?",
-          "help": "Check all that apply",
+          "title": "What makes it hard for you to attend local tech events?",
+          "help": "Check all that apply.",
           "required": false,
           "options": [
             {
@@ -1219,20 +1237,20 @@
               "label": "I haven't found events that seem welcoming."
             },
             {
-              "key": "attends_regularly",
-              "label": "This does not apply to me; I attend regularly."
+              "key": "nothing",
+              "label": "Nothing in particular."
             }
           ],
           "allowOther": true
         },
         {
           "key": "biggest_challenge",
-          "type": "text",
+          "type": "long_text",
           "lead": {
             "title": "In your own words"
           },
           "title": "What is the single biggest challenge for web developers in Davao City today?",
-          "help": "This is a short-answer question. Please be as specific as possible.",
+          "help": "Please be as specific as you can.",
           "required": false
         },
         {
@@ -1249,7 +1267,7 @@
             "title": "What you would like more of"
           },
           "title": "What kind of events, content, or support would you like to see more of from communities like webDavao?",
-          "help": "Check all that apply",
+          "help": "Choose up to three.",
           "required": false,
           "options": [
             {
@@ -1281,17 +1299,38 @@
               "label": "Networking and social events"
             }
           ],
-          "allowOther": true
+          "allowOther": true,
+          "maxSelect": 3
         },
         {
-          "key": "hiring_challenge",
-          "type": "text",
+          "key": "hiring_involvement",
+          "type": "single_choice",
           "lead": {
             "title": "If you help with hiring"
           },
-          "title": "If applicable, what is the biggest challenge you face when trying to find qualified web development talent in Davao?",
-          "help": "This question is for those involved in the hiring process (e.g., managers, team leads, founders).",
-          "required": false
+          "title": "Are you involved in hiring web developers?",
+          "help": "For example as a manager, team lead, founder, or interviewer.",
+          "required": false,
+          "options": [
+            {
+              "key": "yes",
+              "label": "Yes"
+            },
+            {
+              "key": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "hiring_challenge",
+          "type": "long_text",
+          "title": "What is the biggest challenge you face when hiring web developers in Davao?",
+          "required": false,
+          "showWhen": {
+            "question": "hiring_involvement",
+            "equals": "yes"
+          }
         }
       ]
     },
@@ -1399,12 +1438,9 @@
             {
               "key": "social_media",
               "label": "Social media (X, LinkedIn, Reddit, etc.)"
-            },
-            {
-              "key": "elsewhere",
-              "label": "Somewhere else"
             }
-          ]
+          ],
+          "allowOther": true
         },
         {
           "key": "final_thoughts",
