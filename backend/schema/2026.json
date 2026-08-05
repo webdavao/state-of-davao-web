@@ -26,7 +26,6 @@
       "key": "about_you",
       "title": "Your Background",
       "description": "A few questions about how you got here and what you do now.",
-      "note": "Remember, all of your answers are completely anonymous and will only be viewed in aggregate.",
       "questions": [
         {
           "key": "is_student",
@@ -1495,7 +1494,7 @@
       "key": "demographics",
       "title": "About You",
       "description": "Two last questions about you. Both are optional, and both have a \"prefer not to say\" option.",
-      "note": "Remember, all of your answers are completely anonymous and will only be viewed in aggregate.",
+      "note": "As with every answer, these are stored with no name, no email and no IP address, and are only ever reported in aggregate.",
       "questions": [
         {
           "key": "age_range",
