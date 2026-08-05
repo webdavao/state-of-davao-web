@@ -54,6 +54,70 @@ mirrors `backend/pb_hooks/lib/survey.js` so problems surface on the step where
 they were made; the server remains the authority. Change a rule in one and you
 must change it in the other.
 
+## Writing survey questions
+
+The schema is an instrument, not a form. These rules come from survey
+methodology and from what State of JS and the Stack Overflow survey learned the
+expensive way; apply them to every question added or reworded.
+
+**Wording**
+
+- **One reference period, stated explicitly.** "In the past year" everywhere.
+  Never "regularly", "typically", "often", or "significantly" — those mean
+  weekly to one respondent and yearly to another, and the difference is
+  invisible in the data.
+- **One concept per question.** "Health and vibrancy" on a single scale is
+  unanswerable for anyone who rates them differently. Split it or pick one.
+- **Item-specific scales, never agree/disagree.** Agree/disagree formats invite
+  acquiescence bias. The current instrument avoids them throughout — keep it
+  that way.
+
+**Response options**
+
+- **Every non-trivial list needs an escape** — a "none of these" or an "other".
+  A required list with no way out produces a false answer, not a blank.
+- **Sensitive items get an explicit refusal** ("prefer not to say") *and* stay
+  skippable. Income, age and gender identity are the sensitive ones here.
+- **Do not add "don't know" to non-sensitive questions.** Research is
+  consistent that no-opinion options invite satisficing without improving
+  quality. Skippable is the goal; a "not sure" bucket is not.
+- **Randomise unordered lists only.** Visually presented lists produce primacy
+  bias, so shuffling helps — but shuffling an ordered scale (salary bands,
+  experience, frequency) destroys the signal.
+
+**Order**
+
+- **Nothing primes the question after it.** Asking what is wrong with local
+  events and then asking people to rate the community biases the rating
+  downward. Put the summary judgement *before* its own diagnostics.
+- **Demographics late, tech early.** Age and gender before any investment is
+  the classic drop-off point.
+- **Sections carrying the findings you care about should not be last.**
+  Response quality degrades measurably through a long instrument.
+- **Short sections early.** A progress bar that crawls at the start increases
+  abandonment more than having no bar at all.
+
+**Structure**
+
+- **Grids straightline.** A required matrix is the highest-cost widget in the
+  survey and the most likely to be answered by picking one column straight
+  down. Keep them optional, keep them few, and check for non-differentiation
+  before trusting the results.
+- **Keep the recruitment-source question.** Self-selection, not drop-off, is
+  the ceiling on what this survey can claim. `heard_about` is the only way to
+  detect the bias afterwards, and the published report should state the
+  limitation.
+
+**Anonymity is load-bearing for data quality, not only ethics.** Assurances of
+anonymity measurably increase disclosure on sensitive items. Weakening the
+promise weakens the salary data along with it.
+
+**Freeze wording once an edition opens.** Reword after responses exist and the
+change is indistinguishable from real year-over-year movement. Keys preserve
+*linkage* across editions; they cannot preserve *comparability*. Get the
+instrument right while `status` is still `"draft"`, and pretest it with a few
+people thinking aloud before flipping it to `"open"`.
+
 ## PocketBase JSVM: the gotchas
 
 Version pinned in `backend/Dockerfile` (`PB_VERSION`). These bit during the
