@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
 
 import { Prose } from '@/components/prose'
 import { QuestionRenderer } from '@/components/survey/question-renderer'
@@ -8,9 +9,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
 import { useSubmitSurvey } from '@/hooks/use-survey'
-import { pruneHidden, validateSection, visibleQuestions } from '@/lib/answers'
+import { pruneHidden, visibleQuestions } from '@/lib/answers'
+import {
+  createSectionResolver,
+  emptyAnswers,
+  sectionFieldNames,
+  sectionIndexOf,
+} from '@/lib/survey-resolver'
 import { otherAnswerKey } from '@/lib/survey-schema'
-import type { AnswerValue, Answers, EditionSchema, FieldErrors } from '@/lib/survey-schema'
+import type { AnswerValue, Answers, EditionSchema } from '@/lib/survey-schema'
 
 interface SurveyFormProps {
   schema: EditionSchema
@@ -19,8 +26,6 @@ interface SurveyFormProps {
 }
 
 export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
-  const [answers, setAnswers] = useState<Answers>({})
-  const [errors, setErrors] = useState<FieldErrors>({})
   const [imageFailed, setImageFailed] = useState(false)
   const submit = useSubmitSurvey()
   const track = useAnalytics()
@@ -31,6 +36,19 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const index = Math.min(Math.max(step, 0), sections.length - 1)
   const section = sections[index]
   const isLast = index === sections.length - 1
+
+  // One form for the whole survey — answers from earlier steps have to survive
+  // going Back, and the final payload is the union of every step.
+  const form = useForm<Answers>({
+    defaultValues: useMemo(() => emptyAnswers(schema), [schema]),
+    // Derived from the schema rather than hand-written, so a question added to
+    // the JSON is validated without touching this file.
+    resolver: useMemo(() => createSectionResolver(section), [section]),
+    mode: 'onSubmit',
+    shouldUnregister: false,
+  })
+
+  const answers = form.watch()
   const questions = useMemo(() => visibleQuestions(section, answers), [section, answers])
 
   useTrackOnce(`${schema.edition}:${section.key}`, {
@@ -40,65 +58,33 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     index,
   })
 
-  const setAnswer = useCallback((key: string, value: AnswerValue | undefined) => {
-    setAnswers((prev) => {
-      const next = { ...prev }
-      if (value === undefined) delete next[key]
-      else next[key] = value
-      return next
-    })
-    // Clear the problem as soon as the respondent acts on it; re-validation
-    // happens when they try to advance. A write-in lives under "<key>.other"
-    // but its error is reported on the question, so clear that too.
-    setErrors((prev) => {
-      const owner = key.includes('.') ? key.slice(0, key.indexOf('.')) : key
-      if (!(key in prev) && !(owner in prev)) return prev
-      const next = { ...prev }
-      delete next[key]
-      delete next[owner]
-      return next
-    })
-  }, [])
+  const goTo = (next: number) => {
+    onStepChange(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
-  const goTo = useCallback(
-    (next: number) => {
-      onStepChange(next)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    },
-    [onStepChange],
-  )
-
-  const focusFirstError = (found: FieldErrors) => {
-    const [firstKey] = Object.keys(found)
-    if (!firstKey) return
+  const focusFirst = (keys: string[]) => {
+    const [first] = keys
+    if (!first) return
     requestAnimationFrame(() => {
-      document.getElementById(`q-${firstKey}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      document.getElementById(`q-${first}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     })
   }
 
-  const handleNext = () => {
-    const found = validateSection(section, answers)
-    setErrors(found)
-    if (Object.keys(found).length) {
-      // Question keys only — which questions people stall on is the useful
-      // signal, and what they typed is none of our business.
-      track({
-        name: 'step_validation_failed',
-        edition: schema.edition,
-        section: section.key,
-        index,
-        questions: Object.keys(found),
-      })
-      focusFirstError(found)
-      return
-    }
-
+  const onInvalid = () => {
+    const failed = sectionFieldNames(section).filter((name) => form.getFieldState(name).invalid)
     track({
-      name: 'step_completed',
+      name: 'step_validation_failed',
       edition: schema.edition,
       section: section.key,
       index,
+      questions: failed,
     })
+    focusFirst(failed)
+  }
+
+  const onValid = (values: Answers) => {
+    track({ name: 'step_completed', edition: schema.edition, section: section.key, index })
 
     if (!isLast) {
       goTo(index + 1)
@@ -106,7 +92,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     }
 
     submit.mutate(
-      { edition: schema.edition, answers: pruneHidden(schema, answers) },
+      { edition: schema.edition, answers: pruneHidden(schema, values) },
       {
         onSuccess: (result) => {
           track({
@@ -124,14 +110,16 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
             questions: Object.keys(error.fieldErrors),
           })
 
+          const keys = Object.keys(error.fieldErrors)
+          if (!keys.length) return
           // The server validates the whole submission, so a problem may belong
-          // to an earlier step — jump back to wherever it actually is.
-          if (!Object.keys(error.fieldErrors).length) return
-          setErrors(error.fieldErrors)
-          const [firstKey] = Object.keys(error.fieldErrors)
-          const owner = sections.findIndex((s) => s.questions.some((q) => q.key === firstKey))
+          // to an earlier step — hand it to react-hook-form and jump there.
+          for (const key of keys) {
+            form.setError(key as never, { type: 'server', message: error.fieldErrors[key] })
+          }
+          const owner = sectionIndexOf(schema, keys[0])
           if (owner >= 0 && owner !== index) goTo(owner)
-          focusFirstError(error.fieldErrors)
+          focusFirst(keys)
         },
       },
     )
@@ -153,7 +141,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const progress = ((index + (isLast ? 1 : 0)) / sections.length) * 100
 
   return (
-    <div className="grid gap-6">
+    <form onSubmit={form.handleSubmit(onValid, onInvalid)} noValidate className="grid gap-6">
       <div className="grid gap-2">
         <div className="flex items-baseline justify-between text-sm text-muted-foreground">
           <span>
@@ -188,14 +176,33 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
 
         <CardContent className="grid gap-8">
           {questions.map((question) => (
-            <QuestionRenderer
+            <Controller
               key={question.key}
-              question={question}
-              value={answers[question.key]}
-              error={errors[question.key]}
-              onChange={(value) => setAnswer(question.key, value)}
-              otherText={answers[otherAnswerKey(question.key)] as string | undefined}
-              onOtherChange={(text) => setAnswer(otherAnswerKey(question.key), text)}
+              name={question.key}
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <QuestionRenderer
+                  question={question}
+                  value={field.value as AnswerValue | undefined}
+                  onChange={(value) => {
+                    field.onChange(value)
+                    // Dropping "Other" must drop its text too, or the server
+                    // rejects text that no longer has a choice behind it.
+                    if (!question.allowOther) return
+                    const keeps = Array.isArray(value)
+                      ? value.includes('other')
+                      : value === 'other'
+                    if (!keeps) form.setValue(otherAnswerKey(question.key), undefined as never)
+                  }}
+                  otherText={form.watch(otherAnswerKey(question.key)) as string | undefined}
+                  onOtherChange={(text) =>
+                    form.setValue(otherAnswerKey(question.key), text as never, {
+                      shouldValidate: false,
+                    })
+                  }
+                  error={fieldState.error?.message}
+                />
+              )}
             />
           ))}
         </CardContent>
@@ -220,10 +227,10 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
         >
           Back
         </Button>
-        <Button type="button" onClick={handleNext} disabled={submit.isPending}>
+        <Button type="submit" disabled={submit.isPending}>
           {submit.isPending ? 'Submitting…' : isLast ? 'Submit' : 'Next'}
         </Button>
       </div>
-    </div>
+    </form>
   )
 }

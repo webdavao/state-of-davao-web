@@ -7,6 +7,7 @@ src/
   lib/survey-schema.ts              types mirroring backend/schema/<edition>.json
   lib/pocketbase.ts                 the PocketBase client and the three API calls
   lib/answers.ts                    visibility + validation, mirroring the server
+  lib/survey-resolver.ts            schema -> react-hook-form resolver
   hooks/use-survey.ts               React Query hooks
   components/survey/
     survey-form.tsx                 steps, progress, submit
@@ -169,6 +170,42 @@ PocketBase serve the app and the API from one origin, which is why
 `VITE_POCKETBASE_URL` defaults to empty.
 
 ## Three things worth knowing
+
+## Form state and validation
+
+`SurveyForm` runs on react-hook-form. One `useForm` covers the whole survey —
+answers have to survive going Back, and the final payload is the union of every
+step — with each question rendered through a `Controller`.
+
+The resolver is **generated from the schema** rather than written by hand:
+
+```ts
+const form = useForm<Answers>({
+  defaultValues: emptyAnswers(schema),
+  resolver: createSectionResolver(section),
+})
+```
+
+`lib/survey-resolver.ts` walks the section's questions and delegates each one to
+`validateQuestion`. There is no static shape to declare — the schema arrives at
+runtime, so a hand-written validation schema would need regenerating for every
+edition anyway. Deriving it from the same schema the form renders means the two
+cannot disagree about what exists, and a question added to the JSON is validated
+without touching any component.
+
+It is scoped to the current section on purpose: validating the whole survey
+would surface problems on steps the respondent has not reached. `createSurveyResolver`
+covers everything at once if that is ever wanted.
+
+Server rejections go through `form.setError`, so they land in the same place as
+client errors and the form jumps to the section that owns the first one.
+
+**No Zod.** A generated Zod schema would be a third expression of rules that
+already exist in `lib/answers.ts` and `backend/pb_hooks/lib/survey.js`, and
+almost all of ours are cross-field — visibility, write-in text, exact-N
+selection — which in Zod means `superRefine` doing the same imperative work.
+Adding it would grow the surface that has to stay in sync, not shrink it. The
+resolver API is what react-hook-form actually needs; Zod is optional.
 
 **Validation is duplicated on purpose.** `lib/answers.ts` mirrors
 `backend/pb_hooks/lib/survey.js` so a respondent sees a problem on the step

@@ -72,15 +72,16 @@ hard-coded key.
 
 `allowOther` adds an `other` option. What the respondent typed travels as a
 sibling payload entry rather than inside the answer, so a multi-select stays a
-plain array of option keys either way:
+plain array of option keys either way. The `__` separator is deliberate:
+react-hook-form reads a dot as a nested path and would drop it.
 
 ```jsonc
 {
   "primary_editor": "other",
-  "primary_editor.other": "Helix",
+  "primary_editor__other": "Helix",
 
   "languages": ["javascript", "other"],
-  "languages.other": "Elixir"
+  "languages__other": "Elixir"
 }
 ```
 
