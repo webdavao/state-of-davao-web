@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Check, Copy, PartyPopper, Share2 } from 'lucide-react'
+import { Check, Copy, Share2 } from 'lucide-react'
 
+import { DurianMark } from '@/components/brand/wordmark'
 import { Prose } from '@/components/prose'
 import { Button } from '@/components/ui/button'
 import { CLOSING, shareText } from '@/content/site'
@@ -15,7 +16,7 @@ export function SurveyComplete({ closing, title }: { closing: Closing; title: st
   return (
     <div className="mx-auto grid max-w-xl gap-8 py-8">
       <div className="grid justify-items-center gap-4 text-center">
-        <PartyPopper aria-hidden="true" className="size-9 text-muted-foreground" />
+        <DurianMark className="h-16" />
         <h1 className="font-heading text-2xl font-medium tracking-tight text-balance">
           {closing.title}
         </h1>
