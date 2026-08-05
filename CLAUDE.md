@@ -174,11 +174,17 @@ comma or a full stop instead. It covers prose a respondent reads, in
 labels are exempt, where a dash is a separator rather than punctuation
 ("Abroad — Europe"), and so are code comments.
 
-**The survey is for the community first.** Its purpose is better topics to
-cover, more people taking part, and planning that can look past the next
-meetup. Do not frame it as leverage in a salary negotiation, as a pitch for the
-region, or as a complaint about Davao being absent from other people's
-surveys. That framing tells respondents the data is for someone else.
+**The survey is for the community first.** The case made to a respondent is
+that the community gets to see itself clearly, and that the results are open
+for anyone to use. Do not frame it as leverage in a salary negotiation, as a
+pitch for the region, or as a complaint about Davao being absent from other
+people's surveys.
+
+**Do not put the organisers' reasons in respondent-facing copy.** Better topics
+for events, more participants, planning further ahead: all real, all internal.
+On the landing page they tell a respondent the data is for somebody else's
+roadmap, which is the same problem as the salary-negotiation framing wearing a
+friendlier face.
 
 **Freeze wording once an edition opens.** Reword after responses exist and the
 change is indistinguishable from real year-over-year movement. Keys preserve
