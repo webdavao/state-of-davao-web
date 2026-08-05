@@ -74,6 +74,36 @@ it in locally.
 | `VITE_POCKETBASE_URL` | same origin | set only if the backend is hosted separately |
 | `VITE_SURVEY_EDITION` | `2025` | which edition this build collects |
 
+## Storybook
+
+```bash
+npm run storybook          # http://localhost:6006
+npm run build-storybook
+```
+
+For working on a control without walking the form to reach it — and with no
+backend running at all. Stories live next to their components; the sample
+questions they use are in `src/components/survey/__fixtures__/`.
+
+`Survey/QuestionRenderer` has a story per question type, each rendered in the
+chrome it really ships with, plus the states that are otherwise awkward to
+reach: a forced error, a title long enough to wrap, and a question type the
+build has no renderer for. Every story reports the answer **exactly as it would
+be submitted** and the validator's live verdict, so a control that looks right
+but emits the wrong shape shows up immediately.
+
+`Survey/SurveyForm` runs the whole stepper against a stubbed `fetch`, so submit,
+the closing card, a server rejection routed back to the step that owns it, and a
+transport failure are all reachable without PocketBase. Switch between them with
+the `outcome` control.
+
+The toolbar has a light/dark toggle. Dark is not reachable in the app yet —
+nothing sets the `dark` class — so treat it as a preview of where the theme is
+going rather than a supported mode.
+
+Vite config is inherited from `vite.config.ts`, so the `@` alias and Tailwind
+work the same in both.
+
 ## Deploying
 
 `npm run build` emits `dist/`. Copying it to `backend/pb_public/` lets

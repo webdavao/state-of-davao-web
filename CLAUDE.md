@@ -106,6 +106,12 @@ PocketBase also capitalises the message and appends a period, so assert on
 - **Relations need `collectionId`**, so create the parent collection first and
   look it up: `app.findCollectionByNameOrId('responses').id`.
 
+**Storybook is the fast path for component work.** `npm run storybook` in
+`frontend/`. Stories sit beside their components, use fixtures from
+`src/components/survey/__fixtures__/`, and need no backend — `SurveyForm`'s
+stories stub `fetch`. Prefer adding a story over walking the form to reach a
+state.
+
 ## Frontend gotchas
 
 - **shadcn's `Label` is `flex items-center gap-2`.** Two children become two flex
@@ -116,6 +122,9 @@ PocketBase also capitalises the message and appends a period, so assert on
   already exist.
 - **TypeScript 6 rejects `baseUrl`.** Use `paths` alone; it resolves relative to
   the tsconfig.
+- **Native form controls need `color-scheme`.** The matrix uses real
+  `<input type="radio">`; without `color-scheme` on `:root`/`.dark` they render
+  light-on-dark and an unselected radio reads as filled.
 
 ## Testing the backend
 
