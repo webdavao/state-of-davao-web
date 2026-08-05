@@ -30,14 +30,12 @@ interface SurveyFormProps {
   onStepChange: (step: number) => void
 }
 
-/** How long to wait after the last keystroke before writing the draft. */
 const DRAFT_DEBOUNCE_MS = 600
 
 export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const [imageFailed, setImageFailed] = useState(false)
   const submit = useSubmitSurvey()
   const track = useAnalytics()
-  // Time-to-complete, measured from when the form first mounted.
   const startedAt = useRef(Date.now())
   const headingRef = useRef<HTMLHeadingElement>(null)
   // Suppresses the focus move on arrival, which would skip the header.
@@ -48,12 +46,10 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const section = sections[index]
   const isLast = index === sections.length - 1
 
-  // One form for the whole survey — answers from earlier steps have to survive
-  // going Back, and the final payload is the union of every step.
+  // One form for the whole survey: earlier answers must survive going Back,
+  // and the payload is the union of every step.
   const form = useForm<Answers>({
     defaultValues: useMemo(() => emptyAnswers(schema), [schema]),
-    // Derived from the schema rather than hand-written, so a question added to
-    // the JSON is validated without touching this file.
     resolver: useMemo(() => createSectionResolver(section), [section]),
     mode: 'onSubmit',
     shouldUnregister: false,
@@ -148,8 +144,8 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
 
           const keys = Object.keys(error.fieldErrors)
           if (!keys.length) return
-          // The server validates the whole submission, so a problem may belong
-          // to an earlier step — hand it to react-hook-form and jump there.
+          // The server validates the whole submission, so a rejected question
+          // may belong to an earlier step.
           for (const key of keys) {
             form.setError(key as never, { type: 'server', message: error.fieldErrors[key] })
           }
@@ -206,8 +202,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
             alt=""
             className="w-full rounded-lg border object-cover"
             loading="lazy"
-            // A missing banner should not leave a broken-image box in the
-            // middle of the consent copy.
+            // Rather than a broken-image box in the middle of the consent copy.
             onError={() => setImageFailed(true)}
           />
         )}
@@ -245,8 +240,8 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
                   total={questions.length}
                   onChange={(value) => {
                     field.onChange(value)
-                    // Dropping "Other" must drop its text too, or the server
-                    // rejects text that no longer has a choice behind it.
+                    // Dropping "Other" must drop its text: the server rejects
+                    // text with no choice behind it.
                     if (!question.allowOther) return
                     const keeps = Array.isArray(value)
                       ? value.includes('other')
@@ -297,7 +292,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   )
 }
 
-/** Field errors turned into the list the summary renders, in question order. */
+/** Field errors as the summary renders them: in question order, not key order. */
 function summarise(
   questions: Question[],
   errors: Record<string, { message?: string } | undefined>,
@@ -331,11 +326,8 @@ function useDraft({
   submitted: boolean
 }) {
   const track = useAnalytics()
-  const [draft, setDraft] = useState<Draft | null>(() =>
-    readDraft(schema.edition, schema.version),
-  )
-  // Writing waits until the prompt is resolved, or it overwrites the draft
-  // still on screen.
+  const [draft, setDraft] = useState<Draft | null>(() => readDraft(schema.edition, schema.version))
+  // Writing waits on the prompt, or it overwrites the draft still on screen.
   const [live, setLive] = useState(() => draft === null)
 
   useTrackOnce(
