@@ -5,7 +5,7 @@ PocketBase instance behind the State of Davao Web survey.
 ```
 backend/
   Dockerfile
-  schema/2025.json          the questions — the living survey definition
+  schema/2026.json          the questions — the living survey definition
   pb_migrations/            collections (responses, answers, report_subscribers)
   pb_hooks/survey.pb.js     route registration
   pb_hooks/lib/survey.js    schema loading, validation, persistence
@@ -17,9 +17,9 @@ Hand-authored. Nothing generates it, so it is laid out to be edited directly:
 
 ```jsonc
 {
-  "edition": "2025",
-  "version": "2025.2",       // bump when wording changes; stored on each response
-  "title": "State of Davao Web 2025",
+  "edition": "2026",
+  "version": "2026.1",       // bump when wording changes; stored on each response
+  "title": "State of Davao Web 2026",
   "status": "draft",         // draft | open | closed — submissions need "open"
 
   "sections": [
@@ -104,17 +104,17 @@ unpacking JSON:
 ```sql
 -- how many picked each language, this edition
 SELECT value_key, COUNT(*) FROM answers
-WHERE edition = '2025' AND question_key = 'languages'
+WHERE edition = '2026' AND question_key = 'languages'
 GROUP BY value_key ORDER BY 2 DESC;
 
 -- matrix breakdown: sentiment per framework
 SELECT row_key, value_key, COUNT(*) FROM answers
-WHERE edition = '2025' AND question_key = 'frontend_frameworks'
+WHERE edition = '2026' AND question_key = 'frontend_frameworks'
 GROUP BY row_key, value_key;
 
 -- a scale
 SELECT AVG(value_number) FROM answers
-WHERE edition = '2025' AND question_key = 'job_satisfaction';
+WHERE edition = '2026' AND question_key = 'job_satisfaction';
 
 -- the same question across every edition it appeared in
 SELECT edition, value_key, COUNT(*) FROM answers
@@ -141,7 +141,7 @@ The survey promises respondents full anonymity, so:
   null). `POST /api/survey/submit` is the only public write path.
 
 If you later add a field that could identify a respondent, that promise breaks —
-the consent copy in `schema/2025.json` is a commitment, not boilerplate.
+the consent copy in `schema/2026.json` is a commitment, not boilerplate.
 
 ## API
 
@@ -156,7 +156,7 @@ needs no mapping layer:
 
 ```jsonc
 {
-  "edition": "2025",
+  "edition": "2026",
   "source": "web",
   "answers": {
     "consent": true,                                    // boolean
@@ -184,8 +184,13 @@ per-question reason:
 }
 ```
 
-Conditional questions are handled both ways: `pwa_features` is required when
-`pwa_built` is `yes`, and rejected as `validation_not_applicable` when it isn't.
+Conditional questions may be left blank like any other, but answering one that
+does not apply is rejected as `validation_not_applicable` — `pwa_features` is
+only askable when `pwa_built` is `yes`.
+
+Only `consent` and `heard_about` are required. `consent` is enforced by its
+`role` rather than by the `required` flag, so a stray schema edit cannot let an
+unconsented response through.
 
 ## Running it
 
@@ -209,12 +214,12 @@ not in the Dashboard** — Dashboard edits cannot write their migration file bac
 
 ## Opening the survey
 
-`schema/2025.json` ships with `"status": "draft"`. Submissions are refused until
+`schema/2026.json` ships with `"status": "draft"`. Submissions are refused until
 it is `"open"`, and refused again once it is `"closed"`. Flip it and redeploy.
 
 ## Adding an edition
 
-1. Copy `schema/2025.json` to `schema/2026.json`.
+1. Copy `schema/2026.json` to `schema/2027.json`.
 2. Set `edition`, `version`, and `status: "draft"`.
 3. Edit the questions. **Keep the key wherever the question still means the same
    thing** — that is the entire basis for year-over-year comparison.

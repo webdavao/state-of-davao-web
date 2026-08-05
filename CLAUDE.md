@@ -5,7 +5,7 @@ onto a self-hosted PocketBase backend.
 
 ```
 backend/                  PocketBase: Dockerfile, migrations, hooks, schema
-backend/schema/2025.json  the survey definition — hand-authored, hand-edited
+backend/schema/2026.json  the survey definition — hand-authored, hand-edited
 frontend/                 React + Vite + TanStack Router/Query + shadcn/ui
 ```
 

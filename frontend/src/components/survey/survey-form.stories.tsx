@@ -38,7 +38,7 @@ function useStubbedSubmit(outcome: SubmitOutcome) {
           { status: 400, headers: { 'Content-Type': 'application/json' } },
         )
       }
-      return new Response(JSON.stringify({ id: 'stub123', edition: '2025', answers: 4 }), {
+      return new Response(JSON.stringify({ id: 'stub123', edition: '2026', answers: 4 }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       })

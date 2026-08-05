@@ -1,13 +1,13 @@
 {
-  "edition": "2025",
-  "version": "2025.4",
-  "title": "State of Davao Web 2025",
+  "edition": "2026",
+  "version": "2026.1",
+  "title": "State of Davao Web 2026",
   "status": "draft",
   "sections": [
     {
       "key": "consent",
       "title": "Your Privacy is Our Priority",
-      "description": "We take your privacy seriously. Please read the following carefully:\n\n- **This survey is 100% anonymous.** We do not collect any personal identifiers (like your name or IP address) with your responses.\n- All data will be aggregated for the final report. No individual responses will ever be published or shared.\n- An optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\n### Survey Details\n\n**Time to Complete:** This should take approximately 10-15 minutes. Grab a coffee and let's begin!\n\n**Survey Period:** This survey will be open for 10 weeks, from August 30, 2025, to November 8, 2025.",
+      "description": "We take your privacy seriously. Please read the following carefully:\n\n- **This survey is 100% anonymous.** We do not collect any personal identifiers (like your name or IP address) with your responses.\n- All data will be aggregated for the final report. No individual responses will ever be published or shared.\n- An optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\n### Survey Details\n\n**Time to Complete:** This should take approximately 10-15 minutes. Grab a coffee and let's begin!",
       "questions": [
         {
           "key": "consent",
@@ -17,7 +17,7 @@
             "title": "Your Consent",
             "body": "Please confirm you understand and agree before proceeding."
           },
-          "title": "I understand the purpose and consent to my anonymous data being used for the 'State of the Davao Web 2025' report.",
+          "title": "I understand the purpose and consent to my anonymous data being used for the 'State of the Davao Web 2026' report.",
           "required": true
         }
       ]
@@ -42,6 +42,35 @@
             {
               "key": "no",
               "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "years_coding_total",
+          "type": "single_choice",
+          "title": "How long have you been coding in total, including learning and hobby projects?",
+          "help": "The gap between this and your professional experience tells us how people get started here.",
+          "required": false,
+          "options": [
+            {
+              "key": "lt_1",
+              "label": "Less than 1 year"
+            },
+            {
+              "key": "1_2",
+              "label": "1-2 years"
+            },
+            {
+              "key": "3_5",
+              "label": "3-5 years"
+            },
+            {
+              "key": "6_10",
+              "label": "6-10 years"
+            },
+            {
+              "key": "11_plus",
+              "label": "11+ years"
             }
           ]
         },
@@ -75,6 +104,43 @@
             {
               "key": "11_plus",
               "label": "11+ years"
+            }
+          ]
+        },
+        {
+          "key": "learned_to_code",
+          "type": "multi_choice",
+          "title": "How did you learn to code?",
+          "help": "Check all that apply — most people take more than one path.",
+          "required": false,
+          "options": [
+            {
+              "key": "cs_degree",
+              "label": "A computer science or IT degree"
+            },
+            {
+              "key": "other_degree",
+              "label": "A degree in another field"
+            },
+            {
+              "key": "senior_high",
+              "label": "Senior high school (ICT / TVL strand)"
+            },
+            {
+              "key": "bootcamp",
+              "label": "A coding bootcamp or short course"
+            },
+            {
+              "key": "self_taught",
+              "label": "Self-taught (documentation, tutorials, online courses)"
+            },
+            {
+              "key": "on_the_job",
+              "label": "On the job, from colleagues or mentors"
+            },
+            {
+              "key": "elsewhere",
+              "label": "Somewhere else"
             }
           ]
         },
@@ -116,6 +182,26 @@
             {
               "key": "manager",
               "label": "Engineering Manager / Team Lead"
+            },
+            {
+              "key": "data_ml",
+              "label": "Data / Machine Learning Engineer"
+            },
+            {
+              "key": "security",
+              "label": "Security Engineer"
+            },
+            {
+              "key": "architect",
+              "label": "Solutions / Software Architect"
+            },
+            {
+              "key": "tech_writer",
+              "label": "Technical Writer"
+            },
+            {
+              "key": "elsewhere",
+              "label": "Another role"
             }
           ]
         },
@@ -300,6 +386,26 @@
             {
               "key": "ruby",
               "label": "Ruby"
+            },
+            {
+              "key": "rust",
+              "label": "Rust"
+            },
+            {
+              "key": "kotlin",
+              "label": "Kotlin"
+            },
+            {
+              "key": "swift",
+              "label": "Swift"
+            },
+            {
+              "key": "dart",
+              "label": "Dart"
+            },
+            {
+              "key": "cpp",
+              "label": "C / C++"
             }
           ]
         },
@@ -432,6 +538,22 @@
               "label": "Ruby on Rails"
             },
             {
+              "key": "go_frameworks",
+              "label": "Go (Gin, Echo, Fiber, or net/http)"
+            },
+            {
+              "key": "aspnet",
+              "label": "ASP.NET (C#)"
+            },
+            {
+              "key": "fastapi",
+              "label": "FastAPI (Python)"
+            },
+            {
+              "key": "hono_elysia",
+              "label": "Hono / Elysia"
+            },
+            {
               "key": "none",
               "label": "I do not do backend development"
             }
@@ -471,6 +593,10 @@
             {
               "key": "supabase",
               "label": "Supabase"
+            },
+            {
+              "key": "mssql",
+              "label": "Microsoft SQL Server"
             },
             {
               "key": "none",
@@ -528,31 +654,63 @@
           ]
         },
         {
-          "key": "web_apis_interest",
+          "key": "want_to_learn",
           "type": "multi_choice",
-          "title": "Which modern Web APIs are you most excited about learning or using?",
-          "help": "Check all that apply",
+          "title": "What do you most want to learn in the next year?",
+          "help": "Check all that apply. This is what we use to plan workshops.",
           "required": false,
           "options": [
             {
+              "key": "typescript",
+              "label": "TypeScript"
+            },
+            {
+              "key": "rust",
+              "label": "Rust"
+            },
+            {
+              "key": "go",
+              "label": "Go"
+            },
+            {
+              "key": "ai_ml",
+              "label": "AI / machine learning engineering"
+            },
+            {
+              "key": "cloud_devops",
+              "label": "Cloud & DevOps (Docker, Kubernetes, CI/CD)"
+            },
+            {
+              "key": "testing",
+              "label": "Automated testing"
+            },
+            {
+              "key": "security",
+              "label": "Web security"
+            },
+            {
+              "key": "accessibility",
+              "label": "Accessibility (a11y)"
+            },
+            {
+              "key": "performance",
+              "label": "Web performance"
+            },
+            {
+              "key": "mobile",
+              "label": "Mobile / cross-platform (React Native, Flutter)"
+            },
+            {
+              "key": "systems_design",
+              "label": "System design & architecture"
+            },
+            {
               "key": "wasm",
-              "label": "WebAssembly (WASM)"
+              "label": "WebAssembly"
             },
             {
-              "key": "webgpu",
-              "label": "WebGPU"
-            },
-            {
-              "key": "webxr",
-              "label": "WebXR (for VR/AR)"
-            },
-            {
-              "key": "file_system_access",
-              "label": "File System Access API"
-            },
-            {
-              "key": "none",
-              "label": "None of these are on my radar"
+              "key": "nothing_specific",
+              "label": "Nothing in particular right now"
             }
           ]
         },
@@ -577,6 +735,26 @@
             {
               "key": "neovim",
               "label": "Neovim / Vim"
+            },
+            {
+              "key": "cursor",
+              "label": "Cursor"
+            },
+            {
+              "key": "zed",
+              "label": "Zed"
+            },
+            {
+              "key": "windsurf",
+              "label": "Windsurf"
+            },
+            {
+              "key": "emacs",
+              "label": "Emacs"
+            },
+            {
+              "key": "elsewhere",
+              "label": "Something else"
             }
           ]
         },
@@ -618,6 +796,18 @@
             {
               "key": "self_hosted",
               "label": "Self-hosted / On-premise servers"
+            },
+            {
+              "key": "cloudflare",
+              "label": "Cloudflare (Pages / Workers)"
+            },
+            {
+              "key": "railway_render_fly",
+              "label": "Railway / Render / Fly.io"
+            },
+            {
+              "key": "none",
+              "label": "I do not deploy web projects"
             }
           ]
         },
@@ -642,6 +832,71 @@
             {
               "key": "rarely_never",
               "label": "Rarely or never"
+            }
+          ]
+        },
+        {
+          "key": "ai_tools",
+          "type": "multi_choice",
+          "title": "Which AI coding tools have you used in the past year?",
+          "help": "Check all that apply.",
+          "required": false,
+          "options": [
+            {
+              "key": "github_copilot",
+              "label": "GitHub Copilot"
+            },
+            {
+              "key": "chatgpt",
+              "label": "ChatGPT"
+            },
+            {
+              "key": "claude",
+              "label": "Claude"
+            },
+            {
+              "key": "gemini",
+              "label": "Gemini"
+            },
+            {
+              "key": "cursor",
+              "label": "Cursor"
+            },
+            {
+              "key": "windsurf",
+              "label": "Windsurf"
+            },
+            {
+              "key": "local_models",
+              "label": "Locally-run models (Ollama, LM Studio, etc.)"
+            },
+            {
+              "key": "none",
+              "label": "I have not used AI coding tools"
+            }
+          ]
+        },
+        {
+          "key": "ai_trust",
+          "type": "single_choice",
+          "title": "How much do you trust the accuracy of the code AI tools produce?",
+          "required": false,
+          "options": [
+            {
+              "key": "high",
+              "label": "I usually use it after a light review"
+            },
+            {
+              "key": "moderate",
+              "label": "I review it carefully before using it"
+            },
+            {
+              "key": "low",
+              "label": "I rarely trust it and mostly rewrite it"
+            },
+            {
+              "key": "not_used",
+              "label": "I do not use AI tools for code"
             }
           ]
         }
@@ -687,8 +942,36 @@
               "label": "Government"
             },
             {
+              "key": "healthcare",
+              "label": "Healthcare / HealthTech"
+            },
+            {
+              "key": "logistics",
+              "label": "Logistics / Transportation"
+            },
+            {
+              "key": "agriculture",
+              "label": "Agriculture / AgriTech"
+            },
+            {
+              "key": "real_estate",
+              "label": "Real Estate / Construction"
+            },
+            {
+              "key": "media",
+              "label": "Media / Entertainment"
+            },
+            {
+              "key": "nonprofit",
+              "label": "Non-profit / NGO"
+            },
+            {
               "key": "freelance_multi",
               "label": "I am a freelancer with clients in multiple industries"
+            },
+            {
+              "key": "elsewhere",
+              "label": "Another industry"
             }
           ]
         },
@@ -752,8 +1035,12 @@
               "label": "₱120,000 - ₱159,999"
             },
             {
-              "key": "160k_plus",
-              "label": "₱160,000 or more"
+              "key": "160k_250k",
+              "label": "₱160,000 - ₱249,999"
+            },
+            {
+              "key": "250k_plus",
+              "label": "₱250,000 or more"
             },
             {
               "key": "prefer_not_to_say",
@@ -974,6 +1261,13 @@
           ]
         },
         {
+          "key": "stay_or_leave",
+          "type": "long_text",
+          "title": "What would make you stay in Davao — or what would make you leave?",
+          "help": "Answer whichever half applies to you.",
+          "required": false
+        },
+        {
           "key": "hiring_challenge",
           "type": "text",
           "title": "If applicable, what is the biggest challenge you face when trying to find qualified web development talent in Davao?",
@@ -1039,8 +1333,8 @@
           "type": "email",
           "role": "report_email",
           "lead": {
-            "title": "Receive the \"State of Davao Web 2025\" Report",
-            "body": "Would you like to receive the final 'State of the Davao Web 2025' report?\n\nIf so, please provide your email address below. We want to reassure you one last time: your email address is optional and will be stored separately from your survey responses. It will only be used to send you the report and will NOT be linked to your answers."
+            "title": "Receive the \"State of Davao Web 2026\" Report",
+            "body": "Would you like to receive the final 'State of the Davao Web 2026' report?\n\nIf so, please provide your email address below. We want to reassure you one last time: your email address is optional and will be stored separately from your survey responses. It will only be used to send you the report and will NOT be linked to your answers."
           },
           "title": "Email Address",
           "required": false
@@ -1050,6 +1344,6 @@
   ],
   "closing": {
     "title": "You're All Set! Thank You.",
-    "body": "Daghang salamat! Your time and insights are what make this entire project possible.\n\nBy completing this survey, you've contributed to Davao's first open data developer report. You have played a direct role in creating a clearer picture of our local tech scene, helping us all move the Davao web ecosystem forward.\n\nStay updated on the report's release and join us at our next event by following [PWA Pilipinas Davao](https://www.facebook.com/pwapilipinasdavao).\n\nWe look forward to sharing the results with you!\n\n#StateOfDavaoWeb2025 #PWAPilipinasDavao"
+    "body": "Daghang salamat! Your time and insights are what make this entire project possible.\n\nBy completing this survey, you've contributed to Davao's first open data developer report. You have played a direct role in creating a clearer picture of our local tech scene, helping us all move the Davao web ecosystem forward.\n\nStay updated on the report's release and join us at our next event by following [PWA Pilipinas Davao](https://www.facebook.com/pwapilipinasdavao).\n\nWe look forward to sharing the results with you!\n\n#StateOfDavaoWeb2026 #PWAPilipinasDavao"
   }
 }
