@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, Clock, Database, Lock, SkipForward } from 'lucide-react'
 
-import { Wordmark } from '@/components/brand/wordmark'
+import { WebDavaoLogo, Wordmark } from '@/components/brand/wordmark'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
   SurveyLoadError,
@@ -10,7 +10,7 @@ import {
   SurveyUnavailable,
 } from '@/components/survey/survey-states'
 import { Button } from '@/components/ui/button'
-import { ESTIMATED_TIME, LANDING, TAGLINE } from '@/content/site'
+import { CREDIT, ESTIMATED_TIME, LANDING, TAGLINE } from '@/content/site'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
 import { useSurveySchema } from '@/hooks/use-survey'
 import { allQuestions } from '@/lib/answers'
@@ -159,6 +159,22 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
               {line}
             </p>
           ))}
+
+          {/* Directly under "community-run", which is the sentence that raises
+              "run by whom?". Who is asking measurably affects whether people
+              answer, so the credit belongs where the question occurs rather
+              than only in the footer. */}
+          <div className="mt-2 flex items-center gap-3">
+            <span className="text-sm text-muted-foreground">{CREDIT.lead}</span>
+            <a
+              href={CREDIT.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <WebDavaoLogo className="h-8" />
+            </a>
+          </div>
         </section>
 
         {/* Total length made concrete: a better answer to "how long is this
