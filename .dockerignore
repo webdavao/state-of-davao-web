@@ -1,0 +1,11 @@
+# Build context is the repository root; keep it small and reproducible.
+**/node_modules
+**/dist
+frontend/storybook-static
+backend/pb_data
+backend/pb_public
+tests/.work
+tests/test-results
+tests/playwright-report
+.git
+*.log

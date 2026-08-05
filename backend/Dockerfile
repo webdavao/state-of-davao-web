@@ -1,12 +1,24 @@
-# PocketBase backend for the State of Davao Web survey.
+# The whole application: PocketBase serving the API and the built survey app
+# from one origin.
 #
-#   docker build -t sodw-backend backend/
-#   docker run -p 8090:8090 -v sodw_data:/pb/pb_data sodw-backend
+#   docker build -f backend/Dockerfile -t sodw .
+#   docker run -p 8090:8090 -v sodw_data:/pb/pb_data sodw
 #
-# Build context is backend/ — everything the image needs lives here.
+# Build context is the repository root, because the image builds the frontend
+# itself. That keeps `docker build` self-contained: no "remember to run the
+# frontend build first" step that fails quietly when skipped.
 
 ARG PB_VERSION=0.39.10
 ARG ALPINE_VERSION=3.22
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-alpine AS frontend
+WORKDIR /app
+# Dependencies first, so a source-only change reuses the install layer.
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
 
 FROM alpine:${ALPINE_VERSION} AS fetch
 ARG PB_VERSION
@@ -34,11 +46,14 @@ WORKDIR /pb
 COPY --from=fetch /tmp/pb/pocketbase /pb/pocketbase
 
 # Collection definitions, applied automatically on first boot.
-COPY pb_migrations /pb/pb_migrations
+COPY backend/pb_migrations /pb/pb_migrations
 # Custom API: schema serving, validation, submission.
-COPY pb_hooks /pb/pb_hooks
+COPY backend/pb_hooks /pb/pb_hooks
 # The questions themselves. Deliberately files, not database rows — see README.
-COPY schema /pb/schema
+COPY backend/schema /pb/schema
+# The survey app. PocketBase serves pb_public at /, and its --indexFallback is
+# on by default, so client-side routes resolve to index.html.
+COPY --from=frontend /app/dist /pb/pb_public
 
 # pb_data is the only writable path; everything else stays owned by root so a
 # compromised runtime cannot rewrite hooks or migrations.

@@ -11,7 +11,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:pb": "npm run build && node scripts/copy-to-pb.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
