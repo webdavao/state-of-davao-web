@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
+import { nativeGlobeClass } from './marks'
 import { OPTION_CARD_NATIVE } from './option-card'
 import type { FieldProps } from './types'
 
@@ -31,7 +32,9 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
     >
-      {rows.length > 1 && (
+      {/* Only once a row is answered: shown at zero it reads as a quota on a
+          question that is optional. */}
+      {rows.length > 1 && answered > 0 && (
         <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
           {answered} of {rows.length} rows answered
         </p>
@@ -83,7 +86,7 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
                         checked={picked[row.key] === column.key}
                         onChange={() => set(row.key, column.key)}
                         aria-label={`${row.label}: ${column.label}`}
-                        className="size-4 accent-primary"
+                        className={nativeGlobeClass()}
                       />
                     </Label>
                   </td>
@@ -111,7 +114,7 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
                   name={`${question.key}-${row.key}-mobile`}
                   checked={picked[row.key] === column.key}
                   onChange={() => set(row.key, column.key)}
-                  className="mt-0.5 size-4 accent-primary"
+                  className={cn(nativeGlobeClass(), "mt-px")}
                 />
                 <span className="text-sm leading-snug">{column.label}</span>
               </Label>

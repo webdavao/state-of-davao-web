@@ -11,11 +11,19 @@ interface SurveyProgressProps {
 }
 
 /**
- * Where you are, how much is left, and how the current step is going.
+ * The deck's section rail, laid horizontally: a node per section on a track
+ * that fills as you answer.
  *
- * One segment per section, so total length is legible without a percentage.
- * Sits inside the survey header, at the content width rather than stretched
- * across the viewport.
+ * The node is the brand's atom — a circle crossed by a bar — so the indicator
+ * is made of the same shape as the wordmark and the durian's globe. The track
+ * between nodes is what keeps a thirteen-question step from freezing: nodes
+ * mark the sections, the fill marks progress inside the one you are on.
+ *
+ * It shows no counts. Progress feedback helps when it encourages and hurts
+ * when it quantifies what is outstanding — and on an instrument where nearly
+ * every question is optional, "0 of 12 answered" reads as a debt and
+ * contradicts the line above it saying you may skip anything. The fill still
+ * moves as answers land; only the number is gone.
  */
 export function SurveyProgress({ sections, index, answered, total }: SurveyProgressProps) {
   const { percent, fills } = stepProgress({
@@ -43,33 +51,55 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
         aria-valuemax={100}
         aria-valuenow={Math.round(percent)}
         aria-label={`Survey progress: step ${index + 1} of ${sections.length}`}
-        className="flex gap-1"
+        className="relative flex items-center py-1"
       >
-        {fills.map((fill, i) => (
-          <div
-            key={sections[i]?.key ?? i}
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-banner-foreground/20"
-          >
-            <div
-              className={cn(
-                'h-full rounded-full transition-[width] duration-300 ease-out',
-                // Gold marks where you are, mint what is behind you — the one
-                // place in the form where the accent carries meaning.
-                i === currentIndex ? 'bg-brand' : 'bg-banner-foreground/85',
-                // Otherwise an unreached section shows a hairline of colour.
-                fill === 0 && 'hidden',
-              )}
-              style={{ width: `${fill * 100}%` }}
-            />
-          </div>
-        ))}
-      </div>
+        {/* Insets by a node radius so the track starts and ends at the centres
+            rather than sticking out past the first and last nodes. */}
+        <span className="absolute inset-x-2 h-0.5 bg-banner-foreground/20" aria-hidden="true" />
+        <span
+          aria-hidden="true"
+          className="absolute left-2 h-0.5 bg-brand transition-[width] duration-300 ease-out"
+          style={{ width: `calc((100% - 1rem) * ${trackFill(fills, currentIndex)})` }}
+        />
 
-      {total > 0 && (
-        <p className="text-xs text-banner-foreground/70 tabular-nums">
-          {answered} of {total} answered on this step
-        </p>
-      )}
+        <ol className="relative flex w-full list-none justify-between">
+          {sections.map((section, i) => (
+            <li key={section.key}>
+              <Node state={i < currentIndex ? 'done' : i === currentIndex ? 'current' : 'todo'} />
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   )
+}
+
+function Node({ state }: { state: 'done' | 'current' | 'todo' }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'grid size-4 place-items-center rounded-full border-2 transition-colors',
+        state === 'todo' && 'border-banner-foreground/30 bg-banner',
+        state === 'done' && 'border-brand bg-brand',
+        state === 'current' && 'border-brand bg-banner ring-4 ring-brand/25',
+      )}
+    >
+      <span
+        className={cn(
+          'h-0.5 w-2 rounded-full',
+          state === 'done' && 'bg-banner',
+          state === 'current' && 'bg-brand',
+          state === 'todo' && 'bg-transparent',
+        )}
+      />
+    </span>
+  )
+}
+
+/** How far along the whole rail the fill reaches, 0-1. */
+function trackFill(fills: number[], currentIndex: number): number {
+  if (fills.length < 2) return fills[0] ?? 0
+  const gap = 1 / (fills.length - 1)
+  return Math.min(1, currentIndex * gap + (fills[currentIndex] ?? 0) * gap)
 }

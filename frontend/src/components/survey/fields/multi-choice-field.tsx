@@ -1,8 +1,8 @@
-import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { OTHER_OPTION_KEY } from '@/lib/survey-schema'
 import { cn } from '@/lib/utils'
 
+import { BarCheckbox } from './marks'
 import { OPTION_CARD, OPTION_CARD_DISABLED } from './option-card'
 import { OtherInput } from './other-input'
 import { shouldColumnise } from './option-layout'
@@ -72,12 +72,12 @@ export function MultiChoiceField({
               htmlFor={`${question.key}-${option.key}`}
               className={disabled ? OPTION_CARD_DISABLED : OPTION_CARD}
             >
-              <Checkbox
+              <BarCheckbox
                 id={`${question.key}-${option.key}`}
                 checked={checked}
                 disabled={disabled}
                 onCheckedChange={(next) => toggle(option.key, next === true)}
-                className="mt-0.5"
+                className="mt-px"
               />
               <span className="text-sm leading-snug">{option.label}</span>
             </Label>
