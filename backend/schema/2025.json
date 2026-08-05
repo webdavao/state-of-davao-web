@@ -1,0 +1,1167 @@
+{
+  "edition": "2025",
+  "version": "2025.1",
+  "title": "State of Davao Web 2025",
+  "status": "draft",
+  "emailQuestion": "report_email",
+  "consentQuestion": "consent",
+  "sections": [
+    {
+      "key": "intro",
+      "title": "Intro",
+      "type": "cover",
+      "content": [],
+      "questions": []
+    },
+    {
+      "key": "consent",
+      "title": "Additional Information",
+      "type": "form",
+      "heading": "Your Privacy is Our Priority",
+      "description": "We take your privacy seriously. Please read the following carefully:\n\nThis survey is 100% anonymous. We do not collect any personal identifiers (like your name or IP address) with your responses.\nAll data will be aggregated for the final report. No individual responses will ever be published or shared.\nAn optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers.\n\nSurvey Details\n\nTime to Complete: This should take approximately 10-15 minutes. Grab a coffee and let's begin!\nSurvey Period: This survey will be open for 10 weeks, from August 30, 2025, to November 8, 2025.\n\nYour Consent\n\nPlease confirm you understand and agree before proceeding.",
+      "content": [
+        {
+          "type": "image",
+          "imageUrl": "https://images.fillout.com/orgid-437398/flowpublicid-u5BUBFnZ8ius/widgetid-5zBJ/72Njv1kNASnXNc5wj1pGbH/Twitter-post---6.png?a=1BVouc4LNAHmRKPv8D6Edm"
+        },
+        {
+          "type": "text",
+          "text": "Your Privacy is Our Priority"
+        },
+        {
+          "type": "paragraph",
+          "text": "We take your privacy seriously. Please read the following carefully:\n\nThis survey is 100% anonymous. We do not collect any personal identifiers (like your name or IP address) with your responses.\nAll data will be aggregated for the final report. No individual responses will ever be published or shared.\nAn optional field to provide your email for the final report is at the very end of the survey. It will not be linked to your answers."
+        },
+        {
+          "type": "text",
+          "text": "Survey Details"
+        },
+        {
+          "type": "paragraph",
+          "text": "Time to Complete: This should take approximately 10-15 minutes. Grab a coffee and let's begin!\nSurvey Period: This survey will be open for 10 weeks, from August 30, 2025, to November 8, 2025."
+        },
+        {
+          "type": "paragraph",
+          "text": "Your Consent"
+        },
+        {
+          "type": "paragraph",
+          "text": "Please confirm you understand and agree before proceeding."
+        }
+      ],
+      "questions": [
+        {
+          "key": "consent",
+          "type": "boolean",
+          "title": "I understand the purpose and consent to my anonymous data being used for the 'State of the Davao Web 2025' report.",
+          "required": true,
+          "filloutId": "oZGy"
+        }
+      ]
+    },
+    {
+      "key": "about_you",
+      "title": "About You",
+      "type": "form",
+      "heading": "About You (The \"Who\")",
+      "description": "This section helps us understand the different segments and experiences within our developer community.\n\nRemember, all of your answers are completely anonymous and will only be viewed in aggregate.",
+      "content": [
+        {
+          "type": "text",
+          "text": "About You (The \"Who\")"
+        },
+        {
+          "type": "paragraph",
+          "text": "This section helps us understand the different segments and experiences within our developer community."
+        },
+        {
+          "type": "alert",
+          "text": "Remember, all of your answers are completely anonymous and will only be viewed in aggregate."
+        }
+      ],
+      "questions": [
+        {
+          "key": "is_student",
+          "type": "single_choice",
+          "title": "Are you currently enrolled as a student?",
+          "required": true,
+          "filloutId": "1MSj",
+          "description": "e.g., in college, a vocational program, or a coding bootcamp",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Yes"
+            },
+            {
+              "key": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "experience_years",
+          "type": "single_choice",
+          "title": "How many years of professional coding experience do you have?",
+          "required": true,
+          "filloutId": "eEkF",
+          "description": "This includes full-time, part-time, and consistent freelance work.",
+          "options": [
+            {
+              "key": "student",
+              "label": "I'm a student / I have not worked professionally yet"
+            },
+            {
+              "key": "lt_1",
+              "label": "Less than 1 year"
+            },
+            {
+              "key": "1_2",
+              "label": "1-2 years"
+            },
+            {
+              "key": "3_5",
+              "label": "3-5 years"
+            },
+            {
+              "key": "6_10",
+              "label": "6-10 years"
+            },
+            {
+              "key": "11_plus",
+              "label": "11+ years"
+            }
+          ]
+        },
+        {
+          "key": "primary_role",
+          "type": "single_choice",
+          "title": "Which of the following best describes your primary role?",
+          "required": true,
+          "filloutId": "edKh",
+          "description": "Please select the one that best describes your main focus.",
+          "options": [
+            {
+              "key": "frontend",
+              "label": "Frontend Developer"
+            },
+            {
+              "key": "backend",
+              "label": "Backend Developer"
+            },
+            {
+              "key": "fullstack",
+              "label": "Full-Stack Developer"
+            },
+            {
+              "key": "mobile",
+              "label": "Mobile Developer"
+            },
+            {
+              "key": "ui_ux",
+              "label": "UI/UX Designer"
+            },
+            {
+              "key": "devops",
+              "label": "DevOps Engineer / Site Reliability Engineer (SRE)"
+            },
+            {
+              "key": "qa",
+              "label": "QA Engineer / Test Engineer"
+            },
+            {
+              "key": "manager",
+              "label": "Engineering Manager / Team Lead"
+            }
+          ]
+        },
+        {
+          "key": "employment_status",
+          "type": "single_choice",
+          "title": "What is your current employment status?",
+          "required": true,
+          "filloutId": "4Y47",
+          "options": [
+            {
+              "key": "employed_ft",
+              "label": "Employed full-time"
+            },
+            {
+              "key": "employed_pt",
+              "label": "Employed part-time"
+            },
+            {
+              "key": "freelancer",
+              "label": "Freelancer / Independent Contractor"
+            },
+            {
+              "key": "business_owner",
+              "label": "Business Owner / Founder"
+            },
+            {
+              "key": "unemployed_looking",
+              "label": "Not employed, but looking for work"
+            },
+            {
+              "key": "unemployed_not_looking",
+              "label": "Not employed, and not currently looking for work"
+            }
+          ]
+        },
+        {
+          "key": "based_in_davao",
+          "type": "single_choice",
+          "title": "Are you currently based in Davao City or its surrounding areas (Davao Region)?",
+          "required": true,
+          "filloutId": "gTGo",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Yes"
+            },
+            {
+              "key": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "work_arrangement",
+          "type": "single_choice",
+          "title": "What is your current work arrangement?",
+          "required": true,
+          "filloutId": "uKSs",
+          "options": [
+            {
+              "key": "onsite",
+              "label": "Fully On-site (working from an office in the Davao Region)"
+            },
+            {
+              "key": "hybrid",
+              "label": "Hybrid (a mix of on-site and remote work)"
+            },
+            {
+              "key": "remote_local",
+              "label": "Fully Remote (for a company based in the Davao Region)"
+            },
+            {
+              "key": "remote_outside",
+              "label": "Fully Remote (for a company based outside of the Davao Region)"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ]
+        },
+        {
+          "key": "age_range",
+          "type": "single_choice",
+          "title": "What is your age?",
+          "required": true,
+          "filloutId": "2zky",
+          "options": [
+            {
+              "key": "under_18",
+              "label": "Under 18"
+            },
+            {
+              "key": "18_24",
+              "label": "18 - 24"
+            },
+            {
+              "key": "25_34",
+              "label": "25 - 34"
+            },
+            {
+              "key": "35_44",
+              "label": "35 - 44"
+            },
+            {
+              "key": "45_54",
+              "label": "45 - 54"
+            },
+            {
+              "key": "55_plus",
+              "label": "55 or older"
+            },
+            {
+              "key": "prefer_not_to_say",
+              "label": "Prefer not to say"
+            }
+          ]
+        },
+        {
+          "key": "gender_identity",
+          "type": "single_choice",
+          "title": "What is your gender identity?",
+          "required": true,
+          "filloutId": "9hVT",
+          "options": [
+            {
+              "key": "man",
+              "label": "Man"
+            },
+            {
+              "key": "woman",
+              "label": "Woman"
+            },
+            {
+              "key": "nonbinary",
+              "label": "Non-binary"
+            },
+            {
+              "key": "prefer_not_to_say",
+              "label": "Prefer not to say"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "tech_stack",
+      "title": "Technology Stack",
+      "type": "form",
+      "heading": "Your Technology Stack (The \"What\")",
+      "description": "Now, let's talk about the tools and technologies you use to build for the web.",
+      "content": [
+        {
+          "type": "text",
+          "text": "Your Technology Stack (The \"What\")"
+        },
+        {
+          "type": "paragraph",
+          "text": "Now, let's talk about the tools and technologies you use to build for the web."
+        },
+        {
+          "type": "paragraph",
+          "text": "PWA & Modern Web Technologies\nThis section helps us understand the adoption of modern web capabilities in Davao."
+        }
+      ],
+      "questions": [
+        {
+          "key": "languages",
+          "type": "multi_choice",
+          "title": "Which programming/scripting languages have you used significantly in the past year?",
+          "required": true,
+          "filloutId": "oyei",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "javascript",
+              "label": "JavaScript"
+            },
+            {
+              "key": "typescript",
+              "label": "TypeScript"
+            },
+            {
+              "key": "php",
+              "label": "PHP"
+            },
+            {
+              "key": "python",
+              "label": "Python"
+            },
+            {
+              "key": "java",
+              "label": "Java"
+            },
+            {
+              "key": "csharp",
+              "label": "C#"
+            },
+            {
+              "key": "go",
+              "label": "Go"
+            },
+            {
+              "key": "ruby",
+              "label": "Ruby"
+            }
+          ]
+        },
+        {
+          "key": "frontend_frameworks",
+          "type": "matrix",
+          "title": "Frontend Frameworks & Libraries",
+          "required": true,
+          "filloutId": "hmGh",
+          "description": "For each of the following frontend frameworks/libraries, please select the option that best describes your experience with it.",
+          "multiple": false,
+          "rows": [
+            {
+              "key": "react",
+              "label": "React"
+            },
+            {
+              "key": "vue",
+              "label": "Vue.js"
+            },
+            {
+              "key": "angular",
+              "label": "Angular"
+            },
+            {
+              "key": "svelte",
+              "label": "Svelte"
+            },
+            {
+              "key": "solidjs",
+              "label": "SolidJS"
+            },
+            {
+              "key": "vanilla_js",
+              "label": "Vanilla JS"
+            }
+          ],
+          "columns": [
+            {
+              "key": "use_again",
+              "label": "I use it and would use it again"
+            },
+            {
+              "key": "not_again",
+              "label": "I've used it, but would NOT use it again"
+            },
+            {
+              "key": "want_to_learn",
+              "label": "I want to learn it"
+            },
+            {
+              "key": "not_interested",
+              "label": "I'm not interested in it"
+            },
+            {
+              "key": "never_heard",
+              "label": "I've never heard of it"
+            }
+          ]
+        },
+        {
+          "key": "css_tooling",
+          "type": "multi_choice",
+          "title": "Which CSS frameworks or styling solutions have you used significantly in the past year?",
+          "required": true,
+          "filloutId": "2yeg",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "tailwind",
+              "label": "Tailwind CSS"
+            },
+            {
+              "key": "sass",
+              "label": "Sass / SCSS"
+            },
+            {
+              "key": "css_modules",
+              "label": "CSS Modules"
+            },
+            {
+              "key": "css_in_js",
+              "label": "Styled-components / Emotion (CSS-in-JS)"
+            },
+            {
+              "key": "bootstrap",
+              "label": "Bootstrap"
+            },
+            {
+              "key": "vanilla_css",
+              "label": "Vanilla CSS (no pre-processor or framework)"
+            }
+          ]
+        },
+        {
+          "key": "backend_frameworks",
+          "type": "multi_choice",
+          "title": "Which backend runtimes, frameworks, or meta-frameworks do you use regularly?",
+          "required": true,
+          "filloutId": "pHUV",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "nodejs",
+              "label": "Node.js (e.g., Express, Fastify)"
+            },
+            {
+              "key": "nestjs",
+              "label": "NestJS (Node.js)"
+            },
+            {
+              "key": "nextjs",
+              "label": "Next.js (React)"
+            },
+            {
+              "key": "nuxt",
+              "label": "Nuxt (Vue)"
+            },
+            {
+              "key": "laravel",
+              "label": "Laravel (PHP)"
+            },
+            {
+              "key": "django_flask",
+              "label": "Django / Flask (Python)"
+            },
+            {
+              "key": "spring_boot",
+              "label": "Spring Boot (Java)"
+            },
+            {
+              "key": "rails",
+              "label": "Ruby on Rails"
+            },
+            {
+              "key": "none",
+              "label": "I do not do backend development"
+            }
+          ]
+        },
+        {
+          "key": "databases",
+          "type": "multi_choice",
+          "title": "Which databases do you work with regularly?",
+          "required": true,
+          "filloutId": "aMoo",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "postgresql",
+              "label": "PostgreSQL"
+            },
+            {
+              "key": "mysql",
+              "label": "MySQL / MariaDB"
+            },
+            {
+              "key": "mongodb",
+              "label": "MongoDB"
+            },
+            {
+              "key": "redis",
+              "label": "Redis"
+            },
+            {
+              "key": "sqlite",
+              "label": "SQLite"
+            },
+            {
+              "key": "firebase",
+              "label": "Firebase (Firestore / Realtime Database)"
+            },
+            {
+              "key": "supabase",
+              "label": "Supabase"
+            },
+            {
+              "key": "none",
+              "label": "I do not work with databases"
+            }
+          ]
+        },
+        {
+          "key": "pwa_built",
+          "type": "single_choice",
+          "title": "Have you ever built or contributed to a Progressive Web App (PWA)?",
+          "required": true,
+          "filloutId": "wh9k",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Yes"
+            },
+            {
+              "key": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "pwa_features",
+          "type": "multi_choice",
+          "title": "Which PWA features have you implemented?",
+          "required": true,
+          "filloutId": "aD6W",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "service_workers",
+              "label": "Service Workers for offline support"
+            },
+            {
+              "key": "manifest",
+              "label": "Web App Manifest for installability (\"Add to Home Screen\")"
+            },
+            {
+              "key": "push_notifications",
+              "label": "Push Notifications"
+            },
+            {
+              "key": "background_sync",
+              "label": "Background Sync"
+            }
+          ],
+          "showWhen": {
+            "question": "pwa_built",
+            "equals": "yes"
+          }
+        },
+        {
+          "key": "web_apis_interest",
+          "type": "multi_choice",
+          "title": "Which modern Web APIs are you most excited about learning or using?",
+          "required": true,
+          "filloutId": "oa5L",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "wasm",
+              "label": "WebAssembly (WASM)"
+            },
+            {
+              "key": "webgpu",
+              "label": "WebGPU"
+            },
+            {
+              "key": "webxr",
+              "label": "WebXR (for VR/AR)"
+            },
+            {
+              "key": "file_system_access",
+              "label": "File System Access API"
+            },
+            {
+              "key": "none",
+              "label": "None of these are on my radar"
+            }
+          ]
+        },
+        {
+          "key": "primary_editor",
+          "type": "single_choice",
+          "title": "What is your primary code editor?",
+          "required": true,
+          "filloutId": "uiWH",
+          "options": [
+            {
+              "key": "vscode",
+              "label": "Visual Studio Code"
+            },
+            {
+              "key": "jetbrains",
+              "label": "JetBrains IDEs (WebStorm, PhpStorm, etc.)"
+            },
+            {
+              "key": "sublime",
+              "label": "Sublime Text"
+            },
+            {
+              "key": "neovim",
+              "label": "Neovim / Vim"
+            }
+          ]
+        },
+        {
+          "key": "deployment_targets",
+          "type": "multi_choice",
+          "title": "Where do you typically deploy your web projects?",
+          "required": true,
+          "filloutId": "dBVk",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "vercel",
+              "label": "Vercel"
+            },
+            {
+              "key": "netlify",
+              "label": "Netlify"
+            },
+            {
+              "key": "aws",
+              "label": "Amazon Web Services (AWS)"
+            },
+            {
+              "key": "gcp",
+              "label": "Google Cloud Platform (GCP)"
+            },
+            {
+              "key": "azure",
+              "label": "Microsoft Azure"
+            },
+            {
+              "key": "digitalocean",
+              "label": "DigitalOcean"
+            },
+            {
+              "key": "shared_hosting",
+              "label": "Traditional Shared Hosting / cPanel"
+            },
+            {
+              "key": "self_hosted",
+              "label": "Self-hosted / On-premise servers"
+            }
+          ]
+        },
+        {
+          "key": "ai_tool_usage",
+          "type": "single_choice",
+          "title": "How often do you use AI tools (e.g., GitHub Copilot, ChatGPT) in your development workflow?",
+          "required": true,
+          "filloutId": "crmy",
+          "options": [
+            {
+              "key": "daily",
+              "label": "Daily, it's essential to my workflow"
+            },
+            {
+              "key": "weekly",
+              "label": "A few times a week"
+            },
+            {
+              "key": "occasionally",
+              "label": "Occasionally, for specific problems"
+            },
+            {
+              "key": "rarely_never",
+              "label": "Rarely or never"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "work_career",
+      "title": "Your Work & Career",
+      "type": "form",
+      "heading": "Your Work & Career (The \"How\")",
+      "description": "This section explores the professional environment for web developers in Davao. Your anonymous responses will help us map career paths, understand compensation, and identify what makes a great job in our city.",
+      "content": [
+        {
+          "type": "text",
+          "text": "Your Work & Career (The \"How\")"
+        },
+        {
+          "type": "paragraph",
+          "text": "This section explores the professional environment for web developers in Davao. Your anonymous responses will help us map career paths, understand compensation, and identify what makes a great job in our city."
+        }
+      ],
+      "questions": [
+        {
+          "key": "industry",
+          "type": "single_choice",
+          "title": "What industry does your primary company or client operate in?",
+          "required": true,
+          "filloutId": "iXxd",
+          "options": [
+            {
+              "key": "it_software",
+              "label": "IT / Software Development (e.g., software houses, SaaS products)"
+            },
+            {
+              "key": "bpo",
+              "label": "BPO / IT Outsourcing"
+            },
+            {
+              "key": "ecommerce",
+              "label": "E-commerce / Retail"
+            },
+            {
+              "key": "finance",
+              "label": "Finance / FinTech"
+            },
+            {
+              "key": "marketing",
+              "label": "Marketing / Advertising Agency"
+            },
+            {
+              "key": "education",
+              "label": "Education / EdTech"
+            },
+            {
+              "key": "government",
+              "label": "Government"
+            },
+            {
+              "key": "freelance_multi",
+              "label": "I am a freelancer with clients in multiple industries"
+            }
+          ]
+        },
+        {
+          "key": "company_size",
+          "type": "single_choice",
+          "title": "What is the approximate size of the company you work for?",
+          "required": true,
+          "filloutId": "nTi9",
+          "options": [
+            {
+              "key": "1_10",
+              "label": "1-10 employees (Startup / Small Business)"
+            },
+            {
+              "key": "11_50",
+              "label": "11-50 employees"
+            },
+            {
+              "key": "51_200",
+              "label": "51-200 employees"
+            },
+            {
+              "key": "201_1000",
+              "label": "201-1,000 employees"
+            },
+            {
+              "key": "1000_plus",
+              "label": "1,001+ employees (Large Enterprise)"
+            },
+            {
+              "key": "solo",
+              "label": "I am a solo freelancer / business owner"
+            }
+          ]
+        },
+        {
+          "key": "monthly_salary_php",
+          "type": "single_choice",
+          "title": "What is your approximate monthly gross salary in PHP?",
+          "required": true,
+          "filloutId": "h1r8",
+          "description": "A Note Before You Answer: This is one of the most important questions in the survey. This data is vital for creating transparency, understanding the economic health of our local tech scene, and helping developers negotiate fair compensation. We want to stress that your answer is 100% anonymous and will never be linked to you.",
+          "options": [
+            {
+              "key": "under_30k",
+              "label": "Less than ₱30,000"
+            },
+            {
+              "key": "30k_50k",
+              "label": "₱30,000 - ₱49,999"
+            },
+            {
+              "key": "50k_80k",
+              "label": "₱50,000 - ₱79,999"
+            },
+            {
+              "key": "80k_120k",
+              "label": "₱80,000 - ₱119,999"
+            },
+            {
+              "key": "120k_160k",
+              "label": "₱120,000 - ₱159,999"
+            },
+            {
+              "key": "160k_plus",
+              "label": "₱160,000 or more"
+            },
+            {
+              "key": "prefer_not_to_say",
+              "label": "Prefer not to say"
+            }
+          ]
+        },
+        {
+          "key": "job_satisfaction",
+          "type": "scale",
+          "title": "Overall, how satisfied are you with your current job?",
+          "required": true,
+          "filloutId": "5BqH",
+          "description": "Please rate on a scale of 1 to 5",
+          "scale": {
+            "min": 1,
+            "max": 5,
+            "minLabel": "Very Dissatisfied",
+            "maxLabel": "Very Satisfied"
+          }
+        },
+        {
+          "key": "job_priorities",
+          "type": "multi_choice",
+          "title": "When considering a new job opportunity, what are the most important factors for you?",
+          "required": true,
+          "filloutId": "2gn8",
+          "description": "Please select your top three",
+          "options": [
+            {
+              "key": "compensation",
+              "label": "Compensation and benefits"
+            },
+            {
+              "key": "work_life_balance",
+              "label": "Work-life balance"
+            },
+            {
+              "key": "tech_stack",
+              "label": "The technologies I'll be working with (Tech Stack)"
+            },
+            {
+              "key": "career_growth",
+              "label": "Career growth and learning opportunities"
+            },
+            {
+              "key": "culture",
+              "label": "Company culture and positive work environment"
+            },
+            {
+              "key": "flexibility",
+              "label": "Remote work options / schedule flexibility"
+            },
+            {
+              "key": "meaningful_work",
+              "label": "Meaningful work / Impact of the product"
+            }
+          ]
+        },
+        {
+          "key": "job_seeking_status",
+          "type": "single_choice",
+          "title": "Which of the following best describes your current job-seeking status?",
+          "required": false,
+          "filloutId": "tZp8",
+          "options": [
+            {
+              "key": "actively_looking",
+              "label": "I am actively looking for a new job."
+            },
+            {
+              "key": "open_to_offers",
+              "label": "I am not actively looking, but I am open to new opportunities."
+            },
+            {
+              "key": "not_looking",
+              "label": "I am happy in my current role and not looking for a new job."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "community",
+      "title": "Community",
+      "type": "form",
+      "heading": "Our Davao Community (The \"Where\")",
+      "description": "This final section is all about us—the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem.",
+      "content": [
+        {
+          "type": "text",
+          "text": "Our Davao Community (The \"Where\")"
+        },
+        {
+          "type": "paragraph",
+          "text": "This final section is all about us—the Davao web community. Your honest feedback here is incredibly valuable. It will directly shape the future activities of PWA Pilipinas Davao and help us understand how we can grow together as an ecosystem."
+        },
+        {
+          "type": "paragraph",
+          "text": "This question is for those involved in the hiring process (e.g., managers, team leads, founders)."
+        }
+      ],
+      "questions": [
+        {
+          "key": "event_attendance",
+          "type": "single_choice",
+          "title": "How often do you attend local tech meetups or conferences (online or in-person)?",
+          "required": true,
+          "filloutId": "umDr",
+          "options": [
+            {
+              "key": "regularly",
+              "label": "Regularly (most events)"
+            },
+            {
+              "key": "sometimes",
+              "label": "Sometimes (a few times a year)"
+            },
+            {
+              "key": "rarely",
+              "label": "Rarely (once a year or less)"
+            },
+            {
+              "key": "never",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "event_barriers",
+          "type": "multi_choice",
+          "title": "If you don't attend local tech events often, what are the main reasons?",
+          "required": true,
+          "filloutId": "4kEL",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "unaware",
+              "label": "I'm not aware of when events are happening."
+            },
+            {
+              "key": "schedule_conflict",
+              "label": "The schedule conflicts with my work or personal life."
+            },
+            {
+              "key": "not_relevant",
+              "label": "The topics are not relevant to my interests or skill level."
+            },
+            {
+              "key": "social_discomfort",
+              "label": "I don't feel comfortable in social/networking settings."
+            },
+            {
+              "key": "location_format",
+              "label": "The location or format (online/in-person) is inconvenient."
+            },
+            {
+              "key": "not_welcoming",
+              "label": "I haven't found events that seem welcoming."
+            },
+            {
+              "key": "attends_regularly",
+              "label": "This does not apply to me; I attend regularly."
+            }
+          ]
+        },
+        {
+          "key": "community_health_rating",
+          "type": "single_choice",
+          "title": "On a scale of 1 to 5, how would you rate the current health and vibrancy of the Davao web development ecosystem?",
+          "required": true,
+          "filloutId": "wHf1",
+          "description": "1 = Stagnant, with few opportunities and little collaboration. 5 = Thriving, with many opportunities and a strong, collaborative community.",
+          "options": [
+            {
+              "key": "1",
+              "label": "1 - Stagnant"
+            },
+            {
+              "key": "2",
+              "label": "2 - Slowly Growing"
+            },
+            {
+              "key": "3",
+              "label": "3 - Average"
+            },
+            {
+              "key": "4",
+              "label": "4 - Vibrant"
+            },
+            {
+              "key": "5",
+              "label": "5 - Thriving"
+            }
+          ]
+        },
+        {
+          "key": "biggest_challenge",
+          "type": "text",
+          "title": "What is the single biggest challenge for web developers in Davao City today?",
+          "required": true,
+          "filloutId": "uqms",
+          "description": "This is a short-answer question. Please be as specific as possible."
+        },
+        {
+          "key": "desired_community_support",
+          "type": "multi_choice",
+          "title": "What kind of events, content, or support would you like to see more of from communities like PWA Pilipinas Davao?",
+          "required": true,
+          "filloutId": "fhx7",
+          "description": "Check all that apply",
+          "options": [
+            {
+              "key": "workshops",
+              "label": "Hands-on Workshops (on specific technologies like React, Vue, PWAs, etc.)"
+            },
+            {
+              "key": "mentorship",
+              "label": "Mentorship Programs (connecting junior and senior developers)"
+            },
+            {
+              "key": "advanced_talks",
+              "label": "More talks for advanced / senior-level developers"
+            },
+            {
+              "key": "beginner_talks",
+              "label": "More talks for beginners / students"
+            },
+            {
+              "key": "hackathons",
+              "label": "Hackathons and coding competitions"
+            },
+            {
+              "key": "career_events",
+              "label": "Career-focused events (e.g., portfolio reviews, interview prep)"
+            },
+            {
+              "key": "networking",
+              "label": "Networking and social events"
+            }
+          ]
+        },
+        {
+          "key": "hiring_challenge",
+          "type": "text",
+          "title": "If applicable, what is the biggest challenge you face when trying to find qualified web development talent in Davao?",
+          "required": false,
+          "filloutId": "wzfU"
+        }
+      ]
+    },
+    {
+      "key": "conclusion",
+      "title": "Conclusion & Follow-up",
+      "type": "form",
+      "heading": "Conclusion & Follow-up",
+      "description": "You're almost done! This is the final part of the survey.\n\nFinal Thoughts",
+      "content": [
+        {
+          "type": "text",
+          "text": "Conclusion & Follow-up"
+        },
+        {
+          "type": "paragraph",
+          "text": "You're almost done! This is the final part of the survey."
+        },
+        {
+          "type": "text",
+          "text": "Final Thoughts"
+        },
+        {
+          "type": "text",
+          "text": "Receive the \"State of Davao Web 2025\" Report"
+        },
+        {
+          "type": "paragraph",
+          "text": "Would you like to receive the final 'State of the Davao Web 2025' report?\n\nIf so, please provide your email address below. We want to reassure you one last time: your email address is optional and will be stored separately from your survey responses. It will only be used to send you the report and will NOT be linked to your answers."
+        }
+      ],
+      "questions": [
+        {
+          "key": "final_thoughts",
+          "type": "long_text",
+          "title": "Any final thoughts about the state of the web development scene in Davao that you'd like to share?",
+          "required": true,
+          "filloutId": "9YKX",
+          "description": "This is an open-ended question."
+        },
+        {
+          "key": "report_email",
+          "type": "email",
+          "title": "Email Address",
+          "required": false,
+          "filloutId": "xqWs"
+        }
+      ]
+    },
+    {
+      "key": "ending",
+      "title": "Ending",
+      "type": "ending",
+      "description": "You're All Set! Thank You.",
+      "content": [
+        {
+          "type": "thankyou",
+          "text": "You're All Set! Thank You.",
+          "subtitle": "Daghang salamat! Your time and insights are what make this entire project possible.\n\nBy completing this survey, you've contributed to Davao's first open data developer report. You have played a direct role in creating a clearer picture of our local tech scene, helping us all move the Davao web ecosystem forward.\nStay updated on the report's release and join us at our next event by following PWA Pilipinas Davao.\n\nFacebook: https://www.facebook.com/pwapilipinasdavao\n\nWe look forward to sharing the results with you!\n#StateOfDavaoWeb2025\n#PWAPilipinasDavao"
+        }
+      ],
+      "questions": []
+    }
+  ]
+}
