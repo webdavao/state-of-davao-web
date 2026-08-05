@@ -100,6 +100,23 @@ The schema is an instrument, not a form. These rules come from survey
 methodology and from what State of JS and the Stack Overflow survey learned the
 expensive way; apply them to every question added or reworded.
 
+**Voice**
+
+- **Sentence case, and no ceremony.** No Title Case, no exclamation marks, no
+  authoring scaffolding leaking into titles (`About You (The "Who")`). A section
+  called "Your Privacy is Our Priority" reads as *less* trustworthy than one
+  called "Privacy and consent": insisting on your own good faith is a claim, and
+  a flat statement of fact is not. The local register is a separate axis and is
+  welcome. "Daghang salamat." keeps the warmth without the exclamation mark.
+- **Do not explain why a section exists.** A preamble on every step is a screen
+  of reading before the first question, and it is the author talking to
+  themselves. Where a question genuinely needs justifying to be answered
+  honestly (`monthly_salary_php`), that goes in its own `help`, once, short.
+- **Helper text that restates the widget is noise.** "Check all that apply" over
+  a checkbox list, "Please rate on a scale of 1 to 5" over a 1-5 scale, "This is
+  an open-ended question" over a textarea. Same rule as the comments section
+  above: say only what the control cannot.
+
 **Wording**
 
 - **One reference period, stated explicitly.** "In the past year" everywhere.
