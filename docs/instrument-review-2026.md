@@ -762,6 +762,7 @@ in the JetBrains AI Pulse survey, or has a specific regional argument.
 | Cline | in Stack Overflow's scored set; ~5M installs, 58k stars |
 | Replit Agent / Lovable / Bolt / v0 | Replit Agent is in Stack Overflow's scored set; grouped as one line because the category matters more than the vendor |
 | DeepSeek | regional rather than global: reported in routine use by Southeast Asian and Philippine developers, and the cheapest frontier-class option, which matters more here than in the surveys above |
+| Qwen / Qwen Code | same regional argument, plus Apache-2.0 and runnable on 16GB of RAM. Kept as its own line rather than merged with DeepSeek: two lines can always be combined at analysis time, and a merged one can never be split |
 
 **One existing label changed**, which is the worse class of mid-field edit and
 was still right: `claude` now reads "Claude (the chat app)". Beside "Claude
@@ -770,11 +771,26 @@ splits the two for the same reason. Pre-change `claude` ticks include Claude
 Code users, so that option's early count is an over-count rather than merely a
 different one.
 
-Deliberately left out: **Roo Code**, which archived in May 2026; **Amazon Q
-Developer** and **Kiro**, neither of which has a published adoption figure;
-**Aider**, **Kilo Code**, **Devin**, **Warp** and the rest of Stack Overflow's
-long tail, which are in its scored set but poll far below the cut. `allowOther`
-catches all of them, and the write-ins are what should settle the 2027 list.
+**A note on the cut, since it is not "everything in the surveys".** At n≈250
+with k=5, a tool ticked by fewer than about 2% of respondents produces a
+suppressed cell: burden paid, nothing publishable gained. So the bar is a tool
+plausibly reaching five people *in Davao*, which is why local knowledge counts
+as evidence alongside the surveys — Kiro is here because organisers report
+hearing about it locally, and that is a better signal for this population than
+a global percentage.
+
+Still out: **Roo Code**, archived May 2026; **Devin**, at enterprise pricing
+against local salaries; **Warp**, **Google Jules**, **Factory AI**, **Manus**,
+**Tabnine**, **Trae** and **Grok**, none of which has either a published figure
+near the cut or a local signal. That list is a judgement, not a finding — if
+any of them is in visible use here, it belongs in, on the same grounds Kiro
+got in. `allowOther` catches the rest, and the write-ins are what should settle
+the 2027 list.
+
+Eighteen options is long for a checklist. It is defensible because the list is
+shuffled, single-column and made of short product names, so it is scanned
+rather than read — but it is at the limit, and 2027 should cut from the bottom
+using this edition's actual counts rather than add again.
 
 **Analysis rule, and it matters more here than anywhere else in this file:**
 report AI-tool shares from the **post-change cohort only**, filtering on

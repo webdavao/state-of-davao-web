@@ -938,7 +938,7 @@
             },
             {
               "key": "cline",
-              "label": "Cline"
+              "label": "Cline / Kilo Code"
             },
             {
               "key": "antigravity",
@@ -949,12 +949,28 @@
               "label": "JetBrains AI Assistant or Junie"
             },
             {
+              "key": "kiro",
+              "label": "Kiro / Amazon Q Developer"
+            },
+            {
+              "key": "aider",
+              "label": "Aider"
+            },
+            {
+              "key": "opencode",
+              "label": "opencode"
+            },
+            {
               "key": "app_builders",
               "label": "Replit Agent / Lovable / Bolt / v0"
             },
             {
               "key": "deepseek",
               "label": "DeepSeek"
+            },
+            {
+              "key": "qwen",
+              "label": "Qwen / Qwen Code"
             },
             {
               "key": "local_models",
