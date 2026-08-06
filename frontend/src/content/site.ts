@@ -20,8 +20,7 @@ export const LANDING = {
 
   /** Why answering is worth the time. See the framing rule in CLAUDE.md. */
   why: [
-    'We all have a hunch about what we build with, what the work pays, and what keeps getting in the way. Nobody has a number for it. That is what this is for.',
-    'Whatever it finds comes straight back to you. The report and the anonymised data behind it are free to read and free to reuse. No sign-up, no waiting list.',
+    'Everyone has a hunch about what we build with, what the work pays, how people got in, and what keeps getting in the way. Nobody has the number. This is where it starts.',
   ],
 
   /** Keyed by section key; a section with no entry shows only its title. */
@@ -55,8 +54,8 @@ export const LANDING = {
 
 export const CREDIT = {
   lead: 'Run by',
-  /** Same page the closing copy already links to. */
-  url: 'https://www.facebook.com/pwapilipinasdavao',
+  /** Same destination the closing copy links to. */
+  url: 'https://webdavao.org',
 }
 
 export const CLOSING = {
