@@ -1,0 +1,391 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util'
+
+import { AGGREGATE_COLUMNS, frequencies, suppressedCells } from './lib/aggregate.mjs'
+import {
+  anonymise,
+  DEFAULT_QUASI_IDENTIFIERS,
+  findEmails,
+  findStraightlining,
+  residualRisk,
+  scanFreeText,
+} from './lib/disclosure.mjs'
+import {
+  auditDb,
+  ensureDir,
+  outPath,
+  writeAnalysisDb,
+  writeCsv,
+  writeJson,
+  writeText,
+} from './lib/emit.mjs'
+import { mulberry32, openSource, readEdition, shuffled } from './lib/read.mjs'
+import { renderReport } from './lib/report.mjs'
+import { buildCodebook, buildInstrument, shapeResponses } from './lib/shape.mjs'
+
+/**
+ * Builds an analysable extract of one edition, and refuses to build an unsafe
+ * one.
+ *
+ * Two outputs, because they answer to different rules:
+ *
+ *   analysis-<edition>.db   internal. Full detail, open text attached. Never
+ *                           published, which is what lets it stay complete.
+ *   public/                 the bundle that ships with the report:
+ *                           k-anonymised records, detached open text, a
+ *                           codebook, and the disclosure report saying what
+ *                           was done and what is still exposed.
+ *
+ * The live database is opened read-only and `report_subscribers` is never
+ * queried. See backend/README.md for why that collection is the one that
+ * cannot be exported at all.
+ */
+
+const USAGE = `Usage: node tools/export.mjs [options]
+
+  --db <path>          PocketBase data.db      (default backend/pb_data/data.db)
+  --edition <code>     which edition           (default 2026)
+  --out <dir>          output directory        (default export/<edition>)
+  --k <n>              k-anonymity target      (default 5)
+  --qi <a,b,c>         quasi-identifier columns to enforce k over
+  --drop <a,b,c>       leave these columns out of the record-level table only;
+                       they stay in the aggregates and the internal extract
+  --seed <n>           fix the row shuffle, for a reproducible run
+  --allow-unsafe       report failed checks instead of exiting non-zero
+`
+
+function main(argv) {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      db: { type: 'string', default: 'backend/pb_data/data.db' },
+      edition: { type: 'string', default: '2026' },
+      out: { type: 'string' },
+      k: { type: 'string', default: '5' },
+      qi: { type: 'string' },
+      drop: { type: 'string' },
+      seed: { type: 'string' },
+      'allow-unsafe': { type: 'boolean', default: false },
+      help: { type: 'boolean', default: false },
+    },
+  })
+
+  if (values.help) {
+    process.stdout.write(USAGE)
+    return 0
+  }
+
+  const edition = values.edition
+  const outDir = ensureDir(values.out ?? `export/${edition}`)
+  const publicDir = ensureDir(outPath(outDir, 'public'))
+  const k = Number(values.k)
+  const quasiIdentifiers = values.qi ? values.qi.split(',').map((s) => s.trim()) : DEFAULT_QUASI_IDENTIFIERS
+  const seed = values.seed ? Number(values.seed) : Math.floor(Math.random() * 0x100000000)
+
+  const db = openSource(values.db)
+  let source
+  try {
+    source = readEdition(db, edition)
+  } finally {
+    db.close()
+  }
+
+  if (source.responses.length === 0) {
+    process.stderr.write(`No responses for edition ${edition} in ${values.db}.\n`)
+    return 1
+  }
+
+  const random = mulberry32(seed)
+
+  // Shuffled first, then re-identified: surrogate ids are assigned in the new
+  // order, so neither the order nor the id carries arrival position.
+  const order = shuffled(source.responses, random)
+  const renamed = order.map((response, index) => ({
+    ...response,
+    id: `r${String(index + 1).padStart(5, '0')}`,
+    _originalId: response.id,
+  }))
+  const answers = new Map(
+    renamed.map((response) => [response.id, source.answers.get(response._originalId) ?? []]),
+  )
+  const shuffledSource = { ...source, responses: renamed, answers }
+
+  const instrument = buildInstrument(shuffledSource)
+  const codebook = buildCodebook(source.snapshots)
+  const { records, freeText } = shapeResponses(shuffledSource, instrument)
+
+  // The internal copy keeps everything. It is the reason the public bundle can
+  // afford to be lossy.
+  const dbPath = outPath(outDir, `analysis-${edition}.db`)
+  writeAnalysisDb(dbPath, {
+    edition,
+    responses: renamed,
+    answers,
+    snapshots: source.snapshots,
+  })
+  const dbAudit = auditDb(dbPath)
+
+  // Dropped from the record-level table only. A thirteen-way multi-select is
+  // near-unique per respondent and k-anonymity over the declared identifiers
+  // never sees it; the counts it supports are safe, the row it sits on is not.
+  const dropped = new Set(values.drop ? values.drop.split(',').map((s) => s.trim()) : [])
+  const published = records.map((record) => {
+    const out = {}
+    for (const [column, value] of Object.entries(record)) {
+      if (column === '_source_id') continue
+      if (dropped.has(column) || dropped.has(column.split('.')[0])) continue
+      out[column] = value
+    }
+    return out
+  })
+  const anonymised = anonymise(published, { k, quasiIdentifiers })
+  const risk = residualRisk(anonymised.records, { quasiIdentifiers: anonymised.quasiIdentifiers, k })
+
+  // Detached and independently shuffled: a respondent's three open answers
+  // read together are as identifying as a name, so they do not stay together.
+  const detachedText = shuffled(freeText, random)
+  const freeTextFlags = scanFreeText(detachedText)
+  const straightlining = findStraightlining(anonymised.records, instrument.columns)
+
+  // Marginals are safe where a record-level table is not, so they are computed
+  // from the full detail and published whatever happens to the wide table.
+  const aggregates = frequencies(records, instrument.columns, { k })
+  writeCsv(outPath(publicDir, 'aggregates.csv'), AGGREGATE_COLUMNS, aggregates)
+
+  // Open text always needs a human before any of it is published, so it never
+  // lands in the directory named for things that are ready to publish.
+  const reviewDir = ensureDir(outPath(outDir, 'review'))
+  writeCsv(outPath(reviewDir, 'freetext.csv'), ['question_key', 'text'], detachedText)
+  writeJson(outPath(reviewDir, 'freetext-flags.json'), freeTextFlags)
+
+  writeJson(outPath(publicDir, 'codebook.json'), {
+    edition,
+    generated: new Date().toISOString().slice(0, 10),
+    notes: {
+      NOT_ASKED: 'the question did not exist in this response’s revision of the instrument',
+      UNKNOWN_REVISION: 'the response predates schema snapshots; its revision is not recorded',
+      SUPPRESSED: 'removed to satisfy k-anonymity',
+      provided: 'an open-text answer exists; the text is in freetext.csv, unlinked',
+      '': 'skipped',
+      multi_choice: 'semicolon-separated option keys, sorted',
+      matrix: 'one column per row, named question.row',
+    },
+    questions: codebook,
+  })
+  writeText(outPath(publicDir, 'README.md'), publicReadme(edition, k))
+
+  // Two kinds of finding, and conflating them is what makes a safety tool get
+  // switched off. A blocking check is something the tool can be sure about and
+  // can fix by holding a file back. A warning is a judgement the tool cannot
+  // make: it always has something to say, so gating on it would train whoever
+  // runs this to reach for --allow-unsafe every time and stop reading.
+  const emailHits = findEmails(anonymised.records)
+  const textEmailHits = findEmails(detachedText)
+  const checks = [
+    {
+      name: 'report_subscribers absent from every output',
+      ok: dbAudit.forbidden.length === 0,
+      detail: dbAudit.forbidden.length ? dbAudit.forbidden.join(', ') : 'not read, not written',
+    },
+    {
+      name: 'no timestamp columns in any output',
+      ok: dbAudit.timestamps.length === 0,
+      detail: dbAudit.timestamps.length ? dbAudit.timestamps.join(', ') : 'none',
+    },
+    {
+      name: 'no email address in the record-level table',
+      ok: emailHits.length === 0,
+      detail: emailHits.length ? `${emailHits.length} match(es)` : 'none',
+      recordLevel: true,
+    },
+    {
+      name: `every equivalence class has at least k=${k} members`,
+      // `classes > 0` matters: once every record has been stripped there are no
+      // classes left to be below k, and the check would otherwise pass vacuously
+      // on the emptiest possible table.
+      ok: risk.classesBelowK === 0 && risk.classes > 0,
+      detail: risk.classes
+        ? `${risk.classes} classes, ${risk.classesBelowK} below k, smallest ${risk.smallestClass}`
+        : 'no classes left: every record was stripped',
+      recordLevel: true,
+    },
+    {
+      // Without this, a sample too sparse to anonymise passes every other check
+      // by having had every quasi-identifier blanked, and the empty table looks
+      // like a clean bill of health.
+      name: 'local suppression stayed within budget',
+      ok: anonymised.locallySuppressed <= anonymised.budget,
+      detail: `${anonymised.locallySuppressed} of ${anonymised.records.length} records stripped, budget ${anonymised.budget}`,
+      recordLevel: true,
+    },
+    {
+      name: 'every schema snapshot re-hashes to its own hash',
+      ok: source.snapshots.every((snapshot) => snapshot.verified),
+      detail: `${source.snapshots.filter((s) => s.verified).length}/${source.snapshots.length} verified`,
+    },
+    {
+      // Not a gate. Over twenty-odd categorical columns almost every respondent
+      // is unique, on real data as much as here, so gating would mean the tool
+      // never passes. It is the number to look at before deciding how much of
+      // the record-level table to publish, and it belongs in the report.
+      name: 'records unique across every column (warning)',
+      ok: risk.uniqueRecords === 0,
+      detail: `${risk.uniqueRecords} of ${anonymised.records.length} — an intruder who knows a target's full answer set can find them`,
+      warn: true,
+    },
+    {
+      name: 'open text needs reading before release (warning)',
+      ok: freeTextFlags.length === 0 && textEmailHits.length === 0,
+      detail: `${freeTextFlags.length} of ${detachedText.length} flagged${textEmailHits.length ? `, including ${textEmailHits.length} email address(es)` : ''}`,
+      warn: true,
+    },
+  ]
+
+  // Where the wide table lands is the finding, not a footnote about it. A
+  // record-level table that failed its checks must not sit in the directory
+  // whose name says it is ready to go out.
+  const recordsSafe = checks.every((check) => check.ok || !check.recordLevel || check.warn)
+  const recordsDir = recordsSafe ? publicDir : ensureDir(outPath(outDir, 'unsafe'))
+  const columns = ['schema_hash', ...instrument.columns.map((column) => column.name)].filter(
+    (column) => !dropped.has(column) && !dropped.has(column.split('.')[0]),
+  )
+  writeCsv(outPath(recordsDir, 'responses.csv'), columns, anonymised.records)
+  if (!recordsSafe) {
+    writeText(
+      outPath(recordsDir, 'README.md'),
+      `# Not publishable\n\nThis table failed the record-level disclosure checks in\n\`../disclosure-report.md\`. Publishing it would put a nameable person's salary\nband into the open.\n\nUse \`../public/aggregates.csv\` instead, which is safe at any sample size, or\nre-run with a narrower \`--qi\` set, a higher \`--k\`, or fewer columns.\n`,
+    )
+  }
+
+  writeText(
+    outPath(outDir, 'disclosure-report.md'),
+    renderReport({
+      edition,
+      runAt: new Date().toISOString().slice(0, 10),
+      seed,
+      source,
+      instrument,
+      records: anonymised.records,
+      anonymised,
+      risk,
+      freeText: detachedText,
+      freeTextFlags,
+      straightlining,
+      checks,
+      dbAudit,
+      recordsSafe,
+      aggregates: { rows: aggregates.length, suppressedCells: suppressedCells(aggregates) },
+    }),
+  )
+
+  const failed = checks.filter((check) => !check.ok && !check.warn)
+  const warned = checks.filter((check) => !check.ok && check.warn)
+  const label = (check) => (check.ok ? 'ok  ' : check.warn ? 'warn' : 'FAIL')
+
+  process.stdout.write(
+    [
+      `${source.responses.length} responses, ${instrument.columns.length} columns, ${detachedText.length} open-text answers`,
+      '',
+      `  publish:  ${publicDir}/`,
+      `  review:   ${outPath(outDir, 'review')}/ — open text, read before quoting any of it`,
+      `  internal: ${dbPath} — full detail, never publish`,
+      recordsSafe ? '' : `  UNSAFE:   ${recordsDir}/responses.csv — failed its checks, do not publish`,
+      `  report:   ${outPath(outDir, 'disclosure-report.md')}`,
+      '',
+      ...checks.map((check) => `  ${label(check)} ${check.name} — ${check.detail}`),
+      '',
+    ]
+      .filter((line) => line !== '')
+      .join('\n')
+      .concat('\n'),
+  )
+
+  if (failed.length === 0) {
+    if (warned.length) {
+      process.stderr.write(
+        `\n${warned.length} warning(s). Nothing was held back; the judgement is yours.\nRead the residual-risk section of disclosure-report.md before publishing.\n`,
+      )
+    }
+    return 0
+  }
+
+  if (values['allow-unsafe']) {
+    process.stderr.write(
+      `\n${failed.length} check(s) failed. --allow-unsafe was given, so nothing was held back.\nRead disclosure-report.md before publishing any of it.\n`,
+    )
+    return 0
+  }
+
+  process.stderr.write(
+    [
+      '',
+      `${failed.length} check(s) failed.`,
+      recordsSafe
+        ? 'Nothing was routed to unsafe/, but the failures above need answering.'
+        : `The record-level table is not publishable and was written to ${recordsDir}/ instead of public/.`,
+      '',
+      'public/aggregates.csv is safe at any sample size and is what most of the',
+      'report needs. For a publishable record-level table, narrow --qi, raise --k,',
+      'or drop columns with --drop.',
+      '',
+    ].join('\n'),
+  )
+  return 1
+}
+
+function publicReadme(edition, k) {
+  return `# State of Davao Web ${edition} — open dataset
+
+Anonymised responses to the State of Davao Web ${edition} survey. Free for
+anyone to read, quote and re-analyse.
+
+| file | what it is |
+|---|---|
+| \`aggregates.csv\` | how many people gave each answer, per question |
+| \`responses.csv\` | one row per respondent, one column per question — present only when it passed the disclosure checks |
+| \`codebook.json\` | what every key means, per revision of the questionnaire |
+
+\`aggregates.csv\` has one row per question and answer, with \`asked\` as the
+denominator: the number of respondents who saw that question at all. Counts
+below the small-cell threshold read \`SUPPRESSED\`, because "two people chose
+this" is a short enough list to be a name.
+
+Open-text answers are not included. They are the one part of a survey like this
+that cannot be anonymised by rule, only by reading, and they are released
+separately if at all.
+
+## Reading it
+
+- A blank cell is a skipped question. Almost every question was optional, and a
+  blank is a real answer.
+- \`NOT_ASKED\` means the question did not exist yet in the version of the
+  questionnaire that respondent saw. It is not a skip: leaving it in a
+  denominator understates every question added partway through.
+- Multi-select answers are semicolon-separated option keys, sorted.
+- A matrix is one column per row, named \`question.row\`.
+- \`provided\` means the respondent wrote something; the text is in
+  \`freetext.csv\` with no way back to this row, on purpose.
+- \`SUPPRESSED\` means the value was removed because the combination it belonged
+  to was rare enough to identify someone.
+
+## What was done to it
+
+Responses are anonymous at collection: no IP address, no user agent, no
+account, and the report mailing list is stored in a separate table with no
+timestamp that is never exported.
+
+For this release, on top of that: submission times removed, row order
+randomised, ids replaced, open text detached, and demographic combinations
+generalised or suppressed until no combination describes fewer than ${k}
+people. The full account, including what those measures do *not* cover, is in
+the disclosure report published with the survey report.
+
+## What it cannot tell you
+
+Respondents chose to take part, so this is not a random sample of developers in
+Davao. \`heard_about\` records how each respondent found the survey and is the
+only handle on that bias. Weight or caveat accordingly.
+`
+}
+
+process.exitCode = main(process.argv.slice(2))

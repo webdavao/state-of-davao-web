@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 
 import { nativeGlobeClass } from './marks'
 import { OPTION_CARD_NATIVE } from './option-card'
+import { presentedRows } from './option-order'
 import type { FieldProps } from './types'
 
 /**
@@ -14,7 +15,7 @@ import type { FieldProps } from './types'
  */
 export function MatrixField({ question, value, onChange, describedBy, invalid }: FieldProps) {
   const picked = (value ?? {}) as Record<string, string | string[]>
-  const rows = question.rows ?? []
+  const rows = presentedRows(question)
   const columns = question.columns ?? []
   const answered = rows.filter((row) => picked[row.key]).length
 

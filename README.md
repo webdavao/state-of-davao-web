@@ -7,6 +7,7 @@ serving a schema-driven React survey.
 backend/    PocketBase — API, collections, and the survey definition
 frontend/   the survey app (React, Vite, TanStack Router/Query, shadcn/ui)
 tests/      Playwright suites covering the API, the app, and Storybook
+tools/      builds the analysable and publishable extracts of an edition
 docs/       instrument review — the 2026 questions against the literature
 ```
 
@@ -111,12 +112,23 @@ client-side routes. `backend/pb_public/` is a build artifact and is gitignored.
 Once responses exist, **stop rewording questions** — a change after that point is
 indistinguishable from real year-over-year movement.
 
-`docs/instrument-review-2026.md` checks the live instrument against the survey
-methodology literature and sorts what it finds by whether it is safe to change
-mid-field. Two items in it are not about the questions at all and need doing
-before anything is published: the recruitment-source question is answered only
-by people who finished, and the promised open dataset needs disclosure control
-before a salary band can be tied to a nameable person.
+`docs/instrument-review-2026.md` checks the instrument against the survey
+methodology literature. Its findings are applied as of `2026.2`; the section at
+the end records what changed and what it costs.
+
+## Publishing results
+
+Never by hand, and never the raw database:
+
+```bash
+node tools/export.mjs --db backend/pb_data/data.db --edition 2026
+```
+
+It writes an internal analysis copy, a publishable bundle of aggregate counts,
+open text held back for review, and a disclosure report. It will not put a
+record-level table in `public/` that could identify a respondent. See
+`tools/README.md`, and the disclosure section of `backend/README.md` for why
+the anonymity rules in the schema are not on their own enough to release data.
 
 ## Environment
 

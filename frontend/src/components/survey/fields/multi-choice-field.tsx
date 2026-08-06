@@ -6,6 +6,7 @@ import { BarCheckbox } from './marks'
 import { OPTION_CARD, OPTION_CARD_DISABLED } from './option-card'
 import { OtherInput } from './other-input'
 import { shouldColumnise } from './option-layout'
+import { presentedOptions } from './option-order'
 import type { FieldProps } from './types'
 
 /** "3 of 3 selected" style hint, or null when the question has no bounds. */
@@ -30,12 +31,7 @@ export function MultiChoiceField({
   const choseOther = selected.includes(OTHER_OPTION_KEY)
   const hint = selectionHint(question.minSelect, question.maxSelect, selected.length)
 
-  const options = [
-    ...(question.options ?? []),
-    ...(question.allowOther
-      ? [{ key: OTHER_OPTION_KEY, label: question.otherLabel ?? 'Other' }]
-      : []),
-  ]
+  const options = presentedOptions(question)
   const columns = shouldColumnise(options)
 
   const toggle = (key: string, checked: boolean) => {

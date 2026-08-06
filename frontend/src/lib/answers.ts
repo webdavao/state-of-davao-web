@@ -24,10 +24,20 @@ export function isBlank(value: AnswerValue | undefined): boolean {
   return false
 }
 
+function matchesGate(value: AnswerValue | undefined, target: string | string[]): boolean {
+  const targets = Array.isArray(target) ? target : [target]
+  return typeof value === 'string' && targets.includes(value)
+}
+
 /** A question is asked only when its showWhen condition holds. */
 export function isVisible(question: Question, answers: Answers): boolean {
-  if (!question.showWhen) return true
-  return answers[question.showWhen.question] === question.showWhen.equals
+  const when = question.showWhen
+  if (!when) return true
+  const value = answers[when.question]
+  // Asymmetric on an unanswered gate, by design: see ShowWhen.
+  if (when.notEquals !== undefined) return !matchesGate(value, when.notEquals)
+  if (when.equals !== undefined) return matchesGate(value, when.equals)
+  return true
 }
 
 export function visibleQuestions(section: Section, answers: Answers): Question[] {

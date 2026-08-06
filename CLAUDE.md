@@ -7,6 +7,7 @@ onto a self-hosted PocketBase backend.
 backend/                  PocketBase: Dockerfile, migrations, hooks, schema
 backend/schema/2026.json  the survey definition — hand-authored, hand-edited
 frontend/                 React + Vite + TanStack Router/Query + shadcn/ui
+tools/                    export.mjs — the only way data leaves the database
 ```
 
 The Fillout extract and its extraction script have been deleted; the form was
@@ -49,6 +50,18 @@ hides. The rule that covers it is about exports rather than code: the raw
 database is never published, and no extract handed to anyone includes that
 collection. `backend/README.md` says why.
 
+**Unjoinable from the address list is not the same as unidentifiable.** Those
+rules stop a respondent's answers reaching their *address*. They do nothing
+about the combination of their answers reaching their *person*, and
+`age_range` × `gender_identity` × `primary_role` × `industry` × `company_size`
+is one person in a community this size, with a salary band on the same row. So
+**nothing leaves the database except through `tools/export.mjs`**: it drops
+timestamps, randomises row order, detaches open text, enforces k-anonymity, and
+refuses to write a record-level table into `public/` that does not pass. A
+hand-written `SELECT` piped to CSV defeats every one of those. Aggregate counts
+are the default deliverable; a record-level table from a survey this size
+usually cannot be published at all.
+
 **Consent is enforced by `role`, not by the `required` flag.** Now that almost
 every question is optional, a stray edit to `required` must not be able to let
 an unconsented response through. `role: "consent"` is rejected when blank
@@ -86,6 +99,14 @@ they were made; the server remains the authority. Change a rule in one and you
 must change it in the other — and only those two. `lib/survey-resolver.ts`
 generates the react-hook-form resolver from the schema by delegating to
 `validateQuestion`; it holds no rules of its own, and it should stay that way.
+
+**`showWhen` is asymmetric on an unanswered gate, deliberately.** `equals`
+hides, because nothing has matched yet; `notEquals` shows, because nothing has
+ruled it out. Gate an add-on branch with `equals` (`ai_used`). Use `notEquals`
+to withdraw a question from the few people it cannot apply to
+(`job_satisfaction`, from anyone who said they are not employed) — with
+`equals` you would also withdraw it from everyone who skipped the gate, and
+`employment_status` is optional like almost everything else.
 
 **Write-in keys use `__`, not `.`** — `languages__other`. react-hook-form reads
 a dot as a nested path, and `languages.other` written onto an array answer is
@@ -190,7 +211,15 @@ expensive way; apply them to every question added or reworded.
   quality. Skippable is the goal; a "not sure" bucket is not.
 - **Randomise unordered lists only.** Visually presented lists produce primacy
   bias, so shuffling helps — but shuffling an ordered scale (salary bands,
-  experience, frequency) destroys the signal.
+  experience, frequency) destroys the signal. `shuffle: true` on the question
+  does it, `pin: true` holds an escape at the end, and on a matrix it reorders
+  the rows and never the columns, which are themselves a scale. This is not
+  cosmetic: `communities` and `heard_about` list the same seven organisations,
+  and alphabetical order handed a systematic advantage to whichever sorts
+  first, on the numbers organisers care most about.
+- **Label every point of a rating scale, not just the ends.** `scale.labels`.
+  With ends only, each respondent invents their own meaning for the middle, and
+  the invention differs most for the respondents least like the author.
 
 **Order**
 
@@ -210,10 +239,14 @@ expensive way; apply them to every question added or reworded.
   survey and the most likely to be answered by picking one column straight
   down. Keep them optional, keep them few, and check for non-differentiation
   before trusting the results.
-- **Keep the recruitment-source question.** Self-selection, not drop-off, is
-  the ceiling on what this survey can claim. `heard_about` is the only way to
-  detect the bias afterwards, and the published report should state the
-  limitation.
+- **Keep the recruitment-source question, and keep it first.** Self-selection,
+  not drop-off, is the ceiling on what this survey can claim, and `heard_about`
+  is the only way to detect the bias afterwards. It sat in the last section
+  until 2026.2, which meant the one variable that diagnoses who the survey
+  missed was answered only by people who did not break off — biased in the same
+  direction as the bias it exists to measure. Nothing is written until submit,
+  so a breakoff leaves no row at all; step one is the only place this answer is
+  reliably obtained. The published report should still state the limitation.
 
 **Anonymity is load-bearing for data quality, not only ethics.** Assurances of
 anonymity measurably increase disclosure on sensitive items. Weakening the
@@ -381,6 +414,7 @@ is the ceiling on what the report can claim.
 
 ```
 frontend/  npm test              Vitest over the validation core, sub-second
+tools/     npm test              node --test over the export and its safety checks
 tests/     npm test              Playwright: API + end-to-end
 tests/     npm run test:storybook
 ```

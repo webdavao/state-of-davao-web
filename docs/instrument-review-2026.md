@@ -31,23 +31,41 @@ The problems that are left fall into three groups:
 3. **Missing escapes and missing "not working" options** on seven lists, against
    the project's own rule that every non-trivial list needs a way out.
 
-## The freeze constraint
+## Status: applied in `2026.2`
 
-`"status": "open"` — the edition is live (commit `30fefc5`). `CLAUDE.md` and
-`README.md` both say to stop rewording once responses exist, and they are right
-to: a reworded stem produces movement indistinguishable from real change, and
-keys preserve linkage but not comparability.
+Everything in this document has been applied to the live instrument, on an
+explicit decision to accept the cost. **See [What changed, and what it
+costs](#what-changed-and-what-it-costs) at the end before reading a
+year-over-year comparison out of this edition.**
 
-So the recommendations below are split three ways:
+The findings below are kept in their original form — as findings, with the
+evidence, and with their "do this" still written in the future tense. The
+reasoning is what has to survive into 2027; the diff does not. What was
+actually done about each is listed once, at the end, rather than repeated
+inline where it would go stale.
+
+### The freeze constraint, and why it was overridden
+
+`"status": "open"` — the edition was live (commit `30fefc5`) when these changes
+landed. `CLAUDE.md` and `README.md` both say to stop rewording once responses
+exist, and they are right to: a reworded stem produces movement
+indistinguishable from real change, and keys preserve linkage but not
+comparability.
+
+Three classes of change, and all three were made:
 
 | Class | Safe mid-field? | Why |
 |---|---|---|
-| Prose that is not a measurement stem (section descriptions, landing copy, `ESTIMATED_TIME`) | **Yes** | Changes no answer's meaning |
-| Adding an option to an existing list | **Marginal** | Analysable — `schema_hash` and `schema_snapshots` already distinguish before/after, which is exactly what they exist for — but the denominator shifts mid-field and every affected result needs a footnote |
-| Rewording a stem, reordering sections, adding/removing questions, turning on shuffling | **No** | 2027 |
+| Prose that is not a measurement stem (section descriptions, landing copy) | **Yes** | Changes no answer's meaning |
+| Adding an option to an existing list | **Marginal** | Analysable, because `schema_hash` and `schema_snapshots` distinguish before from after — that is exactly what they exist for — but the denominator shifts mid-field and every affected result needs a footnote |
+| Rewording a stem, reordering sections, moving a question, turning on shuffling | **No** | Comparability within the edition is broken; the split is recorded but not repairable |
 
-Unless the response count is still zero, in which case everything here is fair
-game today. Check that before acting on anything in the second and third rows.
+The mechanism that makes this recoverable at all is the one already in the
+schema: every response carries `schema_hash`, and `schema_snapshots` archives
+the instrument behind each hash. So the 2026 data is analysable as two cohorts
+rather than one, and `tools/export.mjs` decodes each response against the
+revision it actually saw. What it cannot do is make the two cohorts
+comparable.
 
 ---
 
@@ -585,3 +603,104 @@ specifically for:
 - [State of JS 2020: Common Criticisms](https://dev.to/sachagreif/state-of-js-2020-common-criticisms-23id) and [David East, *Sampling bias, FDR, and The State of JS*](https://davidea.st/articles/sampling-bias-fdr-state-of-js/) — the source of the matrix design used in `frontend_frameworks`, and of the critique of it
 - [Linux Foundation, *DEI in Open Source* (2021)](https://www.linuxfoundation.org/research/the-2021-linux-foundation-report-on-diversity-equity-and-inclusion-in-open-source) — n≈7,000, treats respondent anonymity as a precondition for honest answers on demographics and inclusion
 - [*The State of Diversity and Inclusion in Apache: A Pulse Check*](https://arxiv.org/abs/2303.16344) — two cross-sectional community surveys (n=624, n=432), a close analogue for repeated community measurement at this scale
+
+---
+
+## What changed, and what it costs
+
+Applied in `2026.2`, mid-field, on an explicit decision. Responses split into
+two cohorts at that point, distinguishable by `schema_hash`.
+
+### Read this before quoting a 2026 number
+
+- **Anything below marked "reworded" or "reordered" is not comparable within
+  2026.** Early and late responses answered different instruments. Report those
+  questions by cohort, or report the later cohort only and say so.
+- **The shuffled questions are comparable across the split in aggregate, but
+  the early cohort carries a primacy bias the later one does not.** For
+  `communities`, `heard_about`, `job_priorities` and
+  `desired_community_support`, the pre-`2026.2` responses over-count whichever
+  options sorted first. Do not pool them without noting it.
+- **`heard_about` moved from the last section to the first.** Post-split
+  responses have it from everyone who started; pre-split responses have it only
+  from people who finished. That is an improvement in the data and a break in
+  the series, both.
+- **Drafts in progress were discarded**, because `version` changed and
+  `lib/draft.ts` drops a draft on a version change. That is the correct
+  behaviour — the draft was answers to a different instrument — but it cost
+  some part-finished responses.
+
+### The changes
+
+**Structure**
+
+- `heard_about` moved to the consent section, immediately after the consent
+  item, and its `help` now says why it is asked first (finding 1).
+- `community` and `work_career` swapped, so the three open-text items move
+  eight questions earlier and the community rating is no longer preceded by the
+  salary question (finding 7).
+- `job_satisfaction` gated with `showWhen: {employment_status, notEquals:
+  [unemployed_looking, unemployed_not_looking]}`. This needed `notEquals` and
+  list-valued matching, which did not exist; both validators now have them
+  (finding 4).
+
+**Response options**
+
+- `shuffle: true` on 15 unordered lists, with `pin: true` holding escapes at the
+  end and the write-in always last. Never on an ordered list, and on the matrix
+  it reorders rows only (finding 2).
+- `none` added to `languages` and `css_tooling`, so a non-coding or non-frontend
+  respondent has somewhere to go and a blank stops meaning two things
+  (finding 3).
+- `html_css` and `sql` added to `languages`; `github_pages` to
+  `deployment_targets`; `not_working` to `industry` (findings 3, 4).
+- Both scales fully labelled via `scale.labels`, and each point now announces
+  its word rather than its number to a screen reader (finding 5).
+- `community_health_rating`'s middle labels (Getting by / Steady / Growing) are
+  a first attempt and have not been pretested. They are the thing most worth
+  cognitive-interviewing before 2027.
+
+**Wording**
+
+- Purpose added to the consent section, which previously asked respondents to
+  confirm they understood a purpose stated only on a page they may not have
+  seen (finding 9).
+- `ai_tool_usage` given the reference period every other question already had
+  (finding 11).
+- Authoring scaffolding out of option labels ("(Tech Stack)", "(Startup / Small
+  Business)"), sentence case applied to role and industry labels, terminal full
+  stops normalised away (finding 11).
+
+**Not changed**
+
+- **`ESTIMATED_TIME` stays at 15 minutes.** The estimate looks roughly 40% high
+  and that costs starts, but the fix needs the median of
+  `survey_submitted.duration_ms` from real submissions, not a recount of the
+  questions. Do it with data.
+- **The AI gate stays.** Ungating `ai_tool_usage` and adding a "Never" option
+  would measure adoption in one question instead of inferring it from a filter,
+  but it duplicates `ai_used` and is a 2027 decision (finding 6).
+- **Gender identity stays a single item.** A two-step measure would be
+  methodologically better and would create cells of one or two people in a
+  community this size (finding 11).
+- **Multi-select "none" is not exclusive.** Nothing stops a respondent ticking
+  both "None of these" and three languages. Five questions already had this
+  before the review and it is not one of the review's findings; it wants an
+  `exclusive` flag in both validators and the two choice components.
+
+### The disclosure work
+
+Finding 12 was not a schema change. `tools/export.mjs` is the answer to it: it
+is now the only supported way data leaves the database, it enforces
+k-anonymity, holds open text back for human review, and writes a report saying
+what it could not fix. See `tools/README.md`.
+
+Running it against a realistic 220-response simulation confirms the finding
+that prompted it: **a record-level table of this survey is not publishable.**
+Across twenty-odd categorical columns essentially every respondent is unique,
+and no amount of generalising the declared quasi-identifiers changes that. The
+publishable deliverable is `aggregates.csv` — one-way counts with small cells
+suppressed — plus whatever open text a human has read and cleared.
+
+That is a real constraint on the report, and it is better to know it now than
+after publishing.

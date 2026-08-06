@@ -103,7 +103,16 @@ export const MultiChoiceWithOther: Story = {
 /** `role: consent` renders its title beside the box and must be affirmative. */
 export const Consent: Story = { args: { question: fixtures.consent } }
 
+/**
+ * Reorders on every reload, with "None of these" and the write-in held at the
+ * end. Refresh the preview to see a different order.
+ */
+export const ShuffledOptions: Story = { args: { question: fixtures.shuffledMultiChoice } }
+
 export const Scale: Story = { args: { question: fixtures.scale } }
+
+/** Every point named, so nobody has to guess what 3 means. */
+export const LabelledScale: Story = { args: { question: fixtures.labelledScale } }
 
 /** Grid on md+, one radio group per row below that — resize the preview. */
 export const Matrix: Story = { args: { question: fixtures.matrix } }
