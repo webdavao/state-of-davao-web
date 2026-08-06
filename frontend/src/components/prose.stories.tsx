@@ -28,7 +28,7 @@ export const AllElements: Story = {
       '',
       '### Survey Details',
       '',
-      '**Time to Complete:** Approximately 10-15 minutes.',
+      '**Time to Complete:** This should take about 15 minutes.',
       '',
       '1. First ordered item',
       '2. Second ordered item',

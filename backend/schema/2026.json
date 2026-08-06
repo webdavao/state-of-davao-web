@@ -1,13 +1,13 @@
 {
   "edition": "2026",
-  "version": "2026.7",
+  "version": "2026.1",
   "title": "State of Davao Web 2026",
   "status": "open",
   "sections": [
     {
       "key": "consent",
       "title": "Privacy and consent",
-      "description": "This survey is anonymous. Nothing that could identify you, including your name and IP address, is stored with your answers.\n\n- Results are published only in aggregate. No individual response is ever shared.\n- Almost every question is optional. Skip anything you would rather not answer.\n- There is an optional email field at the end if you want the report. It is stored separately and never linked to what you said.\n\nIt takes about 10-15 minutes.",
+      "description": "This survey is anonymous. Nothing that could identify you, including your name and IP address, is stored with your answers.\n\n- Results are published only in aggregate. No individual response is ever shared.\n- Almost every question is optional. Skip anything you would rather not answer.\n- There is an optional email field at the end if you want the report. It is stored separately and never linked to what you said.\n\nIt takes about 15 minutes.",
       "questions": [
         {
           "key": "consent",
@@ -24,12 +24,14 @@
     },
     {
       "key": "about_you",
-      "title": "About you",
-      "note": "Your answers are anonymous, and are only ever reported in aggregate.",
+      "title": "Your background",
       "questions": [
         {
           "key": "is_student",
           "type": "single_choice",
+          "lead": {
+            "title": "How you got started"
+          },
           "title": "Are you currently enrolled as a student?",
           "help": "College, a vocational program or a bootcamp all count.",
           "required": false,
@@ -81,8 +83,8 @@
           "required": false,
           "options": [
             {
-              "key": "student",
-              "label": "I'm a student / I have not worked professionally yet"
+              "key": "none_yet",
+              "label": "I have not worked professionally yet"
             },
             {
               "key": "lt_1",
@@ -136,16 +138,16 @@
             {
               "key": "on_the_job",
               "label": "On the job, from colleagues or mentors"
-            },
-            {
-              "key": "elsewhere",
-              "label": "Somewhere else"
             }
-          ]
+          ],
+          "allowOther": true
         },
         {
           "key": "primary_role",
           "type": "single_choice",
+          "lead": {
+            "title": "What you do now"
+          },
           "title": "Which of the following best describes your primary role?",
           "required": false,
           "options": [
@@ -223,6 +225,10 @@
               "label": "Business Owner / Founder"
             },
             {
+              "key": "intern",
+              "label": "Intern / on-the-job training"
+            },
+            {
               "key": "unemployed_looking",
               "label": "Not employed, but looking for work"
             },
@@ -230,150 +236,33 @@
               "key": "unemployed_not_looking",
               "label": "Not employed, and not currently looking for work"
             }
-          ]
-        },
-        {
-          "key": "based_in_davao",
-          "type": "single_choice",
-          "title": "Are you currently based in Davao City or its surrounding areas (Davao Region)?",
-          "required": false,
-          "options": [
-            {
-              "key": "yes",
-              "label": "Yes"
-            },
-            {
-              "key": "no",
-              "label": "No"
-            }
-          ]
-        },
-        {
-          "key": "work_arrangement",
-          "type": "single_choice",
-          "title": "What is your current work arrangement?",
-          "required": false,
-          "options": [
-            {
-              "key": "onsite",
-              "label": "Fully on-site"
-            },
-            {
-              "key": "hybrid",
-              "label": "Hybrid (a mix of on-site and remote)"
-            },
-            {
-              "key": "remote",
-              "label": "Fully remote"
-            },
-            {
-              "key": "not_working",
-              "label": "I am not currently working"
-            }
           ],
-          "help": "Where you work from. The next question asks where your employer is."
+          "allowOther": true
         },
         {
-          "key": "employer_location",
+          "key": "location",
           "type": "single_choice",
-          "title": "Where is your employer or main client based?",
-          "help": "Whoever pays you, wherever you happen to work from.",
+          "title": "Where are you based?",
+          "help": "Where you live. A later question asks where your employer is.",
           "required": false,
           "options": [
             {
-              "key": "davao",
-              "label": "In the Davao Region"
+              "key": "davao_city",
+              "label": "Davao City"
+            },
+            {
+              "key": "davao_region",
+              "label": "Elsewhere in the Davao Region (Digos, Tagum, Panabo, Mati, and so on)"
             },
             {
               "key": "philippines",
-              "label": "Elsewhere in the Philippines (Manila, Cebu, etc.)"
+              "label": "Elsewhere in the Philippines"
             },
             {
-              "key": "apac",
-              "label": "Abroad — Asia-Pacific (Singapore, Australia, Japan, etc.)"
-            },
-            {
-              "key": "north_america",
-              "label": "Abroad — North America"
-            },
-            {
-              "key": "europe",
-              "label": "Abroad — Europe"
-            },
-            {
-              "key": "other_abroad",
-              "label": "Abroad — elsewhere"
-            },
-            {
-              "key": "multiple",
-              "label": "Multiple places / it varies"
-            },
-            {
-              "key": "not_working",
-              "label": "I am not currently working"
+              "key": "abroad",
+              "label": "Outside the Philippines"
             }
           ]
-        },
-        {
-          "key": "age_range",
-          "type": "single_choice",
-          "title": "What is your age?",
-          "required": false,
-          "options": [
-            {
-              "key": "under_18",
-              "label": "Under 18"
-            },
-            {
-              "key": "18_24",
-              "label": "18 - 24"
-            },
-            {
-              "key": "25_34",
-              "label": "25 - 34"
-            },
-            {
-              "key": "35_44",
-              "label": "35 - 44"
-            },
-            {
-              "key": "45_54",
-              "label": "45 - 54"
-            },
-            {
-              "key": "55_plus",
-              "label": "55 or older"
-            },
-            {
-              "key": "prefer_not_to_say",
-              "label": "Prefer not to say"
-            }
-          ]
-        },
-        {
-          "key": "gender_identity",
-          "type": "single_choice",
-          "title": "What is your gender identity?",
-          "required": false,
-          "options": [
-            {
-              "key": "man",
-              "label": "Man"
-            },
-            {
-              "key": "woman",
-              "label": "Woman"
-            },
-            {
-              "key": "nonbinary",
-              "label": "Non-binary"
-            },
-            {
-              "key": "prefer_not_to_say",
-              "label": "Prefer not to say"
-            }
-          ],
-          "allowOther": true
         }
       ]
     },
@@ -384,6 +273,9 @@
         {
           "key": "languages",
           "type": "multi_choice",
+          "lead": {
+            "title": "Languages and frameworks"
+          },
           "title": "Which programming/scripting languages have you worked with in the past year?",
           "required": false,
           "options": [
@@ -466,12 +358,12 @@
               "label": "Svelte"
             },
             {
-              "key": "solidjs",
-              "label": "SolidJS"
+              "key": "astro",
+              "label": "Astro"
             },
             {
-              "key": "vanilla_js",
-              "label": "Vanilla JS"
+              "key": "jquery",
+              "label": "jQuery"
             }
           ],
           "columns": [
@@ -637,33 +529,13 @@
           "allowOther": true
         },
         {
-          "key": "pwa_built",
-          "type": "single_choice",
-          "lead": {
-            "title": "PWAs and modern web"
-          },
-          "title": "Have you ever built or contributed to a Progressive Web App (PWA)?",
-          "required": false,
-          "options": [
-            {
-              "key": "yes",
-              "label": "Yes"
-            },
-            {
-              "key": "no",
-              "label": "No"
-            }
-          ]
-        },
-        {
-          "key": "pwa_features",
+          "key": "platform_features",
           "type": "multi_choice",
-          "title": "Which PWA features have you implemented?",
-          "required": false,
-          "showWhen": {
-            "question": "pwa_built",
-            "equals": "yes"
+          "lead": {
+            "title": "Web platform features"
           },
+          "title": "Which of these web platform features have you used in the past year?",
+          "required": false,
           "options": [
             {
               "key": "service_workers",
@@ -680,72 +552,36 @@
             {
               "key": "background_sync",
               "label": "Background Sync"
-            }
-          ]
-        },
-        {
-          "key": "want_to_learn",
-          "type": "multi_choice",
-          "title": "What do you most want to learn in the next year?",
-          "required": false,
-          "options": [
-            {
-              "key": "typescript",
-              "label": "TypeScript"
             },
             {
-              "key": "rust",
-              "label": "Rust"
+              "key": "websockets",
+              "label": "WebSockets or server-sent events for realtime updates"
             },
             {
-              "key": "go",
-              "label": "Go"
+              "key": "web_components",
+              "label": "Web Components"
             },
             {
-              "key": "ai_ml",
-              "label": "AI / machine learning engineering"
-            },
-            {
-              "key": "cloud_devops",
-              "label": "Cloud & DevOps (Docker, Kubernetes, CI/CD)"
-            },
-            {
-              "key": "testing",
-              "label": "Automated testing"
-            },
-            {
-              "key": "security",
-              "label": "Web security"
-            },
-            {
-              "key": "accessibility",
-              "label": "Accessibility (a11y)"
-            },
-            {
-              "key": "performance",
-              "label": "Web performance"
-            },
-            {
-              "key": "mobile",
-              "label": "Mobile / cross-platform (React Native, Flutter)"
-            },
-            {
-              "key": "systems_design",
-              "label": "System design & architecture"
+              "key": "view_transitions",
+              "label": "View Transitions"
             },
             {
               "key": "wasm",
               "label": "WebAssembly"
             },
             {
-              "key": "nothing_specific",
-              "label": "Nothing in particular right now"
+              "key": "none",
+              "label": "None of these"
             }
-          ]
+          ],
+          "allowOther": true
         },
         {
           "key": "primary_editor",
           "type": "single_choice",
+          "lead": {
+            "title": "Tools and hosting"
+          },
           "title": "What is your primary code editor?",
           "required": false,
           "options": [
@@ -838,34 +674,125 @@
           "allowOther": true
         },
         {
+          "key": "want_to_learn",
+          "type": "multi_choice",
+          "lead": {
+            "title": "Learning next"
+          },
+          "title": "What do you most want to learn in the next year?",
+          "required": false,
+          "options": [
+            {
+              "key": "typescript",
+              "label": "TypeScript"
+            },
+            {
+              "key": "rust",
+              "label": "Rust"
+            },
+            {
+              "key": "go",
+              "label": "Go"
+            },
+            {
+              "key": "ai_ml",
+              "label": "AI / machine learning engineering"
+            },
+            {
+              "key": "cloud_devops",
+              "label": "Cloud & DevOps (Docker, Kubernetes, CI/CD)"
+            },
+            {
+              "key": "testing",
+              "label": "Automated testing"
+            },
+            {
+              "key": "security",
+              "label": "Web security"
+            },
+            {
+              "key": "accessibility",
+              "label": "Accessibility (a11y)"
+            },
+            {
+              "key": "performance",
+              "label": "Web performance"
+            },
+            {
+              "key": "mobile",
+              "label": "Mobile / cross-platform (React Native, Flutter)"
+            },
+            {
+              "key": "systems_design",
+              "label": "System design & architecture"
+            },
+            {
+              "key": "wasm",
+              "label": "WebAssembly"
+            },
+            {
+              "key": "nothing_specific",
+              "label": "Nothing in particular right now"
+            }
+          ],
+          "maxSelect": 3,
+          "allowOther": true
+        }
+      ]
+    },
+    {
+      "key": "ai",
+      "title": "AI in your workflow",
+      "questions": [
+        {
+          "key": "ai_used",
+          "type": "single_choice",
+          "title": "Have you used AI tools for development work in the past year?",
+          "help": "Copilot, ChatGPT, Claude, Cursor, a locally-run model and the like.",
+          "required": false,
+          "options": [
+            {
+              "key": "yes",
+              "label": "Yes"
+            },
+            {
+              "key": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
           "key": "ai_tool_usage",
           "type": "single_choice",
-          "title": "How often do you use AI tools when you write code?",
-          "help": "Copilot, ChatGPT, Cursor and the like.",
+          "title": "How often do you use AI tools in your development work?",
           "required": false,
           "options": [
             {
               "key": "daily",
-              "label": "Daily, it's essential to my workflow"
+              "label": "Every day, or almost every day"
             },
             {
               "key": "weekly",
               "label": "A few times a week"
             },
             {
-              "key": "occasionally",
-              "label": "Occasionally, for specific problems"
+              "key": "monthly",
+              "label": "A few times a month"
             },
             {
-              "key": "rarely_never",
-              "label": "Rarely or never"
+              "key": "rarely",
+              "label": "Less than once a month"
             }
-          ]
+          ],
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          }
         },
         {
           "key": "ai_tools",
           "type": "multi_choice",
-          "title": "Which AI coding tools have you used in the past year?",
+          "title": "Which AI tools have you used in the past year?",
           "required": false,
           "options": [
             {
@@ -895,34 +822,141 @@
             {
               "key": "local_models",
               "label": "Locally-run models (Ollama, LM Studio, etc.)"
+            }
+          ],
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          },
+          "allowOther": true
+        },
+        {
+          "key": "ai_purposes",
+          "type": "multi_choice",
+          "title": "What do you use AI tools for?",
+          "required": false,
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          },
+          "options": [
+            {
+              "key": "new_code",
+              "label": "Writing new code"
             },
             {
-              "key": "none",
-              "label": "I have not used AI coding tools"
+              "key": "understand_code",
+              "label": "Understanding unfamiliar code"
+            },
+            {
+              "key": "debugging",
+              "label": "Debugging"
+            },
+            {
+              "key": "tests",
+              "label": "Writing tests"
+            },
+            {
+              "key": "review",
+              "label": "Reviewing code"
+            },
+            {
+              "key": "refactoring",
+              "label": "Refactoring or migrating existing code"
+            },
+            {
+              "key": "boilerplate",
+              "label": "Scaffolding and boilerplate"
+            },
+            {
+              "key": "agents",
+              "label": "Letting an agent work across a codebase on its own"
+            },
+            {
+              "key": "docs",
+              "label": "Documentation, commit messages, and other writing"
+            },
+            {
+              "key": "learning",
+              "label": "Learning a new language, framework, or tool"
+            },
+            {
+              "key": "non_code",
+              "label": "Work that is not code (email, specs, planning)"
+            }
+          ],
+          "allowOther": true
+        },
+        {
+          "key": "ai_policy",
+          "type": "single_choice",
+          "title": "What is your employer's or client's position on using AI tools for work?",
+          "help": "If you work with more than one, answer for the main one.",
+          "required": false,
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          },
+          "options": [
+            {
+              "key": "required",
+              "label": "It is required or expected"
+            },
+            {
+              "key": "encouraged",
+              "label": "It is encouraged"
+            },
+            {
+              "key": "allowed",
+              "label": "It is allowed, with no particular position on it"
+            },
+            {
+              "key": "restricted",
+              "label": "It is allowed only for certain work, or only certain tools"
+            },
+            {
+              "key": "prohibited",
+              "label": "It is not allowed"
+            },
+            {
+              "key": "no_policy",
+              "label": "There is no policy that I know of"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
             }
           ]
         },
         {
-          "key": "ai_trust",
+          "key": "ai_review_practice",
           "type": "single_choice",
-          "title": "How much do you trust the accuracy of the code AI tools produce?",
+          "title": "Before you use code an AI tool wrote, how closely do you check it?",
           "required": false,
+          "showWhen": {
+            "question": "ai_used",
+            "equals": "yes"
+          },
           "options": [
             {
-              "key": "high",
-              "label": "I usually use it after a light review"
+              "key": "as_is",
+              "label": "I use it as it is"
             },
             {
-              "key": "moderate",
-              "label": "I review it carefully before using it"
+              "key": "skim",
+              "label": "I skim it first"
             },
             {
-              "key": "low",
-              "label": "I rarely trust it and mostly rewrite it"
+              "key": "careful",
+              "label": "I read it carefully first"
             },
             {
-              "key": "not_used",
-              "label": "I do not use AI tools for code"
+              "key": "rewrite",
+              "label": "I read it carefully and usually rewrite much of it"
+            },
+            {
+              "key": "no_code",
+              "label": "I do not use AI to write code"
             }
           ]
         }
@@ -932,6 +966,87 @@
       "key": "work_career",
       "title": "Work and career",
       "questions": [
+        {
+          "key": "job_satisfaction",
+          "type": "scale",
+          "lead": {
+            "title": "Your current job"
+          },
+          "title": "Overall, how satisfied are you with your current job?",
+          "required": false,
+          "scale": {
+            "min": 1,
+            "max": 5,
+            "minLabel": "Very dissatisfied",
+            "maxLabel": "Very satisfied"
+          }
+        },
+        {
+          "key": "work_arrangement",
+          "type": "single_choice",
+          "title": "What is your current work arrangement?",
+          "required": false,
+          "options": [
+            {
+              "key": "onsite",
+              "label": "Fully on-site"
+            },
+            {
+              "key": "hybrid",
+              "label": "Hybrid (a mix of on-site and remote)"
+            },
+            {
+              "key": "remote",
+              "label": "Fully remote"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ],
+          "help": "Where you work from. The next question asks where your employer is."
+        },
+        {
+          "key": "employer_location",
+          "type": "single_choice",
+          "title": "Where is your employer or main client based?",
+          "help": "Whoever pays you, wherever you happen to work from.",
+          "required": false,
+          "options": [
+            {
+              "key": "davao",
+              "label": "In the Davao Region"
+            },
+            {
+              "key": "philippines",
+              "label": "Elsewhere in the Philippines (Manila, Cebu, etc.)"
+            },
+            {
+              "key": "apac",
+              "label": "Abroad — Asia-Pacific (Singapore, Australia, Japan, etc.)"
+            },
+            {
+              "key": "north_america",
+              "label": "Abroad — North America"
+            },
+            {
+              "key": "europe",
+              "label": "Abroad — Europe"
+            },
+            {
+              "key": "other_abroad",
+              "label": "Abroad — elsewhere"
+            },
+            {
+              "key": "multiple",
+              "label": "Multiple places / it varies"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ]
+        },
         {
           "key": "industry",
           "type": "single_choice",
@@ -1026,23 +1141,34 @@
             {
               "key": "solo",
               "label": "I am a solo freelancer / business owner"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
             }
           ]
         },
         {
           "key": "monthly_salary_php",
           "type": "single_choice",
+          "lead": {
+            "title": "Pay"
+          },
           "title": "What is your approximate monthly gross salary in PHP?",
-          "help": "Anonymous like every other answer, and safe to skip. Pay is the one figure nobody here can look up anywhere.",
+          "help": "Gross monthly pay before tax, not counting bonuses or 13th month. Convert other currencies at the current rate. Anonymous like every other answer, and safe to skip: pay is the one figure nobody here can look up anywhere.",
           "required": false,
           "options": [
             {
-              "key": "under_30k",
-              "label": "Less than ₱30,000"
+              "key": "under_20k",
+              "label": "Less than ₱20,000"
             },
             {
-              "key": "30k_50k",
-              "label": "₱30,000 - ₱49,999"
+              "key": "20k_35k",
+              "label": "₱20,000 - ₱34,999"
+            },
+            {
+              "key": "35k_50k",
+              "label": "₱35,000 - ₱49,999"
             },
             {
               "key": "50k_80k",
@@ -1065,26 +1191,21 @@
               "label": "₱250,000 or more"
             },
             {
+              "key": "not_earning",
+              "label": "I am not currently earning"
+            },
+            {
               "key": "prefer_not_to_say",
               "label": "Prefer not to say"
             }
           ]
         },
         {
-          "key": "job_satisfaction",
-          "type": "scale",
-          "title": "Overall, how satisfied are you with your current job?",
-          "required": false,
-          "scale": {
-            "min": 1,
-            "max": 5,
-            "minLabel": "Very dissatisfied",
-            "maxLabel": "Very satisfied"
-          }
-        },
-        {
           "key": "job_priorities",
           "type": "multi_choice",
+          "lead": {
+            "title": "What comes next"
+          },
           "title": "When considering a new job opportunity, what are the most important factors for you?",
           "required": false,
           "maxSelect": 3,
@@ -1118,7 +1239,7 @@
               "label": "Meaningful work / Impact of the product"
             }
           ],
-          "minSelect": 3
+          "allowOther": true
         },
         {
           "key": "job_seeking_status",
@@ -1148,60 +1269,52 @@
       "questions": [
         {
           "key": "community_health_rating",
-          "type": "single_choice",
-          "title": "How would you rate the current health of the Davao web development community?",
+          "type": "scale",
+          "lead": {
+            "title": "The community overall"
+          },
+          "title": "Overall, how would you rate the Davao web development community right now?",
+          "help": "Your overall impression. The specifics come next.",
           "required": false,
-          "options": [
-            {
-              "key": "1",
-              "label": "1 - Stagnant"
-            },
-            {
-              "key": "2",
-              "label": "2 - Slowly growing"
-            },
-            {
-              "key": "3",
-              "label": "3 - Average"
-            },
-            {
-              "key": "4",
-              "label": "4 - Vibrant"
-            },
-            {
-              "key": "5",
-              "label": "5 - Thriving"
-            }
-          ]
+          "scale": {
+            "min": 1,
+            "max": 5,
+            "minLabel": "Struggling",
+            "maxLabel": "Thriving"
+          }
         },
         {
           "key": "event_attendance",
           "type": "single_choice",
-          "title": "How often do you attend local tech meetups or conferences (online or in-person)?",
+          "lead": {
+            "title": "Events"
+          },
+          "title": "In the past year, how many local tech meetups or events did you attend?",
           "required": false,
           "options": [
             {
-              "key": "regularly",
-              "label": "Regularly (most events)"
+              "key": "none",
+              "label": "None"
             },
             {
-              "key": "sometimes",
-              "label": "Sometimes (a few times a year)"
+              "key": "one_two",
+              "label": "1 or 2"
             },
             {
-              "key": "rarely",
-              "label": "Rarely (once a year or less)"
+              "key": "three_five",
+              "label": "3 to 5"
             },
             {
-              "key": "never",
-              "label": "Never"
+              "key": "six_plus",
+              "label": "6 or more"
             }
-          ]
+          ],
+          "help": "Online or in person."
         },
         {
           "key": "event_barriers",
           "type": "multi_choice",
-          "title": "If you don't attend local tech events often, what are the main reasons?",
+          "title": "What makes it hard for you to attend local tech events?",
           "required": false,
           "options": [
             {
@@ -1229,22 +1342,35 @@
               "label": "I haven't found events that seem welcoming."
             },
             {
-              "key": "attends_regularly",
-              "label": "This does not apply to me; I attend regularly."
+              "key": "nothing",
+              "label": "Nothing in particular."
             }
           ],
           "allowOther": true
         },
         {
           "key": "biggest_challenge",
-          "type": "text",
+          "type": "long_text",
+          "lead": {
+            "title": "In your own words"
+          },
           "title": "What is the single biggest challenge for web developers in Davao City today?",
           "help": "One sentence is fine. Specific beats general.",
           "required": false
         },
         {
+          "key": "stay_or_leave",
+          "type": "long_text",
+          "title": "What would make you stay in Davao, or what would make you leave?",
+          "help": "Answer whichever half applies to you.",
+          "required": false
+        },
+        {
           "key": "desired_community_support",
           "type": "multi_choice",
+          "lead": {
+            "title": "What you would like more of"
+          },
           "title": "What kind of events, content, or support would you like to see more of from communities like webDavao?",
           "required": false,
           "options": [
@@ -1277,21 +1403,134 @@
               "label": "Networking and social events"
             }
           ],
-          "allowOther": true
+          "allowOther": true,
+          "maxSelect": 3
         },
         {
-          "key": "stay_or_leave",
-          "type": "long_text",
-          "title": "What would make you stay in Davao, or what would make you leave?",
-          "help": "Answer whichever half applies to you.",
-          "required": false
+          "key": "hiring_involvement",
+          "type": "single_choice",
+          "lead": {
+            "title": "If you help with hiring"
+          },
+          "title": "Are you involved in hiring web developers?",
+          "help": "For anyone who hires: managers, team leads, founders.",
+          "required": false,
+          "options": [
+            {
+              "key": "yes",
+              "label": "Yes"
+            },
+            {
+              "key": "no",
+              "label": "No"
+            }
+          ]
         },
         {
           "key": "hiring_challenge",
-          "type": "text",
+          "type": "long_text",
           "title": "What is the hardest part of finding web developers to hire in Davao?",
-          "help": "For anyone who hires: managers, team leads, founders.",
-          "required": false
+          "required": false,
+          "showWhen": {
+            "question": "hiring_involvement",
+            "equals": "yes"
+          }
+        },
+        {
+          "key": "junior_hiring_trend",
+          "type": "single_choice",
+          "title": "In the past year, has your team hired more or fewer entry-level developers than before?",
+          "required": false,
+          "showWhen": {
+            "question": "hiring_involvement",
+            "equals": "yes"
+          },
+          "options": [
+            {
+              "key": "more",
+              "label": "More than before"
+            },
+            {
+              "key": "same",
+              "label": "About the same"
+            },
+            {
+              "key": "fewer",
+              "label": "Fewer than before"
+            },
+            {
+              "key": "none",
+              "label": "We have not hired entry-level developers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "demographics",
+      "title": "About you",
+      "note": "Your answers are anonymous, and are only ever reported in aggregate.",
+      "questions": [
+        {
+          "key": "age_range",
+          "type": "single_choice",
+          "title": "What is your age?",
+          "required": false,
+          "options": [
+            {
+              "key": "under_18",
+              "label": "Under 18"
+            },
+            {
+              "key": "18_24",
+              "label": "18 - 24"
+            },
+            {
+              "key": "25_34",
+              "label": "25 - 34"
+            },
+            {
+              "key": "35_44",
+              "label": "35 - 44"
+            },
+            {
+              "key": "45_54",
+              "label": "45 - 54"
+            },
+            {
+              "key": "55_plus",
+              "label": "55 or older"
+            },
+            {
+              "key": "prefer_not_to_say",
+              "label": "Prefer not to say"
+            }
+          ]
+        },
+        {
+          "key": "gender_identity",
+          "type": "single_choice",
+          "title": "What is your gender identity?",
+          "required": false,
+          "options": [
+            {
+              "key": "man",
+              "label": "Man"
+            },
+            {
+              "key": "woman",
+              "label": "Woman"
+            },
+            {
+              "key": "nonbinary",
+              "label": "Non-binary"
+            },
+            {
+              "key": "prefer_not_to_say",
+              "label": "Prefer not to say"
+            }
+          ],
+          "allowOther": true
         }
       ]
     },
@@ -1329,12 +1568,9 @@
             {
               "key": "social_media",
               "label": "Social media (X, LinkedIn, Reddit, etc.)"
-            },
-            {
-              "key": "elsewhere",
-              "label": "Somewhere else"
             }
-          ]
+          ],
+          "allowOther": true
         },
         {
           "key": "final_thoughts",

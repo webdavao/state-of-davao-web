@@ -69,7 +69,7 @@ test('completes end to end and stores what was answered', async ({ page }) => {
   expect(answersFor(id, 'biggest_challenge')[0].value_text).toContain('browser answer')
 
   // The conditional question was revealed by answering its trigger.
-  expect(answersFor(id, 'pwa_features').length).toBeGreaterThan(0)
+  expect(answersFor(id, 'hiring_challenge').length).toBeGreaterThan(0)
 
   // The promise in the consent copy, checked from the browser side.
   expect(answersFor(id, 'report_email')).toHaveLength(0)

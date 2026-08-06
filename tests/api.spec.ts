@@ -51,7 +51,9 @@ function valid(): Record<string, unknown> {
       a[q.key] = Object.fromEntries(q.rows!.map((r) => [r.key, q.columns![0].key]))
     } else if (q.type === 'email') a[q.key] = 'Nate@Example.COM'
   }
-  a.pwa_built = 'no' // keeps the one conditional question not applicable
+  // Both gates answered so that everything behind them stays not applicable.
+  a.ai_used = 'no'
+  a.hiring_involvement = 'no'
   return a
 }
 
@@ -69,7 +71,7 @@ test.describe('submit', () => {
     expect(answersFor(body.id, 'frontend_frameworks')).toHaveLength(6)
     expect(answersFor(body.id, 'languages')).toHaveLength(2)
     expect(answersFor(body.id, 'job_satisfaction')[0].value_number).toBe(5)
-    expect(answersFor(body.id, 'pwa_features')).toHaveLength(0)
+    expect(answersFor(body.id, 'hiring_challenge')).toHaveLength(0)
   })
 
   test('keeps the report email away from the answers', async ({ request }) => {
@@ -201,16 +203,16 @@ test.describe('optional is not unvalidated', () => {
 test.describe('conditional questions', () => {
   test('answering one that does not apply is rejected', async ({ request }) => {
     const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
-      data: { edition: EDITION, answers: { ...valid(), pwa_features: ['manifest'] } },
+      data: { edition: EDITION, answers: { ...valid(), hiring_challenge: 'we cannot find seniors' } },
     })
     expect(res.status()).toBe(400)
-    expect((await res.json()).data?.pwa_features?.code).toBe('validation_not_applicable')
+    expect((await res.json()).data?.hiring_challenge?.code).toBe('validation_not_applicable')
   })
 
   test('a visible one may be answered or left blank', async ({ request }) => {
     for (const answers of [
-      { ...valid(), pwa_built: 'yes' },
-      { ...valid(), pwa_built: 'yes', pwa_features: ['manifest', 'push_notifications'] },
+      { ...valid(), hiring_involvement: 'yes' },
+      { ...valid(), hiring_involvement: 'yes', hiring_challenge: 'we cannot find seniors' },
     ]) {
       const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
         data: { edition: EDITION, answers },
@@ -240,7 +242,9 @@ test.describe('matrix', () => {
 })
 
 test.describe('selection bounds', () => {
-  test('job_priorities takes exactly three', async ({ request }) => {
+  // No question carries a minSelect any more, so validation_too_few_options is
+  // covered by the unit suite in frontend/ rather than from here.
+  test('job_priorities takes at most three', async ({ request }) => {
     const keys = byKey('job_priorities').options!.map((o) => o.key)
     const send = (n: number) =>
       request.post(`${BACKEND_URL}/api/survey/submit`, {
@@ -250,10 +254,8 @@ test.describe('selection bounds', () => {
     const tooMany = await send(4)
     expect((await tooMany.json()).data?.job_priorities?.code).toBe('validation_too_many_options')
 
-    const tooFew = await send(2)
-    expect((await tooFew.json()).data?.job_priorities?.code).toBe('validation_too_few_options')
-
     expect((await send(3)).status()).toBe(200)
+    expect((await send(1)).status()).toBe(200)
   })
 })
 
@@ -325,11 +327,11 @@ test.describe('write-in', () => {
     const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
       data: {
         edition: EDITION,
-        answers: { ...withOther(), ai_trust: 'other', ai_trust__other: 'depends' },
+        answers: { ...withOther(), job_seeking_status: 'other', job_seeking_status__other: 'sort of' },
       },
     })
     expect(res.status()).toBe(400)
-    expect((await res.json()).data).toHaveProperty('ai_trust')
+    expect((await res.json()).data).toHaveProperty('job_seeking_status')
   })
 })
 
