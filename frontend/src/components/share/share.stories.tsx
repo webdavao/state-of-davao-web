@@ -32,7 +32,7 @@ export const InModal: StoryObj = {
   render: () => (
     <ShareDialog title={miniSchema.title} surface="landing" url={URL}>
       <Button type="button" variant="outline" className="h-11 px-5 text-base">
-        <Share2 aria-hidden="true" data-icon="inline-start" />
+        <Share2 aria-hidden="true" />
         Share
       </Button>
     </ShareDialog>

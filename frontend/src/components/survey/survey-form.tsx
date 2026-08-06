@@ -34,6 +34,9 @@ const DRAFT_DEBOUNCE_MS = 600
 
 export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const [imageFailed, setImageFailed] = useState(false)
+  // Rejected submissions, client-side and from the server. What the error
+  // summary takes focus on.
+  const [attempt, setAttempt] = useState(0)
   const submit = useSubmitSurvey()
   const track = useAnalytics()
   const startedAt = useRef(Date.now())
@@ -109,6 +112,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
 
   const onInvalid = () => {
     const failed = sectionFieldNames(section).filter((name) => form.getFieldState(name).invalid)
+    setAttempt((n) => n + 1)
     track({
       name: 'step_validation_failed',
       edition: schema.edition,
@@ -152,6 +156,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
 
           const keys = Object.keys(error.fieldErrors)
           if (!keys.length) return
+          setAttempt((n) => n + 1)
           // The server validates the whole submission, so a rejected question
           // may belong to an earlier step.
           for (const key of keys) {
@@ -224,7 +229,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
         )}
       </header>
 
-      <ErrorSummary errors={summary} />
+      <ErrorSummary errors={summary} attempt={attempt} />
 
       {groups.map((group) => (
         <QuestionGroup key={group.key} lead={group.lead}>

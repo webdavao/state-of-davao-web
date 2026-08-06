@@ -57,6 +57,30 @@ test('will not advance past consent unanswered', async ({ page }) => {
   )
 })
 
+test('a failed step does not take focus back while it is being fixed', async ({ page }) => {
+  await page.goto(SURVEY_PATH)
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(errorSummary(page)).toBeFocused()
+
+  const heard = page.locator('#q-heard_about')
+  await heard.getByRole('radio', { name: 'Other', exact: true }).check()
+
+  const writeIn = heard.locator('#heard_about-other-text')
+  await expect(writeIn).toBeFocused()
+  const scrolled = await page.evaluate(() => window.scrollY)
+
+  // One character used to be all that fitted: the summary took focus on every
+  // revalidation, and the page scrolled out from under the caret.
+  await writeIn.pressSequentially('a friend', { delay: 20 })
+  await expect(writeIn).toHaveValue('a friend')
+  await expect(writeIn).toBeFocused()
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
+
+  // Still announced on the next rejected attempt, which is what it is for.
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(errorSummary(page)).toBeFocused()
+})
+
 test('completes end to end and stores what was answered', async ({ page }) => {
   const errors = watchErrors(page)
   await gotoSurvey(page, schema)
