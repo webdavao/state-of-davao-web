@@ -156,7 +156,7 @@ export const miniSchema: EditionSchema = {
     },
   ],
   closing: {
-    title: 'Daghang salamat.',
+    title: 'Daghang salamat!',
     body: 'Your time and your answers are what make this report possible.',
   },
 }

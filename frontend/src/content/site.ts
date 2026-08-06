@@ -12,16 +12,16 @@ export const ESTIMATED_TIME = '15 minutes'
 export const REPORT_PROMISE =
   'Every answer becomes part of a public, anonymised dataset and a written report, both free for anyone to read, quote and re-analyse.'
 
-export const TAGLINE = 'The Davao web scene, measured by the people who build it.'
+export const TAGLINE = 'Our scene, in our own numbers.'
 
 export const LANDING = {
   intro:
-    'This is a community-run survey of web developers in Davao City and the wider Davao Region: students, freelancers, agency and product engineers, and anyone who ships for the web here. It runs once a year so we can see what actually changes.',
+    'Kumusta. This is a community-run survey of everyone building for the web in Davao City and the wider Davao Region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.',
 
   /** Why answering is worth the time. See the framing rule in CLAUDE.md. */
   why: [
-    'It exists so the community can see itself clearly. What people are actually building with, what the work pays, what keeps getting in the way, and what everyone wants more of are all things people here have a hunch about and nobody has a number for.',
-    'Whatever it finds comes back to you: the report, and the anonymised data behind it, free to read and free to reuse. No sign-up, no waiting list, no version you have to ask for.',
+    'It exists so we can see ourselves clearly. What we are actually building with, what the work pays, what keeps getting in the way, and what we all want more of are things everyone here has a hunch about and nobody has a number for.',
+    'Whatever it finds comes straight back to you: the report, and the anonymised data behind it, free to read and free to reuse. No sign-up, no waiting list, no version you have to ask for.',
   ],
 
   /** Keyed by section key; a section with no entry shows only its title. */
@@ -50,7 +50,7 @@ export const LANDING = {
 } as const
 
 export const CREDIT = {
-  lead: 'Brought to you by',
+  lead: 'Run by',
   /** Same page the closing copy already links to. */
   url: 'https://www.facebook.com/pwapilipinasdavao',
 }
@@ -58,10 +58,10 @@ export const CREDIT = {
 export const CLOSING = {
   next: REPORT_PROMISE,
   shareLead:
-    'One more thing that genuinely helps: pass it on. Who answers is the biggest limit on what this survey can claim, and the fastest way to fix that is someone you work with.',
+    'One more thing that genuinely helps: pass it on. Who answers is the biggest limit on what this survey can say, and the fastest fix is the person sitting next to you.',
 }
 
 /** Pre-filled when sharing. Short enough to survive a repost. */
 export function shareText(title: string): string {
-  return `I just filled in ${title}, an open data survey of the developer community in Davao. Takes about ${ESTIMATED_TIME}:`
+  return `I just answered ${title}, an open survey of the dev community here in Davao. Takes about ${ESTIMATED_TIME}:`
 }
