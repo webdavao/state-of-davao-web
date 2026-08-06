@@ -16,7 +16,7 @@ export const TAGLINE = 'Our scene, in our own numbers.'
 
 export const LANDING = {
   intro:
-    'Kumusta. This is a community-run survey of everyone building for the web in Davao City and the wider Davao Region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.',
+    'This is a community-run survey of everyone building for the web in Davao City and the wider Davao Region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.',
 
   /** Why answering is worth the time. See the framing rule in the project docs. */
   why: [
