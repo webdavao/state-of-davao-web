@@ -28,6 +28,10 @@ src/
     survey-states.tsx               loading, load failure, not-open / closed
     fields/index.ts                 type -> component registry
     fields/<type>-field.tsx         one control per question type
+  components/share/
+    share-panel.tsx                 every way to hand the survey on
+    share-dialog.tsx                the same panel behind a trigger
+    social-marks.tsx                the destinations' own marks, inlined
   routes/index.tsx                  the landing page
   routes/survey.tsx                 the form
 ```

@@ -9,9 +9,6 @@
  */
 export const ESTIMATED_TIME = '15 minutes'
 
-export const REPORT_PROMISE =
-  'Every answer becomes part of a public, anonymised dataset and a written report, both free for anyone to read, quote and re-analyse.'
-
 export const TAGLINE = 'Our scene, in our own numbers.'
 
 export const LANDING = {
@@ -55,12 +52,39 @@ export const CREDIT = {
 }
 
 export const CLOSING = {
-  next: REPORT_PROMISE,
+  next:
+    'After the survey ends, we will publish a report along with the anonymised dataset compiled from your answers. Both are free for anyone to read, quote and re-analyse.',
+  /** The card's own call to action: where the report will actually turn up. */
+  follow: 'Follow webDavao for updates',
   shareLead:
     'One more thing that genuinely helps: pass it on. Who answers is the biggest limit on what this survey can say, and the fastest fix is the person sitting next to you.',
 }
 
+/**
+ * Where a share panel is being shown. The pre-filled text is first person, so
+ * only somebody who reached the end can say they answered it.
+ */
+export type ShareSurface = 'landing' | 'complete'
+
+export const SHARE = {
+  title: 'Share',
+  action: 'Share it',
+  lead: {
+    landing:
+      'The more of us who answer, the more this can actually say. Know someone else who builds for the web here? Send it their way.',
+    complete: 'One link, and the next person building for the web here gets counted too.',
+  } as Record<ShareSurface, string>,
+  targetsLead: 'Or share it through',
+  copyLabel: 'Copy link to the survey',
+  /** Appended only where a post is searchable by them. In a message or an
+      email they are noise, which is why they are not part of `shareText`. */
+  hashtags: '#StateOfDavaoWeb2026 #webDavao',
+}
+
 /** Pre-filled when sharing. Short enough to survive a repost. */
-export function shareText(title: string): string {
-  return `I just answered ${title}, an open survey of the dev community here in Davao. Takes about ${ESTIMATED_TIME}:`
+export function shareText(title: string, surface: ShareSurface = 'complete'): string {
+  if (surface === 'landing') {
+    return `${title} is open: an anonymous survey of everyone building for the web in Davao and the region. Takes about ${ESTIMATED_TIME}.`
+  }
+  return `I just answered ${title}, an open survey of the dev community here in Davao. Takes about ${ESTIMATED_TIME}.`
 }
