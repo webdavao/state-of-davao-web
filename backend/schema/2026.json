@@ -798,10 +798,6 @@
               "label": "Rust"
             },
             {
-              "key": "solidity",
-              "label": "Solidity"
-            },
-            {
               "key": "go",
               "label": "Go"
             },
@@ -918,11 +914,23 @@
             },
             {
               "key": "claude",
-              "label": "Claude"
+              "label": "Claude (the chat app)"
+            },
+            {
+              "key": "claude_code",
+              "label": "Claude Code (terminal or editor agent)"
             },
             {
               "key": "gemini",
               "label": "Gemini"
+            },
+            {
+              "key": "gemini_cli",
+              "label": "Gemini CLI"
+            },
+            {
+              "key": "codex",
+              "label": "OpenAI Codex"
             },
             {
               "key": "cursor",
@@ -931,6 +939,26 @@
             {
               "key": "windsurf",
               "label": "Windsurf"
+            },
+            {
+              "key": "cline",
+              "label": "Cline"
+            },
+            {
+              "key": "deepseek",
+              "label": "DeepSeek"
+            },
+            {
+              "key": "replit",
+              "label": "Replit Agent"
+            },
+            {
+              "key": "app_builders",
+              "label": "v0 / Bolt / Lovable and similar app generators"
+            },
+            {
+              "key": "amazon_q",
+              "label": "Amazon Q Developer"
             },
             {
               "key": "local_models",

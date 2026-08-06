@@ -709,7 +709,8 @@ fix nothing.
 - `languages`: `solidity`. Weakest of the three, added because that question is
   a "which have you worked with" checklist where completeness is the point.
 
-Deliberately **not** added: `want_to_learn`, `primary_role`,
+Deliberately **not** added: `want_to_learn` (a `solidity` option landed there
+by mistake in the first pass and was removed), `primary_role`,
 `backend_frameworks`, `deployment_targets`, and any new question or section.
 The line is whether the option's *absence* forces a wrong answer. On an
 interest list it does not — `allowOther` and a three-pick cap already make it
@@ -723,6 +724,41 @@ numbers that cannot be published.
 who typed a variant of Davao DeFi into `heard_about__other` or
 `communities__other` before this landed belongs in `davao_defi`; `schema_hash`
 marks where the split falls.
+
+### Added after the review: the AI tool list, grounded in 2026
+
+`ai_tools` listed seven products and had gone stale: no CLI agent, nothing from
+the app-generator category, and nothing outside the three US labs. On the
+section whose numbers will be quoted most, that is a measurement problem rather
+than an omission. Seven options became fifteen.
+
+**Why a checklist justifies this where `want_to_learn` did not.** The test used
+for the web3 additions — does the option's absence force a *wrong* answer —
+gives the wrong reading here. A multi-select carries **one** write-in slot, so a
+respondent using Claude Code, Cline and DeepSeek can name one of the three, and
+the other two vanish. On a single-choice question the write-in is sufficient. On
+a checklist in a fast-moving category it systematically under-measures, and the
+faster the category moves the worse it gets.
+
+Added: `claude_code`, `codex`, `gemini_cli`, `cline`, `deepseek`, `replit`,
+`app_builders` (v0 / Bolt / Lovable), `amazon_q`.
+
+**One existing label was changed**, which is the worse class of mid-field edit
+and was still the right call: `claude` now reads "Claude (the chat app)". Beside
+"Claude Code" in a shuffled list, a bare "Claude" is ambiguous, and the
+ambiguity would be permanent while the break is recorded. Note that pre-change
+`claude` ticks already include Claude Code users, so that option's early count
+is an over-count, not merely a different one.
+
+Deliberately left out on uncertain adoption rather than guessed at: Antigravity,
+Kiro, Trae, Grok, Qwen. `allowOther` catches them, and the write-ins are what
+should decide the 2027 list.
+
+**Analysis rule, and it matters more here than anywhere else in this file:**
+report AI-tool shares from the **post-change cohort only**, filtering on
+`schema_hash`. A tool added mid-field is structurally undercounted against one
+present from the start. For `davao_defi` that distorts a minor count; here it
+would distort the section's headline.
 
 ### The disclosure work
 
