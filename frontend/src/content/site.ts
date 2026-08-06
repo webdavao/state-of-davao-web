@@ -61,6 +61,25 @@ export const CLOSING = {
 }
 
 /**
+ * The badge offered on the closing screen.
+ *
+ * One claim link serves everyone and anyone holding it can redeem it, so this
+ * copy must not say the badge attests that its holder answered.
+ */
+export const BADGE = {
+  trigger: 'Claim your badge',
+  title: 'Your badge',
+  lead: 'A small thing to mark it. Post it, print it, or keep it somewhere quiet.',
+  /** The Davi wordmark follows it and supplies the name. */
+  claim: 'Redeem via',
+  /** Shown under the Davi action, for anyone who has not met Davi. */
+  claimNote: 'Kept in your Davi wallet, next to everything else you have collected.',
+  download: 'Download image',
+  downloadNote: 'No account needed.',
+  alt: 'Badge for taking part in the State of Davao Web survey',
+}
+
+/**
  * Where a share panel is being shown. The pre-filled text is first person, so
  * only somebody who reached the end can say they answered it.
  */

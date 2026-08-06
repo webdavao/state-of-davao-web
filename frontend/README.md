@@ -95,9 +95,19 @@ public/brand/
                       credit. Green and gold, so it reads on paper and on the
                       dark theme alike — but never on either green surface
   og.png              social card
+public/badge/
+  2026.svg            the participation badge, one file per edition. Self
+                      contained: the lockup is inlined as paths, so it opens
+                      and edits anywhere
+  2026.png            1200x1200 render of it, which is what the closing screen
+                      previews and hands over. Regenerate it by exporting the
+                      SVG at 1200x1200 with Alan Sans available
 public/favicon.ico    plus apple-touch-icon.png and the icon-*.png set
 public/manifest.webmanifest
 ```
+
+Unlike `brand/`, the badge is not optional: `BadgeDialog` previews it, so an
+edition without one shows a broken frame rather than falling back.
 
 **The lockup is two lines of type beside a badge**, so a given height buys half
 the type a single-line mark would: at 20px each line is under 7px. Nothing

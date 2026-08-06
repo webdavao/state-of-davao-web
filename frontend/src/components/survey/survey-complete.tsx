@@ -1,9 +1,11 @@
-import { ArrowUpRight, FastForward } from 'lucide-react'
+import { ArrowUpRight, Award, FastForward } from 'lucide-react'
 
+import { BadgeDialog } from '@/components/badge/badge-dialog'
 import { DurianMark } from '@/components/brand/wordmark'
 import { Prose } from '@/components/prose'
 import { SharePanel } from '@/components/share/share-panel'
-import { CLOSING, CREDIT } from '@/content/site'
+import { Button } from '@/components/ui/button'
+import { BADGE, CLOSING, CREDIT } from '@/content/site'
 import type { Closing } from '@/lib/survey-schema'
 
 /**
@@ -43,6 +45,17 @@ export function SurveyComplete({ closing, title }: { closing: Closing; title: st
             <ArrowUpRight aria-hidden="true" className="size-4" />
           </a>
         </div>
+      </div>
+
+      {/* The one thing here that is behind a button: it opens on a preview of
+          the artwork, which is too big to sit inline above the share ask. */}
+      <div className="grid justify-items-center">
+        <BadgeDialog>
+          <Button type="button" variant="outline" className="h-11 px-5 text-base">
+            <Award aria-hidden="true" />
+            {BADGE.trigger}
+          </Button>
+        </BadgeDialog>
       </div>
 
       {/* Inline, not behind a button: nothing else is left to do on this
