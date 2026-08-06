@@ -72,10 +72,7 @@ export const BADGE = {
   lead: 'A small thing to mark it. Post it, print it, or keep it somewhere quiet.',
   /** The Davi wordmark follows it and supplies the name. */
   claim: 'Redeem via',
-  /** Shown under the Davi action, for anyone who has not met Davi. */
-  claimNote: 'Kept in your Davi wallet, next to everything else you have collected.',
   download: 'Download image',
-  downloadNote: 'No account needed.',
   alt: 'Badge for taking part in the State of Davao Web survey',
 }
 

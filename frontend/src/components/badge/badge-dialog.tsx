@@ -60,42 +60,33 @@ export function BadgeDialog({
           className="w-full rounded-lg border"
         />
 
-        <div className="grid gap-3">
+        <div className="grid gap-2">
           {claimUrl && (
-            <div className="grid gap-1.5">
-              <Button asChild className={`h-11 w-full ${DAVI_BLUE}`}>
-                <a
-                  href={claimUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  onClick={() => track({ name: 'badge_used', edition: EDITION, via: 'davi' })}
-                >
-                  {BADGE.claim}
-                  {/* Button squares up any child svg that carries no `size-`
-                      class, which crushes a 2.8:1 wordmark. */}
-                  <DaviMark className="h-5! w-auto!" />
-                </a>
-              </Button>
-              <p className="text-center text-xs text-muted-foreground">{BADGE.claimNote}</p>
-            </div>
-          )}
-
-          <div className="grid gap-1.5">
-            <Button asChild variant="outline" className="h-11 w-full">
+            <Button asChild className={`h-11 w-full ${DAVI_BLUE}`}>
               <a
-                href={BADGE_IMAGE}
-                download={BADGE_FILENAME}
-                onClick={() => track({ name: 'badge_used', edition: EDITION, via: 'download' })}
+                href={claimUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                onClick={() => track({ name: 'badge_used', edition: EDITION, via: 'davi' })}
               >
-                <Download aria-hidden="true" />
-                {BADGE.download}
+                {BADGE.claim}
+                {/* Button squares up any child svg that carries no `size-`
+                    class, which crushes a 2.8:1 wordmark. */}
+                <DaviMark className="h-5! w-auto!" />
               </a>
             </Button>
-            {/* Only worth saying next to an action that does need one. */}
-            {claimUrl && (
-              <p className="text-center text-xs text-muted-foreground">{BADGE.downloadNote}</p>
-            )}
-          </div>
+          )}
+
+          <Button asChild variant="outline" className="h-11 w-full">
+            <a
+              href={BADGE_IMAGE}
+              download={BADGE_FILENAME}
+              onClick={() => track({ name: 'badge_used', edition: EDITION, via: 'download' })}
+            >
+              <Download aria-hidden="true" />
+              {BADGE.download}
+            </a>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
