@@ -122,7 +122,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
     >
       <Link to="/survey" search={{ step: 0 }}>
         Start the survey
-        <ArrowRight aria-hidden="true" data-icon="inline-end" />
+        <ArrowRight aria-hidden="true" />
       </Link>
     </Button>
   )
@@ -257,7 +257,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           {start}
           <ShareDialog title={schema.title} surface="landing">
             <Button type="button" variant="outline" className="h-11 px-5 text-base">
-              <Share2 aria-hidden="true" data-icon="inline-start" />
+              <Share2 aria-hidden="true" />
               {SHARE.title}
             </Button>
           </ShareDialog>

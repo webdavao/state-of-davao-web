@@ -210,11 +210,7 @@ export function SharePanel({
           aria-label={copied ? 'Link copied' : SHARE.copyLabel}
           onClick={() => void copy()}
         >
-          {copied ? (
-            <Check aria-hidden="true" data-icon="inline-start" />
-          ) : (
-            <Copy aria-hidden="true" data-icon="inline-start" />
-          )}
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? 'Copied' : 'Copy'}
         </Button>
       </div>
