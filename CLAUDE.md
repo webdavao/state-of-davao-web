@@ -102,12 +102,26 @@ expensive way; apply them to every question added or reworded.
 
 **Voice**
 
-- **Sentence case, and no ceremony.** No Title Case, no exclamation marks, no
-  authoring scaffolding leaking into titles (`About You (The "Who")`). A section
-  called "Your Privacy is Our Priority" reads as *less* trustworthy than one
-  called "Privacy and consent": insisting on your own good faith is a claim, and
-  a flat statement of fact is not. The local register is a separate axis and is
-  welcome. "Daghang salamat." keeps the warmth without the exclamation mark.
+- **Two registers, and the line between them is measurement.** Question stems,
+  `help`, option labels and section titles are the instrument. They stay plain
+  and neutral, because enthusiasm in a stem is priming and a respondent cannot
+  answer around it: an exclamation mark there reads as pressure. Everything
+  wrapping the instrument is not measurement but invitation and thanks, and it
+  should sound like the people running it. That means `frontend/src/content/
+  site.ts`, the landing page, the closing block and the share text. Warmth costs
+  nothing there and is the whole difference between a form and an invitation
+  from your own community, so an exclamation mark is allowed where it is real.
+  Bisaya and the Davao register belong in this half, and belong up front where
+  people decide whether to start, not saved for the closing card once they
+  already have. A single "Daghang salamat." at the end is not warmth, it is a
+  garnish on something otherwise flat.
+- **Sentence case throughout, and no self-praise in either register.** No Title
+  Case, no authoring scaffolding leaking into titles (`About You (The "Who")`).
+  A section called "Your Privacy is Our Priority" reads as *less* trustworthy
+  than one called "Privacy and consent": insisting on your own good faith is a
+  claim, and a flat statement of fact is not. This is a separate axis from
+  warmth and it holds on the landing page as firmly as in the schema. Being
+  glad to see someone is warm; telling them how trustworthy you are is not.
 - **Do not explain why a section exists.** A preamble on every step is a screen
   of reading before the first question, and it is the author talking to
   themselves. Where a question genuinely needs justifying to be answered
