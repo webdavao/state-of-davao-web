@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /_/
 
-Sitemap: https://survey.webdavao.org/sitemap.xml
+Sitemap: https://state.webdavao.org/sitemap.xml
