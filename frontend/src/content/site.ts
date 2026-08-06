@@ -28,10 +28,11 @@ export const LANDING = {
   sectionBlurbs: {
     consent: 'What happens to your answers, and your consent to use them.',
     about_you: 'How you learned, what you do, and where you are based.',
-    tech_stack: 'Languages, frameworks, databases, editors and hosting.',
+    tech_stack: 'Languages, frameworks, databases, editors, hosting, and what you want to learn next.',
     ai: 'Whether you use AI tools, what for, and what your workplace allows.',
     work_career: 'Your job, where your employer is, pay, and what you want next.',
-    community: 'Events, what gets in the way, and what would make you stay.',
+    community:
+      'How the community is doing, events, what would make you stay, and hiring if that is part of your job.',
     demographics: 'Age and gender identity. Both optional, both skippable.',
     conclusion: 'How you found this, and where to send the report.',
   } as Record<string, string | undefined>,
