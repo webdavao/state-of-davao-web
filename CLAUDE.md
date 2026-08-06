@@ -24,10 +24,30 @@ the wording changed. Mint a new one when the meaning changed, even if the wordin
 did not. Analysis groups by key, so reusing a key across two different questions
 silently merges them.
 
+**The revision a response saw is derived, never typed.** `version` in the schema
+file is a human label and gets forgotten: 2026 ran one `version` across edits
+that added a question and retired an option key. Every response stores
+`schema_hash` instead, and `schema_snapshots` archives the instrument behind each
+hash the first time it is answered. That collection is an audit copy, not a
+source of truth — nothing reads it to render or validate, and the questions
+still live only in the files. Without it a blank answer cannot be told apart
+from a question that did not exist yet, which is not recoverable after the fact.
+
 **Anonymity is a promise made in the consent copy.** `responses` holds no IP,
 user agent, or account. Report emails live in `report_subscribers`, which has no
 relation to `responses` on purpose. Do not add anything that could re-identify a
 respondent, and do not join those two collections.
+
+**Having no relation is not what makes them unjoinable.** One request creates
+both rows, so anything recording *when* or *in what order* rebuilds the link
+without a foreign key. That is why `report_subscribers` carries no timestamp and
+is written outside the response transaction, and why the request log stores no
+IP. Do not add a timestamp or a sequence number back to that collection.
+
+**Row order in `report_subscribers` is response order**, which no schema change
+hides. The rule that covers it is about exports rather than code: the raw
+database is never published, and no extract handed to anyone includes that
+collection. `backend/README.md` says why.
 
 **Consent is enforced by `role`, not by the `required` flag.** Now that almost
 every question is optional, a stray edit to `required` must not be able to let
