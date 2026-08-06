@@ -1,10 +1,36 @@
-import { Outlet, createRootRoute } from '@tanstack/react-router'
+import { Compass } from 'lucide-react'
+import { Link, Outlet, createRootRoute } from '@tanstack/react-router'
 
 import { SiteFooter } from '@/components/site-footer'
+import { Button } from '@/components/ui/button'
 
 export const Route = createRootRoute({
   component: RootLayout,
+  notFoundComponent: NotFound,
 })
+
+/**
+ * Unknown paths are served with a real 404 status now, so this is a page a
+ * mistyped or truncated link actually lands on rather than a theoretical state.
+ */
+function NotFound() {
+  return (
+    <div className="mx-auto grid max-w-md justify-items-center gap-4 px-4 py-16 text-center">
+      <Compass aria-hidden="true" className="size-8 text-muted-foreground" />
+      <div className="grid gap-2">
+        <h1 className="font-heading text-2xl font-medium tracking-tight">
+          There is nothing at this address
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          The link may have been cut short somewhere along the way. The survey is still where it was.
+        </p>
+      </div>
+      <Button asChild className="h-11 px-5">
+        <Link to="/">Go to the survey</Link>
+      </Button>
+    </div>
+  )
+}
 
 /**
  * Skip link, content, footer — and nothing else.

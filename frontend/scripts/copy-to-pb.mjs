@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url'
  *
  * PocketBase serves that directory statically at `/`, which puts the app and
  * the API on one origin — the reason VITE_POCKETBASE_URL defaults to empty.
- * Its --indexFallback is on by default, so client-side routes resolve.
+ * `pb_hooks/spa.pb.js` is what serves it: client-side routes resolve to
+ * index.html and everything else 404s.
  *
  * The target is wiped first: a stale asset left behind from an earlier build
  * still gets served, and hashed filenames mean it would never be overwritten.

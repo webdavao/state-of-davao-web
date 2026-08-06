@@ -28,7 +28,7 @@ if (!process.env.SODW_PREPARED) {
  */
 export default defineConfig({
   testDir: '.',
-  testMatch: /(api|survey|minimal|writein|analytics|resume)\.spec\.ts/,
+  testMatch: /(api|survey|minimal|writein|analytics|resume|serving)\.spec\.ts/,
   // Filling forty questions across six steps is inherently slow; the default
   // 30s cap fails on volume rather than on anything being wrong.
   timeout: 120_000,
