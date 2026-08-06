@@ -65,6 +65,11 @@ function LandingPage() {
   return <OpenEdition schema={schema} />
 }
 
+const RAYS = { width: '165%', x: 35.41, y: 49.84 }
+
+const RAYS_BAND =
+  'radial-gradient(ellipse 90% 27% at 35.41% 46%, #000 0%, #000 8%, transparent 100%)'
+
 function Rail({ className }: { className?: string }) {
   return (
     <span
@@ -126,18 +131,32 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
     <>
       {/* The hero owns the top edge — no navbar above it. The wordmark sits
           inside it as brand rather than as chrome. */}
-      <section className="bg-hero text-hero-foreground">
-        <div className="mx-auto grid w-full max-w-3xl gap-5 px-4 pt-3 pb-8 sm:pb-10">
+      <section className="relative overflow-hidden bg-hero text-hero-foreground">
+        <div className="mx-auto grid w-full max-w-3xl gap-5 px-4 pt-4 pb-8 sm:pt-6 sm:pb-10">
           <div className="flex justify-end">
             <ThemeToggle onDark />
           </div>
 
-          <div className="grid gap-3">
+          <div className="grid gap-6">
             {/* The lockup is the title — it carries the name and the edition,
                 so setting both as type as well would say it twice. The h1 is
                 real: screen readers get the alt as its text. */}
-            <h1>
-              <Wordmark className="h-20 sm:h-28" tone="mid" alt={schema.title} />
+            <h1 className="relative isolate w-fit">
+              <img
+                src="/brand/rays.png"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -z-10 max-w-none opacity-60"
+                style={{
+                  width: RAYS.width,
+                  left: '16.14%',
+                  top: '50%',
+                  translate: `${-RAYS.x}% ${-RAYS.y}%`,
+                  maskImage: RAYS_BAND,
+                  WebkitMaskImage: RAYS_BAND,
+                }}
+              />
+              <Wordmark className="block h-20 sm:h-28" tone="mid" alt={schema.title} />
             </h1>
             <p className="max-w-xl text-lg text-hero-foreground/90 text-pretty">{TAGLINE}</p>
           </div>
