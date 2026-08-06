@@ -36,6 +36,10 @@
               "label": "AWS User Group Davao"
             },
             {
+              "key": "davao_defi",
+              "label": "Davao DeFi Community"
+            },
+            {
               "key": "devcon_davao",
               "label": "DEVCON Davao"
             },
@@ -379,6 +383,10 @@
             {
               "key": "rust",
               "label": "Rust"
+            },
+            {
+              "key": "solidity",
+              "label": "Solidity"
             },
             {
               "key": "kotlin",
@@ -906,11 +914,19 @@
             },
             {
               "key": "claude",
-              "label": "Claude"
+              "label": "Claude (the chat app)"
+            },
+            {
+              "key": "claude_code",
+              "label": "Claude Code"
             },
             {
               "key": "gemini",
-              "label": "Gemini"
+              "label": "Gemini / Gemini Code Assist"
+            },
+            {
+              "key": "codex",
+              "label": "OpenAI Codex"
             },
             {
               "key": "cursor",
@@ -919,6 +935,42 @@
             {
               "key": "windsurf",
               "label": "Windsurf"
+            },
+            {
+              "key": "cline",
+              "label": "Cline / Kilo Code"
+            },
+            {
+              "key": "antigravity",
+              "label": "Google Antigravity"
+            },
+            {
+              "key": "jetbrains_ai",
+              "label": "JetBrains AI Assistant or Junie"
+            },
+            {
+              "key": "kiro",
+              "label": "Kiro / Amazon Q Developer"
+            },
+            {
+              "key": "aider",
+              "label": "Aider"
+            },
+            {
+              "key": "opencode",
+              "label": "opencode"
+            },
+            {
+              "key": "app_builders",
+              "label": "Replit Agent / Lovable / Bolt / v0"
+            },
+            {
+              "key": "deepseek",
+              "label": "DeepSeek"
+            },
+            {
+              "key": "qwen",
+              "label": "Qwen / Qwen Code"
             },
             {
               "key": "local_models",
@@ -1099,6 +1151,10 @@
             {
               "key": "aws_davao",
               "label": "AWS User Group Davao"
+            },
+            {
+              "key": "davao_defi",
+              "label": "Davao DeFi Community"
             },
             {
               "key": "devcon_davao",
@@ -1434,6 +1490,10 @@
             {
               "key": "finance",
               "label": "Finance or fintech"
+            },
+            {
+              "key": "blockchain_web3",
+              "label": "Blockchain or web3"
             },
             {
               "key": "marketing",
