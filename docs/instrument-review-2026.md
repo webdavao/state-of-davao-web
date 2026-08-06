@@ -688,6 +688,122 @@ two cohorts at that point, distinguishable by `schema_hash`.
   before the review and it is not one of the review's findings; it wants an
   `exclusive` flag in both validators and the two choice components.
 
+### Added after the review: web3 options
+
+Three option keys, added mid-field once it emerged that Davao DeFi Community is
+an active local community and handles web3. Purely additive, no key removed, no
+stem reworded — the mildest class of mid-field change, and `version` was
+deliberately **not** bumped so that in-progress drafts survive: every key a
+draft holds is still valid, and discarding them would cost real responses to
+fix nothing.
+
+- `communities` and `heard_about`: `davao_defi`. This was the actual defect. The
+  two lists are meant to be exhaustive of the local scene, and a missing
+  organisation forced anyone who follows them into "None of these" or a
+  write-in. On `heard_about` that is worse than untidy: the question exists to
+  diagnose who the survey reached, so an uncatalogued recruiter is the one
+  omission it cannot absorb.
+- `industry`: `blockchain_web3`. Single-choice, so the absence did not produce a
+  blank — it pushed people into "Finance or fintech", which is a wrong answer
+  rather than a missing one.
+- `languages`: `solidity`. Weakest of the three, added because that question is
+  a "which have you worked with" checklist where completeness is the point.
+
+Deliberately **not** added: `want_to_learn` (a `solidity` option landed there
+by mistake in the first pass and was removed), `primary_role`,
+`backend_frameworks`, `deployment_targets`, and any new question or section.
+The line is whether the option's *absence* forces a wrong answer. On an
+interest list it does not — `allowOther` and a three-pick cap already make it
+non-exhaustive — and a smart-contract entry under "server-side or full-stack
+frameworks" is a category error. A web3 *section* remains the wrong shape
+entirely: at this sample size a gated branch would return cells of two or
+three, which the small-cell rule suppresses, so it would cost completion for
+numbers that cannot be published.
+
+**At analysis time**, fold the pre-change write-ins into the new keys. Anyone
+who typed a variant of Davao DeFi into `heard_about__other` or
+`communities__other` before this landed belongs in `davao_defi`; `schema_hash`
+marks where the split falls.
+
+### Added after the review: the AI tool list, grounded in 2026
+
+`ai_tools` listed seven products and had gone stale: no CLI agent, no agentic
+IDE beyond Cursor and Windsurf, and nothing outside the three US labs. On the
+section whose numbers get quoted most, that is a measurement problem rather
+than an omission. Seven options became fourteen.
+
+**Why a checklist justifies this where `want_to_learn` did not.** The test used
+for the web3 additions — does the option's absence force a *wrong* answer —
+reads differently here. A multi-select carries **one** write-in slot, so a
+respondent using Claude Code, Cline and DeepSeek can name one of the three and
+the other two vanish. On a single-choice question the write-in is sufficient.
+On a checklist in a fast-moving category it systematically under-measures.
+
+**The list is picked from published adoption data, not from recall.** An
+earlier pass was assembled from memory and got several calls wrong: it invented
+a Gemini CLI entry that appears in no survey, added Amazon Q on no figure at
+all, and left out Antigravity and JetBrains AI as "uncertain" when both poll
+higher than OpenAI Codex, which it had included. The rule now is that a tool
+earns a line if it appears in Stack Overflow 2026's scored set, or reaches ~5%
+in the JetBrains AI Pulse survey, or has a specific regional argument.
+
+| tool | evidence |
+|---|---|
+| GitHub Copilot | 29% JetBrains workplace adoption; 68% Stack Overflow |
+| ChatGPT | 28% JetBrains; 82% Stack Overflow |
+| Cursor | 18% JetBrains; 17.9% Stack Overflow, its first year in the survey |
+| Claude Code | 18% JetBrains, up ~6x in eight months; 9.7% Stack Overflow |
+| JetBrains AI Assistant / Junie | 9% and 5% JetBrains |
+| Gemini / Gemini Code Assist | 8% JetBrains |
+| Claude, the chat app | 7% JetBrains, counted separately from Claude Code |
+| Google Antigravity | 6% JetBrains |
+| Windsurf | ~5% JetBrains |
+| OpenAI Codex | 3% JetBrains |
+| Cline | in Stack Overflow's scored set; ~5M installs, 58k stars |
+| Replit Agent / Lovable / Bolt / v0 | Replit Agent is in Stack Overflow's scored set; grouped as one line because the category matters more than the vendor |
+| DeepSeek | regional rather than global: reported in routine use by Southeast Asian and Philippine developers, and the cheapest frontier-class option, which matters more here than in the surveys above |
+| Qwen / Qwen Code | same regional argument, plus Apache-2.0 and runnable on 16GB of RAM. Kept as its own line rather than merged with DeepSeek: two lines can always be combined at analysis time, and a merged one can never be split |
+
+**One existing label changed**, which is the worse class of mid-field edit and
+was still right: `claude` now reads "Claude (the chat app)". Beside "Claude
+Code" in a shuffled list a bare "Claude" is ambiguous, and the JetBrains survey
+splits the two for the same reason. Pre-change `claude` ticks include Claude
+Code users, so that option's early count is an over-count rather than merely a
+different one.
+
+**A note on the cut, since it is not "everything in the surveys".** At n≈250
+with k=5, a tool ticked by fewer than about 2% of respondents produces a
+suppressed cell: burden paid, nothing publishable gained. So the bar is a tool
+plausibly reaching five people *in Davao*, which is why local knowledge counts
+as evidence alongside the surveys — Kiro is here because organisers report
+hearing about it locally, and that is a better signal for this population than
+a global percentage.
+
+Still out: **Roo Code**, archived May 2026; **Devin**, at enterprise pricing
+against local salaries; **Warp**, **Google Jules**, **Factory AI**, **Manus**,
+**Tabnine**, **Trae** and **Grok**, none of which has either a published figure
+near the cut or a local signal. That list is a judgement, not a finding — if
+any of them is in visible use here, it belongs in, on the same grounds Kiro
+got in. `allowOther` catches the rest, and the write-ins are what should settle
+the 2027 list.
+
+Eighteen options is long for a checklist. It is defensible because the list is
+shuffled, single-column and made of short product names, so it is scanned
+rather than read — but it is at the limit, and 2027 should cut from the bottom
+using this edition's actual counts rather than add again.
+
+**Analysis rule, and it matters more here than anywhere else in this file:**
+report AI-tool shares from the **post-change cohort only**, filtering on
+`schema_hash`. A tool added mid-field is structurally undercounted against one
+present from the start. For `davao_defi` that distorts a minor count; here it
+would distort the section's headline.
+
+Sources: [Stack Overflow Developer Survey
+2026](https://survey.stackoverflow.co/2026), [JetBrains, *Which AI Coding Tools
+Do Developers Actually Use at
+Work?*](https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/)
+(AI Pulse, January 2026, 10,000+ professional developers).
+
 ### The disclosure work
 
 Finding 12 was not a schema change. `tools/export.mjs` is the answer to it: it
