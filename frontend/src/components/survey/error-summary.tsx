@@ -8,15 +8,30 @@ export interface SummarisedError {
   message: string
 }
 
-/** What needs attention, at the top of the step, with a link to each problem. */
-export function ErrorSummary({ errors }: { errors: SummarisedError[] }) {
+/**
+ * What needs attention, at the top of the step, with a link to each problem.
+ *
+ * `attempt` counts rejected submissions, and is the only thing that moves focus
+ * here: keying on `errors` fires on every keystroke, since a failed step
+ * revalidates on change.
+ */
+export function ErrorSummary({
+  errors,
+  attempt = 0,
+}: {
+  errors: SummarisedError[]
+  attempt?: number
+}) {
   const ref = useRef<HTMLDivElement>(null)
+  const announced = useRef(attempt)
 
-  // Every failed attempt, not only the first: being bounced again is new
-  // information both times.
+  // Guarded on the counter rather than keyed on it: the errors can land a
+  // render later, when there is still nothing to focus.
   useEffect(() => {
-    if (errors.length) ref.current?.focus()
-  }, [errors])
+    if (!errors.length || announced.current === attempt) return
+    announced.current = attempt
+    ref.current?.focus()
+  }, [attempt, errors])
 
   if (!errors.length) return null
 
