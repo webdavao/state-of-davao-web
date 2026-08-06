@@ -52,6 +52,42 @@ export const cappedMultiChoice: Question = {
   ],
 }
 
+/** Shuffled, with an escape pinned to the end and a write-in after it. */
+export const shuffledMultiChoice: Question = {
+  key: 'communities',
+  type: 'multi_choice',
+  title: 'Which local tech communities do you follow or take part in?',
+  required: false,
+  shuffle: true,
+  allowOther: true,
+  otherLabel: 'Another community',
+  options: [
+    { key: 'aws_davao', label: 'AWS User Group Davao' },
+    { key: 'devcon_davao', label: 'DEVCON Davao' },
+    { key: 'durianpy', label: 'DurianPy' },
+    { key: 'gdg_davao', label: 'GDG Davao' },
+    { key: 'ux_davao', label: 'UX Davao' },
+    { key: 'web_davao', label: 'webDavao' },
+    { key: 'wordpress_davao', label: 'WordPress Davao' },
+    { key: 'none', label: 'None of these', pin: true },
+  ],
+}
+
+/** Every point labelled, which is how both live scales are configured. */
+export const labelledScale: Question = {
+  key: 'community_health_rating',
+  type: 'scale',
+  title: 'Overall, how would you rate the Davao web development community right now?',
+  required: false,
+  scale: {
+    min: 1,
+    max: 5,
+    minLabel: 'Struggling',
+    maxLabel: 'Thriving',
+    labels: ['Struggling', 'Getting by', 'Steady', 'Growing', 'Thriving'],
+  },
+}
+
 export const consent: Question = {
   key: 'consent',
   type: 'boolean',

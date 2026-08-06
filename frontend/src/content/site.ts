@@ -22,15 +22,15 @@ export const LANDING = {
 
   /** Keyed by section key; a section with no entry shows only its title. */
   sectionBlurbs: {
-    consent: 'What happens to your answers, and your consent to use them.',
+    consent: 'What happens to your answers, your consent to use them, and how you found us.',
     about_you: 'How you learned, what you do, and where you are based.',
     tech_stack: 'Languages, frameworks, databases, editors, hosting, and what you want to learn next.',
     ai: 'Whether you use AI tools, what for, and what your workplace allows.',
-    work_career: 'Your job, where your employer is, pay, and what you want next.',
     community:
       'How the community is doing, events, what would make you stay, and hiring if that is part of your job.',
+    work_career: 'Your job, where your employer is, pay, and what you want next.',
     demographics: 'Age and gender identity, both skippable.',
-    conclusion: 'How you found this, any last thoughts, and where to send the report.',
+    conclusion: 'Any last thoughts, and where to send the report.',
   } as Record<string, string | undefined>,
 
   promises: [

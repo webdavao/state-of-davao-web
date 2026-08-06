@@ -19,7 +19,7 @@ interface Question {
   rows?: { key: string }[]
   columns?: { key: string }[]
   scale?: { min: number; max: number }
-  showWhen?: unknown
+  showWhen?: { question: string; equals?: string | string[]; notEquals?: string | string[] }
   minSelect?: number
   maxSelect?: number
   role?: string
@@ -60,11 +60,32 @@ function revisionHash(): string {
   return createHash('sha256').update(canonical(instrument)).digest('hex')
 }
 
-/** A complete, valid payload. Conditional questions are left unanswered. */
+/**
+ * Whether a gate is open given what has been filled in so far.
+ *
+ * Mirrors the hook, including the asymmetry on an unanswered gate: `equals`
+ * hides, `notEquals` shows. Questions are visited in schema order and every
+ * gate precedes what it gates, so a partially built payload is enough.
+ */
+function gateOpen(q: Question, answers: Record<string, unknown>): boolean {
+  if (!q.showWhen) return true
+  const value = answers[q.showWhen.question]
+  const matches = (target: string | string[]) =>
+    typeof value === 'string' && (Array.isArray(target) ? target : [target]).includes(value)
+  if (q.showWhen.notEquals !== undefined) return !matches(q.showWhen.notEquals)
+  if (q.showWhen.equals !== undefined) return matches(q.showWhen.equals)
+  return true
+}
+
+/** A complete, valid payload: everything the instrument would actually ask. */
 function valid(): Record<string, unknown> {
-  const a: Record<string, unknown> = {}
+  // The two `equals` gates are answered "no" up front rather than after the
+  // loop, so that what they gate is evaluated against the final answer and
+  // stays out. Anything gated by `notEquals` is asked and gets filled.
+  const a: Record<string, unknown> = { ai_used: 'no', hiring_involvement: 'no' }
   for (const q of questions) {
-    if (q.showWhen) continue
+    if (q.key in a) continue
+    if (!gateOpen(q, a)) continue
     if (q.type === 'boolean') a[q.key] = true
     else if (q.type === 'single_choice') a[q.key] = q.options![0].key
     else if (q.type === 'multi_choice') {
@@ -77,9 +98,6 @@ function valid(): Record<string, unknown> {
       a[q.key] = Object.fromEntries(q.rows!.map((r) => [r.key, q.columns![0].key]))
     } else if (q.type === 'email') a[q.key] = 'Nate@Example.COM'
   }
-  // Both gates answered so that everything behind them stays not applicable.
-  a.ai_used = 'no'
-  a.hiring_involvement = 'no'
   return a
 }
 

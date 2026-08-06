@@ -115,11 +115,24 @@ function ensureSnapshot(edition, revision) {
 
 // --- validation -----------------------------------------------------------
 
+function matchesGate(value, target) {
+  const targets = Array.isArray(target) ? target : [target];
+  return typeof value === 'string' && targets.indexOf(value) !== -1;
+}
+
 // A question is asked only when its showWhen condition holds. Skipped questions
 // are never required and must not carry an answer.
+//
+// `equals` and `notEquals` differ on an unanswered gate: equals hides (nothing
+// has matched), notEquals shows (nothing has ruled it out). Mirrors
+// frontend/src/lib/answers.ts.
 function isVisible(question, answers) {
-  if (!question.showWhen) return true;
-  return answers[question.showWhen.question] === question.showWhen.equals;
+  const when = question.showWhen;
+  if (!when) return true;
+  const value = answers[when.question];
+  if (when.notEquals !== undefined) return !matchesGate(value, when.notEquals);
+  if (when.equals !== undefined) return matchesGate(value, when.equals);
+  return true;
 }
 
 const isBlank = (v) => v === undefined || v === null || v === '';

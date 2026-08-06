@@ -5,6 +5,7 @@ import {
   advance,
   allQuestions,
   fetchSchema,
+  fillSection,
   gotoSurvey,
   latestResponseId,
   watchErrors,
@@ -49,7 +50,9 @@ test('the questions that offered a write-in still do', () => {
 
 test('reveals a text box on Other and clears it when deselected', async ({ page }) => {
   await gotoSurvey(page, schema)
-  await page.locator('#q-consent').getByRole('checkbox').check()
+  // Both required questions live on step one, so ticking consent alone does
+  // not get past it.
+  await fillSection(page, schema.sections[0])
   await advance(page, { last: false, nextStep: 2, totalSteps: schema.sections.length })
 
   const role = page.locator('#q-primary_role')

@@ -60,10 +60,33 @@ Optional per question:
 | `maxSelect` / `minSelect` | bounds on `multi_choice`; equal values mean "exactly N" (`job_priorities` is 3) |
 | `allowOther` | offers a write-in option on a choice question |
 | `otherLabel` | label for that option; defaults to "Other" |
-| `showWhen` | `{question, equals}` — asked only when that holds |
-| `scale` | `{min, max, minLabel, maxLabel}` for `scale` |
+| `shuffle` | present the options (or a matrix's rows) in a per-respondent random order |
+| `showWhen` | `{question, equals}` or `{question, notEquals}` — asked only when that holds |
+| `scale` | `{min, max, minLabel, maxLabel, labels}` for `scale` |
 | `rows`/`columns`/`multiple` | for `matrix` |
 | `role` | `consent` must be answered `true`; `report_email` is diverted to `report_subscribers` |
+
+An option may carry `pin: true`, which holds it at the end of a shuffled list.
+It is for escapes — "none of these", "I am not currently working" — which read
+as ordinary options when shuffled into the middle. No effect without `shuffle`.
+
+`equals` and `notEquals` differ on an **unanswered** gate: `equals` hides,
+because nothing has matched yet; `notEquals` shows, because nothing has ruled
+it out. So gate an add-on branch with `equals` (`ai_used`), and use `notEquals`
+to withdraw a question from the few people it cannot apply to
+(`job_satisfaction`) without also withdrawing it from everyone who skipped the
+gate. Both accept a single key or a list.
+
+`scale.labels` is one label per point. Fully labelled scales measure better
+than endpoint-labelled ones, since otherwise each respondent invents their own
+meaning for the middle. `minLabel`/`maxLabel` stay as the fallback for a client
+that predates the field, and a `labels` array of the wrong length is ignored
+rather than trusted.
+
+**Never `shuffle` an ordered list.** Salary bands, experience, company size,
+age, frequency and both rating scales carry their meaning in their order.
+Matrix *columns* are such a scale, which is why `shuffle` on a matrix reorders
+its rows and never its columns.
 
 `role` is how the two special questions are marked, so nothing is identified by
 hard-coded key.
@@ -222,13 +245,49 @@ the response rows, so anyone holding the raw file narrows each address to a
 short window of responses. Closing it in the database means keeping the table
 sorted, which costs a full rewrite per address.
 
-**`report_subscribers` therefore stays out of every export, and the raw
-database is never shared.** Analysis works from a distilled extract of
-`responses`, `answers` and `schema_snapshots`. Include the address list in a
-dump and row order alone undoes the promise in the consent copy.
+**`report_subscribers` therefore stays out of every export, and `pb_data/` never
+leaves the server.** Include the address list in a dump and row order alone
+undoes the promise in the consent copy — and since every collection lives in
+one `data.db`, copying that file anywhere copies the addresses with it.
+Analysis works from the extract `tools/export.mjs` builds, which is the same
+answers with the timestamps, the arrival order and the address list gone.
 
 If you later add a field that could identify a respondent, that promise breaks —
 the consent copy in `schema/2026.json` is a commitment, not boilerplate.
+
+### The rules above are not enough to publish a dataset
+
+Everything so far stops a respondent's answers being joined to their *address*.
+It does not stop them being joined to their *person*, and the closing copy
+promises an open dataset.
+
+No single answer here identifies anybody; the combination does.
+`age_range` × `gender_identity` × `primary_role` × `experience_years` ×
+`company_size` × `industry` × `employer_location` describes one person in a
+community this size, and `monthly_salary_php` is on the same row. Open text is
+worse: "the only backend dev at a Davao agritech startup" identifies its author
+to anyone in the scene, whatever the row around it says.
+
+So nothing is published by hand. `tools/export.mjs` builds the extracts, applies
+k-anonymity, holds open text back for review, and writes a disclosure report
+saying what it could not fix. It refuses to put a record-level table in
+`public/` that does not pass. See `tools/README.md`.
+
+It emits three tiers, because "internal" and "raw" are not the same thing.
+`internal/` is the undamaged copy the report is written from; it carries no
+timestamps, no arrival order and no addresses, so unlike `pb_data/` it can
+exist on a laptop, and it is still full of combinations that identify people,
+so it stops at the team. `public/` is what goes out. `review/` is open text
+waiting on a human.
+
+Two rules follow, and they belong here rather than in that tool:
+
+- **Nothing leaves this database except through that tool.** A hand-written
+  `SELECT` piped to CSV carries timestamps, arrival order and free text, and
+  `cp pb_data/data.db` carries the mailing list.
+- **Aggregate counts are the default deliverable.** A record-level table from a
+  survey this size usually cannot be published at all, and that is a normal
+  outcome rather than a problem to work around.
 
 ## API
 
@@ -339,9 +398,10 @@ that it happened; the freeze rule in CLAUDE.md covers when it is a good idea.
 ## Not built yet
 
 - **Aggregate/results endpoint.** Reads are superuser-only today, so the report
-  is generated by querying directly. A public read-only endpoint over
+  is generated from `tools/export.mjs`. A public read-only endpoint over
   pre-aggregated counts would be the next step, and should serve counts only —
-  never raw rows, which are re-identifiable in combination.
+  never raw rows, which are re-identifiable in combination. The small-cell rule
+  in `tools/lib/aggregate.mjs` is what it would need to enforce.
 - **Abuse controls.** There is no rate limiting or duplicate-submission
   detection. Anonymity rules out the usual per-user checks, so this is a real
   trade-off to decide deliberately: PocketBase's built-in rate limiter keyed on
