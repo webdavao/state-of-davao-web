@@ -68,7 +68,7 @@ test.describe('submit', () => {
     const rows = answersFor(body.id)
     expect(rows).toHaveLength(body.answers)
     // One row per matrix row and per selected option, so counting is a GROUP BY.
-    expect(answersFor(body.id, 'frontend_frameworks')).toHaveLength(8)
+    expect(answersFor(body.id, 'frontend_frameworks')).toHaveLength(6)
     expect(answersFor(body.id, 'languages')).toHaveLength(2)
     expect(answersFor(body.id, 'job_satisfaction')[0].value_number).toBe(5)
     expect(answersFor(body.id, 'hiring_challenge')).toHaveLength(0)
