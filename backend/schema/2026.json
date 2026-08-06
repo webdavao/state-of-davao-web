@@ -1289,8 +1289,8 @@
           "lead": {
             "title": "Communities and events"
           },
-          "title": "Which local tech communities are you part of?",
-          "help": "Being in the group chat or on the mailing list counts.",
+          "title": "Which local tech communities do you follow or take part in?",
+          "help": "Following the page or being in the group chat counts. You do not have to have been to an event.",
           "required": false,
           "options": [
             {
@@ -1326,7 +1326,8 @@
               "label": "None of these"
             }
           ],
-          "allowOther": true
+          "allowOther": true,
+          "otherLabel": "Another community"
         },
         {
           "key": "event_attendance",
