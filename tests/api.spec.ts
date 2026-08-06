@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import { expect, test } from '@playwright/test'
 
 import { BACKEND_URL, EDITION, answersFor, openDb } from './lib/backend'
@@ -33,6 +35,30 @@ test.beforeAll(async ({ request }) => {
 })
 
 const byKey = (key: string) => questions.find((q) => q.key === key)!
+
+/** JSON with keys sorted, mirroring how the hook canonicalises before hashing. */
+function canonical(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value)
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+  const object = value as Record<string, unknown>
+  const pairs = Object.keys(object)
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${canonical(object[k])}`)
+  return `{${pairs.join(',')}}`
+}
+
+/**
+ * The revision hash of the live schema, rebuilt independently of the backend.
+ *
+ * Derived here rather than read back from the database so the assertion is that
+ * the hook hashed the right thing, not merely that it hashed something.
+ */
+function revisionHash(): string {
+  // `status` is deployment state, not the instrument: this suite runs against a
+  // copy forced to "open", and that must not read as a different revision.
+  const { status: _status, ...instrument } = JSON.parse(schemaJson)
+  return createHash('sha256').update(canonical(instrument)).digest('hex')
+}
 
 /** A complete, valid payload. Conditional questions are left unanswered. */
 function valid(): Record<string, unknown> {
@@ -90,6 +116,9 @@ test.describe('submit', () => {
     // The promise in the consent copy is enforced by the schema, not by habit.
     const subCols = db.all<{ name: string }>('PRAGMA table_info(report_subscribers)')
     expect(subCols.map((c) => c.name)).not.toContain('response')
+    // Nor by a timestamp: a `created` here sits within a few milliseconds of
+    // the response's own, which makes a nearest-match join a re-identification.
+    expect(subCols.map((c) => c.name)).not.toContain('created')
     const respCols = db
       .all<{ name: string }>('PRAGMA table_info(responses)')
       .map((c) => c.name)
@@ -147,6 +176,70 @@ test.describe('submit', () => {
       data: { edition: '1999', answers: {} },
     })
     expect(res.status()).toBe(404)
+  })
+})
+
+test.describe('revision provenance', () => {
+  test('records which revision of the instrument produced the response', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: valid() },
+    })
+    const body = await res.json()
+
+    const db = openDb()
+    const response = db.one<{ schema_hash: string }>(
+      'select schema_hash from responses where id = ?',
+      body.id,
+    )
+    // `schema_version` cannot do this job: it is hand-typed, and the 2026
+    // edition has already run one version across question and option changes.
+    expect(response.schema_hash).toEqual(revisionHash())
+
+    const snapshot = db.one<{ schema: string; hash: string }>(
+      'select schema, hash from schema_snapshots where edition = ? and hash = ?',
+      EDITION,
+      response.schema_hash,
+    )
+    db.close()
+
+    expect(snapshot).toBeTruthy()
+    // The archive is self-verifying: what is stored is the text that was hashed.
+    expect(createHash('sha256').update(snapshot.schema).digest('hex')).toBe(snapshot.hash)
+  })
+
+  test('the archived revision decodes every option key stored against it', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: valid() },
+    })
+    const body = await res.json()
+
+    const db = openDb()
+    const snapshot = db.one<{ schema: string }>(
+      'select s.schema as schema from responses r join schema_snapshots s on s.hash = r.schema_hash and s.edition = r.edition where r.id = ?',
+      body.id,
+    )
+    const rows = db.all<{ question_key: string; value_key: string }>(
+      "select question_key, value_key from answers where response = ? and value_key != ''",
+      body.id,
+    )
+    db.close()
+
+    // The point of the archive: an option key retired from the live file still
+    // resolves against the instrument the answer was actually collected from.
+    const archived: Question[] = JSON.parse(snapshot.schema).sections.flatMap(
+      (s: { questions: Question[] }) => s.questions,
+    )
+    expect(rows.length).toBeGreaterThan(0)
+    for (const row of rows) {
+      const question = archived.find((q) => q.key === row.question_key)!
+      expect(question, `${row.question_key} is missing from the snapshot`).toBeTruthy()
+      if (question.type === 'boolean') continue
+      const keys =
+        question.type === 'matrix'
+          ? question.columns!.map((c) => c.key)
+          : (question.options ?? []).map((o) => o.key).concat('other')
+      expect(keys, `${row.question_key} = ${row.value_key}`).toContain(row.value_key)
+    }
   })
 })
 
