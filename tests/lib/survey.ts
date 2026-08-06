@@ -92,7 +92,10 @@ export async function fillSection(page: Page, section: Section, opts: FillOption
   for (const q of section.questions) {
     const scope = page.locator(`#q-${q.key}`)
     // A conditional question only exists once its trigger is answered. They
-    // always follow their trigger, so filling in order reveals them.
+    // always follow their trigger, so filling in order reveals them — but the
+    // render is a round trip behind and count() does not auto-wait, so one
+    // gate revealing several questions would otherwise skip them all.
+    if (q.showWhen) await scope.waitFor({ state: 'attached', timeout: 2000 }).catch(() => {})
     if ((await scope.count()) === 0) continue
 
     if (q.type === 'boolean') await scope.getByRole('checkbox').check()

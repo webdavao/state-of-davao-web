@@ -7,7 +7,7 @@
  * numbers give a respondent reason to trust neither, and the schema's wording
  * is the frozen side. Re-time it when the question count moves.
  */
-export const ESTIMATED_TIME = '10-15 minutes'
+export const ESTIMATED_TIME = '15 minutes'
 
 export const REPORT_PROMISE =
   'Every answer becomes part of a public, anonymised dataset and a written report, both free for anyone to read, quote and re-analyse.'
@@ -27,10 +27,12 @@ export const LANDING = {
   /** Keyed by section key; a section with no entry shows only its title. */
   sectionBlurbs: {
     consent: 'What happens to your answers, and your consent to use them.',
-    about_you: 'Your experience, how you learned, and where you work from.',
-    tech_stack: 'Languages, frameworks, databases, editors and AI tools.',
-    work_career: 'Industry, company size, pay, and what you look for in a job.',
+    about_you: 'How you learned, what you do, and where you are based.',
+    tech_stack: 'Languages, frameworks, databases, editors and hosting.',
+    ai: 'Whether you use AI tools, what for, and what your workplace allows.',
+    work_career: 'Your job, where your employer is, pay, and what you want next.',
     community: 'Events, what gets in the way, and what would make you stay.',
+    demographics: 'Age and gender identity. Both optional, both skippable.',
     conclusion: 'How you found this, and where to send the report.',
   } as Record<string, string | undefined>,
 
