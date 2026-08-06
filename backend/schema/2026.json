@@ -1284,11 +1284,54 @@
           }
         },
         {
+          "key": "communities",
+          "type": "multi_choice",
+          "lead": {
+            "title": "Communities and events"
+          },
+          "title": "Which local tech communities do you follow or take part in?",
+          "help": "Following the page or being in the group chat counts. You do not have to have been to an event.",
+          "required": false,
+          "options": [
+            {
+              "key": "aws_davao",
+              "label": "AWS User Group Davao"
+            },
+            {
+              "key": "devcon_davao",
+              "label": "DEVCON Davao"
+            },
+            {
+              "key": "durianpy",
+              "label": "DurianPy"
+            },
+            {
+              "key": "gdg_davao",
+              "label": "GDG Davao"
+            },
+            {
+              "key": "ux_davao",
+              "label": "UX Davao"
+            },
+            {
+              "key": "web_davao",
+              "label": "webDavao (formerly PWA Pilipinas Davao)"
+            },
+            {
+              "key": "wordpress_davao",
+              "label": "WordPress Davao"
+            },
+            {
+              "key": "none",
+              "label": "None of these"
+            }
+          ],
+          "allowOther": true,
+          "otherLabel": "Another community"
+        },
+        {
           "key": "event_attendance",
           "type": "single_choice",
-          "lead": {
-            "title": "Events"
-          },
           "title": "In the past year, how many local tech meetups or events did you attend?",
           "required": false,
           "options": [
@@ -1371,16 +1414,16 @@
           "lead": {
             "title": "What you would like more of"
           },
-          "title": "What kind of events, content, or support would you like to see more of from communities like webDavao?",
+          "title": "What kind of events, content, or support would you like to see more of from local tech communities?",
           "required": false,
           "options": [
             {
               "key": "workshops",
-              "label": "Hands-on Workshops (on specific technologies like React, Vue, PWAs, etc.)"
+              "label": "Hands-on workshops on specific technologies"
             },
             {
               "key": "mentorship",
-              "label": "Mentorship Programs (connecting junior and senior developers)"
+              "label": "Mentorship programs, connecting junior and senior developers"
             },
             {
               "key": "advanced_talks",
@@ -1546,8 +1589,32 @@
           "required": true,
           "options": [
             {
-              "key": "pwa_davao",
-              "label": "webDavao (Facebook page, event, or chat)"
+              "key": "aws_davao",
+              "label": "AWS User Group Davao"
+            },
+            {
+              "key": "devcon_davao",
+              "label": "DEVCON Davao"
+            },
+            {
+              "key": "durianpy",
+              "label": "DurianPy"
+            },
+            {
+              "key": "gdg_davao",
+              "label": "GDG Davao"
+            },
+            {
+              "key": "ux_davao",
+              "label": "UX Davao"
+            },
+            {
+              "key": "web_davao",
+              "label": "webDavao (formerly PWA Pilipinas Davao)"
+            },
+            {
+              "key": "wordpress_davao",
+              "label": "WordPress Davao"
             },
             {
               "key": "friend_colleague",
@@ -1596,7 +1663,7 @@
     }
   ],
   "closing": {
-    "title": "Daghang salamat.",
-    "body": "Your time and your answers are what make this report possible.\n\nYou have just helped build a clearer picture of web development in Davao: what we build with, how we got here, and what we want next. The report and the anonymised data behind it will be published openly, free for anyone to read and use.\n\nFollow [webDavao](https://www.facebook.com/pwapilipinasdavao) for the release and for the next event.\n\n#StateOfDavaoWeb2026 #webDavao"
+    "title": "Daghang salamat!",
+    "body": "Your time and your answers are the whole reason this report can exist.\n\nYou have just helped build a clearer picture of how we build here: what we work with, how we got started, and what we want next. The report and the anonymised data behind it will be published openly, free for anyone to read and use.\n\nFollow [webDavao](https://www.facebook.com/pwapilipinasdavao) for the release, and come say hi at the next event.\n\n#StateOfDavaoWeb2026 #webDavao"
   }
 }

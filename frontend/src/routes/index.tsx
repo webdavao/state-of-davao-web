@@ -15,7 +15,7 @@ import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
 import { useSurveySchema } from '@/hooks/use-survey'
 import { EDITION } from '@/lib/edition'
 import { cn } from '@/lib/utils'
-import type { EditionSchema } from '@/lib/survey-schema'
+import type { EditionSchema, Section } from '@/lib/survey-schema'
 
 export const Route = createFileRoute('/')({
   component: LandingPage,
@@ -87,6 +87,19 @@ function Bare({ children }: { children: ReactNode }) {
       <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">{children}</div>
     </>
   )
+}
+
+/**
+ * A range where a gate hides most of a section, so the AI step does not read as
+ * six questions to somebody who will be asked one. Derived rather than written
+ * down: this number sits next to the stated length, and it is the one figure on
+ * the page that talks a respondent out of starting.
+ */
+function questionCount(section: Section): string {
+  const total = section.questions.length
+  const always = section.questions.filter((question) => !question.showWhen).length
+  if (always < total) return `${always}–${total} questions`
+  return total === 1 ? '1 question' : `${total} questions`
 }
 
 function OpenEdition({ schema }: { schema: EditionSchema }) {
@@ -189,9 +202,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <h3 className="font-heading font-semibold">{section.title}</h3>
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {section.questions.length === 1
-                        ? '1 question'
-                        : `${section.questions.length} questions`}
+                      {questionCount(section)}
                     </span>
                   </div>
                   {LANDING.sectionBlurbs[section.key] && (
