@@ -386,10 +386,34 @@ describe('end to end', () => {
     assert.ok(!freetext.includes('r00001'))
 
     const aggregates = readFileSync(join(out, 'public', 'aggregates.csv'), 'utf8')
-    assert.ok(aggregates.startsWith('question,row,value,count,asked,not_asked'))
-    assert.ok(aggregates.includes('primary_role,,frontend,30,30,0'))
+    assert.ok(aggregates.startsWith('question,row,value,count,suppressed,asked,not_asked'))
+    assert.ok(aggregates.includes('primary_role,,frontend,30,false,30,0'))
     // A question only half the sample was asked keeps its own denominator.
-    assert.ok(aggregates.includes('ai_used,,yes,15,15,15'))
+    assert.ok(aggregates.includes('ai_used,,yes,15,false,15,15'))
+
+    // Every cell of `count` parses as a number or is empty. A word here types
+    // the column as text, and pandas then concatenates on .sum() rather than
+    // raising — a wrong total with no error is the worst outcome available.
+    const [header, ...lines] = aggregates.trim().split('\n')
+    const countAt = header.split(',').indexOf('count')
+    for (const line of lines) {
+      const cell = line.split(',')[countAt]
+      assert.ok(cell === '' || /^\d+$/.test(cell), `non-numeric count: ${cell}`)
+    }
+
+    // Only the file a person opens carries a byte-order mark.
+    assert.equal(readFileSync(join(out, 'review', 'freetext.csv')).subarray(0, 3).toString('hex'), 'efbbbf')
+    assert.notEqual(readFileSync(join(out, 'public', 'aggregates.csv')).subarray(0, 3).toString('hex'), 'efbbbf')
+
+    const codebook = JSON.parse(readFileSync(join(out, 'public', 'codebook.json'), 'utf8'))
+    const scale = codebook.columns.find((c) => c.name === 'job_satisfaction')
+    assert.equal(scale.numeric, true)
+    assert.deepEqual(scale.sentinels, [])
+    // Reported from what is in the file, not from what the type allows.
+    assert.deepEqual(
+      codebook.columns.find((c) => c.name === 'ai_used').sentinels,
+      ['NOT_ASKED'],
+    )
 
     const report = readFileSync(join(out, 'disclosure-report.md'), 'utf8')
     assert.ok(report.includes('k-anonymity'))

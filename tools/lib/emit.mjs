@@ -36,8 +36,13 @@ export function toCsv(columns, rows) {
   return `${lines.join('\n')}\n`
 }
 
-export function writeCsv(path, columns, rows) {
-  writeFileSync(path, toCsv(columns, rows), 'utf8')
+export function writeCsv(path, columns, rows, { bom = false } = {}) {
+  // A byte-order mark only for files a person opens rather than loads. Excel
+  // reads a UTF-8 CSV as the local codepage without one, which turns Bisaya
+  // and ₱ into mojibake in the one file whose whole purpose is being read.
+  // pandas, duckdb, R and Excel all strip it; leave it off everywhere else,
+  // since a naive split-on-comma parser will not.
+  writeFileSync(path, `${bom ? '﻿' : ''}${toCsv(columns, rows)}`, 'utf8')
 }
 
 export function ensureDir(path) {

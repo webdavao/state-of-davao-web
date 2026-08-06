@@ -167,7 +167,9 @@ function main(argv) {
   // Open text always needs a human before any of it is published, so it never
   // lands in the directory named for things that are ready to publish.
   const reviewDir = ensureDir(outPath(outDir, 'review'))
-  writeCsv(outPath(reviewDir, 'freetext.csv'), ['question_key', 'text'], detachedText)
+  writeCsv(outPath(reviewDir, 'freetext.csv'), ['question_key', 'text'], detachedText, {
+    bom: true,
+  })
   writeJson(outPath(reviewDir, 'freetext-flags.json'), freeTextFlags)
 
   writeJson(outPath(publicDir, 'codebook.json'), {
@@ -182,6 +184,12 @@ function main(argv) {
       multi_choice: 'semicolon-separated option keys, sorted',
       matrix: 'one column per row, named question.row',
     },
+    // Enough to build a dtype map without parsing the questions. `sentinels`
+    // is what actually occurs in this file, not what could: a `scale` column
+    // is the only numeric one, and it only reads as a number if nothing put a
+    // word in it. Computed rather than declared, because "could in principle"
+    // would mark every column and tell a reader nothing.
+    columns: describeColumns(instrument.columns, anonymised.records),
     questions: codebook,
   })
   writeText(outPath(publicDir, 'README.md'), publicReadme(edition, k))
@@ -352,6 +360,24 @@ function main(argv) {
   return 1
 }
 
+const SENTINELS = ['NOT_ASKED', 'UNKNOWN_REVISION', 'SUPPRESSED', 'provided']
+
+function describeColumns(columns, records) {
+  return columns.map((column) => {
+    const seen = SENTINELS.filter((token) =>
+      records.some((record) => record[column.name] === token),
+    )
+    return {
+      name: column.name,
+      question: column.question,
+      row: column.row,
+      type: column.type,
+      sentinels: seen,
+      numeric: column.type === 'scale' && seen.length === 0,
+    }
+  })
+}
+
 function internalReadme(edition) {
   return `# State of Davao Web ${edition} — internal extract
 
@@ -394,13 +420,54 @@ anyone to read, quote and re-analyse.
 | \`codebook.json\` | what every key means, per revision of the questionnaire |
 
 \`aggregates.csv\` has one row per question and answer, with \`asked\` as the
-denominator: the number of respondents who saw that question at all. Counts
-below the small-cell threshold read \`SUPPRESSED\`, because "two people chose
-this" is a short enough list to be a name.
+denominator: the number of respondents who saw that question at all. Where a
+count is below the small-cell threshold — "two people chose this" is a short
+enough list to be a name — \`count\` is **empty** and \`suppressed\` is \`true\`.
+Empty rather than a word so the column stays a number: arithmetic then skips
+those cells instead of silently turning your total into text.
 
 Open-text answers are not included. They are the one part of a survey like this
 that cannot be anonymised by rule, only by reading, and they are released
 separately if at all.
+
+## Loading it
+
+Everything is RFC 4180 UTF-8 with \`\\n\` line endings, so the defaults work:
+
+\`\`\`python
+import pandas as pd
+agg  = pd.read_csv("aggregates.csv")     # count is float64, NA where suppressed
+resp = pd.read_csv("responses.csv")      # blank cells become NaN
+
+agg.groupby("question")["count"].sum()   # skips suppressed cells
+\`\`\`
+
+\`\`\`sql
+-- duckdb, no import step
+select value, count from read_csv('aggregates.csv') where question = 'languages';
+\`\`\`
+
+Two things to know before you trust a number:
+
+**A multi-select is one cell, semicolon-separated and sorted.** Split it before
+counting, or use the aggregates, which already have.
+
+\`\`\`python
+resp["languages"].str.get_dummies(";").sum().sort_values(ascending=False)
+\`\`\`
+
+**\`NOT_ASKED\` is not a skip, and it is a word in an otherwise ordinary column.**
+It marks a question that did not exist in the version of the questionnaire that
+respondent saw. Counting it as a skip understates every question added partway
+through; counting it in a denominator is worse. \`codebook.json\` lists, per
+column, which of these words actually occur in this file and which columns are
+therefore clean numbers:
+
+\`\`\`python
+import json
+cols = json.load(open("codebook.json"))["columns"]
+numeric = [c["name"] for c in cols if c["numeric"]]
+\`\`\`
 
 ## Reading it
 

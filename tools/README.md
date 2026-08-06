@@ -66,8 +66,8 @@ warnings get skimmed and directories do not.
 **`public/aggregates.csv` is safe at any sample size** and is what most of the
 report needs. One-way counts disclose nothing about an individual: it is the
 combination of eight answers on one row that identifies. Any non-zero count
-below `k` reads `SUPPRESSED`, because "two people chose this" is a short enough
-list to be a name.
+below `k` is withheld, because "two people chose this" is a short enough list
+to be a name: `count` goes empty and `suppressed` goes `true`.
 
 **The record-level table usually is not safe**, and the report says so plainly
 rather than quietly emitting it. That is not a bug in the tool or in the
@@ -106,6 +106,31 @@ publishable row by row.
 | `--drop` | none | columns to leave out of the record table only; they stay in the aggregates |
 | `--seed` | random | fixes the shuffle, for a reproducible run |
 | `--allow-unsafe` | off | exit 0 despite failures. Files still land where their checks put them — this silences the gate, it does not move the table into `public/` |
+
+## The output is meant to be loaded, not admired
+
+RFC 4180, UTF-8, `\n` line endings, so `pd.read_csv` and `read_csv` in duckdb
+work with no arguments. Three decisions come out of that:
+
+- **A withheld count is an empty cell plus a `suppressed` flag, never a word in
+  the number column.** This is the sharpest edge here and it was in the first
+  version: with `SUPPRESSED` in `count`, pandas types the column as text and
+  `.sum()` **concatenates every value into a string** rather than raising. A
+  wrong total with no error beats an error for the worst outcome available, so
+  a test now asserts every cell of `count` is a number or empty.
+- **`codebook.json` carries a `columns` list** giving each column's type,
+  whether it is a clean number, and which sentinel words actually occur in it —
+  measured from the file, not from what the type would allow. `NOT_ASKED` is
+  the one that matters: it is not a skip, and treating it as one understates
+  every question added partway through an edition.
+- **Only `review/freetext.csv` carries a byte-order mark**, because it is the
+  one file a person opens rather than loads, and Excel reads a UTF-8 CSV as the
+  local codepage without one. Bisaya and `₱` survive; every other file stays
+  BOM-free so a naive parser does not choke on the header.
+
+Verified against pandas 3 and duckdb 1.5, including a round-trip of free text
+containing quotes, commas, newlines and non-ASCII. Not verified in R or Excel,
+which have no runtime here.
 
 ## Reading the checks
 
