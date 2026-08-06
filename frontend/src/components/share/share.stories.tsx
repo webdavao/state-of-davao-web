@@ -16,7 +16,7 @@ const meta = {
 
 export default meta
 
-const URL = 'https://survey.webdavao.org/'
+const URL = 'https://state.webdavao.org/'
 
 /** As it appears at the end, under the closing copy. */
 export const Inline: StoryObj = {
