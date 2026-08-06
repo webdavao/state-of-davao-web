@@ -7,6 +7,7 @@ serving a schema-driven React survey.
 backend/    PocketBase — API, collections, and the survey definition
 frontend/   the survey app (React, Vite, TanStack Router/Query, shadcn/ui)
 tests/      Playwright suites covering the API, the app, and Storybook
+docs/       instrument review — the 2026 questions against the literature
 ```
 
 The questions are **files, not database rows**:
@@ -109,6 +110,13 @@ client-side routes. `backend/pb_public/` is a build artifact and is gitignored.
 
 Once responses exist, **stop rewording questions** — a change after that point is
 indistinguishable from real year-over-year movement.
+
+`docs/instrument-review-2026.md` checks the live instrument against the survey
+methodology literature and sorts what it finds by whether it is safe to change
+mid-field. Two items in it are not about the questions at all and need doing
+before anything is published: the recruitment-source question is answered only
+by people who finished, and the promised open dataset needs disclosure control
+before a salary band can be tied to a nameable person.
 
 ## Environment
 
