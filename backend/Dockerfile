@@ -51,8 +51,9 @@ COPY backend/pb_migrations /pb/pb_migrations
 COPY backend/pb_hooks /pb/pb_hooks
 # The questions themselves. Deliberately files, not database rows — see README.
 COPY backend/schema /pb/schema
-# The survey app. PocketBase serves pb_public at /, and its --indexFallback is
-# on by default, so client-side routes resolve to index.html.
+# The survey app. pb_hooks/spa.pb.js serves this directory, in place of
+# PocketBase's own static route, so an unknown path gets a 404 rather than a
+# copy of the landing page.
 COPY --from=frontend /app/dist /pb/pb_public
 
 # pb_data is the only writable path; everything else stays owned by root so a

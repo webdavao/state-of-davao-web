@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The landing page only. /survey is the form itself and canonicalises here,
+     so listing it would ask for a second copy of this page to be indexed. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://survey.webdavao.org/</loc>
+  </url>
+</urlset>

@@ -15,6 +15,7 @@ tests/
   resume.spec.ts                  the draft: offered, restored, discarded
   writein.spec.ts                 "Other" answers and exact-N selection
   analytics.spec.ts               the funnel, and that no answer leaks into it
+  serving.spec.ts                 404s, the API catch-all, noindex headers
   storybook.spec.ts               every story renders
 ```
 

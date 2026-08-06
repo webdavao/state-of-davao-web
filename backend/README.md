@@ -289,6 +289,28 @@ Two rules follow, and they belong here rather than in that tool:
   survey this size usually cannot be published at all, and that is a normal
   outcome rather than a problem to work around.
 
+## Serving the app
+
+`pb_hooks/spa.pb.js` serves `pb_public`, in place of PocketBase's own static
+route. The reason is `--indexFallback`: it answers every unmatched path with
+index.html and a **200**, so a typo, a truncated shared link or a crawler probe
+becomes another indexable copy of the landing page. The hook keeps a list of the
+client-side routes instead, and anything else gets index.html with a 404 so the
+app can still render a page.
+
+Two traps, both of which cost a working site if rediscovered the hard way:
+
+- Registering `/{path...}` **shadows PocketBase's static route entirely**. The
+  hook has to serve the files itself; drop the `$apis.static` call and every
+  asset 404s.
+- The list of client-side routes has to match `frontend/src/routes/`. A route
+  missing from it is a 404 on a page that exists.
+
+`/_/` and `/api/` are sent with `X-Robots-Tag: noindex, nofollow`, and
+`frontend/public/robots.txt` disallows both. The header is what does the work:
+the site sits behind Cloudflare, which serves its own managed robots.txt, so
+ours cannot be assumed to reach a crawler.
+
 ## API
 
 | method | path | purpose |
