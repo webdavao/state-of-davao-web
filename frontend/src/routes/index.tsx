@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Share2 } from 'lucide-react'
 
 import { WebDavaoLogo, Wordmark } from '@/components/brand/wordmark'
+import { ShareDialog } from '@/components/share/share-dialog'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
   SurveyLoadError,
@@ -10,7 +11,7 @@ import {
   SurveyUnavailable,
 } from '@/components/survey/survey-states'
 import { Button } from '@/components/ui/button'
-import { CREDIT, ESTIMATED_TIME, LANDING, TAGLINE } from '@/content/site'
+import { CREDIT, ESTIMATED_TIME, LANDING, SHARE, TAGLINE } from '@/content/site'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
 import { useSurveySchema } from '@/hooks/use-survey'
 import { EDITION } from '@/lib/edition'
@@ -250,8 +251,17 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           </dl>
         </section>
 
-        {/* Repeated, so acting on the promises above is not a scroll back up. */}
-        <div className="flex flex-wrap items-center gap-4 border-t pt-8">{start}</div>
+        {/* Repeated, so acting on the promises above is not a scroll back up.
+            Share sits beside it for the reader who is not going to answer. */}
+        <div className="flex flex-wrap items-center gap-4 border-t pt-8">
+          {start}
+          <ShareDialog title={schema.title} surface="landing">
+            <Button type="button" variant="outline" className="h-11 px-5 text-base">
+              <Share2 aria-hidden="true" data-icon="inline-start" />
+              {SHARE.title}
+            </Button>
+          </ShareDialog>
+        </div>
       </div>
     </>
   )
