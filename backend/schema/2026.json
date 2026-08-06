@@ -918,15 +918,11 @@
             },
             {
               "key": "claude_code",
-              "label": "Claude Code (terminal or editor agent)"
+              "label": "Claude Code"
             },
             {
               "key": "gemini",
-              "label": "Gemini"
-            },
-            {
-              "key": "gemini_cli",
-              "label": "Gemini CLI"
+              "label": "Gemini / Gemini Code Assist"
             },
             {
               "key": "codex",
@@ -945,20 +941,20 @@
               "label": "Cline"
             },
             {
-              "key": "deepseek",
-              "label": "DeepSeek"
+              "key": "antigravity",
+              "label": "Google Antigravity"
             },
             {
-              "key": "replit",
-              "label": "Replit Agent"
+              "key": "jetbrains_ai",
+              "label": "JetBrains AI Assistant or Junie"
             },
             {
               "key": "app_builders",
-              "label": "v0 / Bolt / Lovable and similar app generators"
+              "label": "Replit Agent / Lovable / Bolt / v0"
             },
             {
-              "key": "amazon_q",
-              "label": "Amazon Q Developer"
+              "key": "deepseek",
+              "label": "DeepSeek"
             },
             {
               "key": "local_models",

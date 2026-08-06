@@ -727,38 +727,66 @@ marks where the split falls.
 
 ### Added after the review: the AI tool list, grounded in 2026
 
-`ai_tools` listed seven products and had gone stale: no CLI agent, nothing from
-the app-generator category, and nothing outside the three US labs. On the
-section whose numbers will be quoted most, that is a measurement problem rather
-than an omission. Seven options became fifteen.
+`ai_tools` listed seven products and had gone stale: no CLI agent, no agentic
+IDE beyond Cursor and Windsurf, and nothing outside the three US labs. On the
+section whose numbers get quoted most, that is a measurement problem rather
+than an omission. Seven options became fourteen.
 
 **Why a checklist justifies this where `want_to_learn` did not.** The test used
 for the web3 additions — does the option's absence force a *wrong* answer —
-gives the wrong reading here. A multi-select carries **one** write-in slot, so a
-respondent using Claude Code, Cline and DeepSeek can name one of the three, and
-the other two vanish. On a single-choice question the write-in is sufficient. On
-a checklist in a fast-moving category it systematically under-measures, and the
-faster the category moves the worse it gets.
+reads differently here. A multi-select carries **one** write-in slot, so a
+respondent using Claude Code, Cline and DeepSeek can name one of the three and
+the other two vanish. On a single-choice question the write-in is sufficient.
+On a checklist in a fast-moving category it systematically under-measures.
 
-Added: `claude_code`, `codex`, `gemini_cli`, `cline`, `deepseek`, `replit`,
-`app_builders` (v0 / Bolt / Lovable), `amazon_q`.
+**The list is picked from published adoption data, not from recall.** An
+earlier pass was assembled from memory and got several calls wrong: it invented
+a Gemini CLI entry that appears in no survey, added Amazon Q on no figure at
+all, and left out Antigravity and JetBrains AI as "uncertain" when both poll
+higher than OpenAI Codex, which it had included. The rule now is that a tool
+earns a line if it appears in Stack Overflow 2026's scored set, or reaches ~5%
+in the JetBrains AI Pulse survey, or has a specific regional argument.
 
-**One existing label was changed**, which is the worse class of mid-field edit
-and was still the right call: `claude` now reads "Claude (the chat app)". Beside
-"Claude Code" in a shuffled list, a bare "Claude" is ambiguous, and the
-ambiguity would be permanent while the break is recorded. Note that pre-change
-`claude` ticks already include Claude Code users, so that option's early count
-is an over-count, not merely a different one.
+| tool | evidence |
+|---|---|
+| GitHub Copilot | 29% JetBrains workplace adoption; 68% Stack Overflow |
+| ChatGPT | 28% JetBrains; 82% Stack Overflow |
+| Cursor | 18% JetBrains; 17.9% Stack Overflow, its first year in the survey |
+| Claude Code | 18% JetBrains, up ~6x in eight months; 9.7% Stack Overflow |
+| JetBrains AI Assistant / Junie | 9% and 5% JetBrains |
+| Gemini / Gemini Code Assist | 8% JetBrains |
+| Claude, the chat app | 7% JetBrains, counted separately from Claude Code |
+| Google Antigravity | 6% JetBrains |
+| Windsurf | ~5% JetBrains |
+| OpenAI Codex | 3% JetBrains |
+| Cline | in Stack Overflow's scored set; ~5M installs, 58k stars |
+| Replit Agent / Lovable / Bolt / v0 | Replit Agent is in Stack Overflow's scored set; grouped as one line because the category matters more than the vendor |
+| DeepSeek | regional rather than global: reported in routine use by Southeast Asian and Philippine developers, and the cheapest frontier-class option, which matters more here than in the surveys above |
 
-Deliberately left out on uncertain adoption rather than guessed at: Antigravity,
-Kiro, Trae, Grok, Qwen. `allowOther` catches them, and the write-ins are what
-should decide the 2027 list.
+**One existing label changed**, which is the worse class of mid-field edit and
+was still right: `claude` now reads "Claude (the chat app)". Beside "Claude
+Code" in a shuffled list a bare "Claude" is ambiguous, and the JetBrains survey
+splits the two for the same reason. Pre-change `claude` ticks include Claude
+Code users, so that option's early count is an over-count rather than merely a
+different one.
+
+Deliberately left out: **Roo Code**, which archived in May 2026; **Amazon Q
+Developer** and **Kiro**, neither of which has a published adoption figure;
+**Aider**, **Kilo Code**, **Devin**, **Warp** and the rest of Stack Overflow's
+long tail, which are in its scored set but poll far below the cut. `allowOther`
+catches all of them, and the write-ins are what should settle the 2027 list.
 
 **Analysis rule, and it matters more here than anywhere else in this file:**
 report AI-tool shares from the **post-change cohort only**, filtering on
 `schema_hash`. A tool added mid-field is structurally undercounted against one
 present from the start. For `davao_defi` that distorts a minor count; here it
 would distort the section's headline.
+
+Sources: [Stack Overflow Developer Survey
+2026](https://survey.stackoverflow.co/2026), [JetBrains, *Which AI Coding Tools
+Do Developers Actually Use at
+Work?*](https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/)
+(AI Pulse, January 2026, 10,000+ professional developers).
 
 ### The disclosure work
 
