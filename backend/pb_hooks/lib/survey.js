@@ -5,8 +5,12 @@
 // PocketBase runs each route handler in its own isolated JS runtime, so a
 // handler cannot close over anything defined at the top of the hook file. All
 // shared code therefore lives here and is pulled in with require() *inside*
-// each handler. require() caches per runtime, so the schema files are read once
-// per pooled VM rather than once per request. See the project docs.
+// each handler. require() caches per runtime, so this module is parsed once per
+// pooled VM rather than once per request. See the project docs.
+//
+// The schema files are not cached with it: loadEdition reads from disk on every
+// call, so an edit goes live without a restart. Hence the revision snapshot is
+// taken on submit rather than at boot.
 
 const SCHEMA_DIR = `${__hooks}/../schema`;
 
@@ -44,6 +48,69 @@ function allQuestions(edition) {
     for (const question of section.questions || []) out.push(question);
   }
   return out;
+}
+
+// --- revisions ------------------------------------------------------------
+
+// JSON with object keys sorted, so the hash tracks what the file says rather
+// than how it is laid out: reordering keys or reindenting is not a new
+// revision, and any change to a question, option, row or word is.
+function canonicalJson(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',')}}`;
+}
+
+/**
+ * Identifies the instrument a respondent actually saw.
+ *
+ * `version` in the schema file cannot: it is hand-typed, and 2026 ran one
+ * `version` across question and option changes. Returns { hash, json } — json
+ * is exactly what was hashed, which is what makes a snapshot verifiable.
+ */
+function revisionOf(edition) {
+  const instrument = {};
+  for (const key of Object.keys(edition)) {
+    // `status` is deployment state, not the instrument: draft -> open -> closed
+    // must not read as three revisions.
+    if (key !== 'status') instrument[key] = edition[key];
+  }
+  const json = canonicalJson(instrument);
+  return { hash: $security.sha256(json), json: json };
+}
+
+function findSnapshot(code, hash) {
+  try {
+    return $app.findFirstRecordByFilter(
+      'schema_snapshots',
+      'edition = {:edition} && hash = {:hash}',
+      { edition: code, hash: hash },
+    );
+  } catch (err) {
+    return null; // not found
+  }
+}
+
+// Archives the instrument the first time a response is recorded against it, so
+// every schema_hash on a response resolves to the questions it was asked from.
+// Written before the response rather than with it: a lost race here is
+// recoverable, a lost response is not.
+function ensureSnapshot(edition, revision) {
+  if (findSnapshot(edition.edition, revision.hash)) return;
+
+  const record = new Record($app.findCollectionByNameOrId('schema_snapshots'));
+  record.set('edition', edition.edition);
+  record.set('version', edition.version);
+  record.set('hash', revision.hash);
+  record.set('schema', revision.json);
+  try {
+    $app.save(record);
+  } catch (err) {
+    // Two first-submits of a revision race on the unique index. Whichever loses
+    // only needs the row to exist, not to have written it.
+    if (!findSnapshot(edition.edition, revision.hash)) throw err;
+  }
 }
 
 // --- validation -----------------------------------------------------------
@@ -362,10 +429,14 @@ function buildRows(edition, answers) {
 function submitResponse(edition, rows, email, source) {
   let responseId = '';
 
+  const revision = revisionOf(edition);
+  ensureSnapshot(edition, revision);
+
   $app.runInTransaction((tx) => {
     const response = new Record(tx.findCollectionByNameOrId('responses'));
     response.set('edition', edition.edition);
     response.set('schema_version', edition.version);
+    response.set('schema_hash', revision.hash);
     response.set('source', source);
     tx.save(response);
     responseId = response.id;
@@ -383,30 +454,49 @@ function submitResponse(edition, rows, email, source) {
       tx.save(answer);
     }
 
-    // Deliberately unlinked from the response: an address given to receive the
-    // report must not be joinable back to that person's answers. Re-submitting
-    // a known address is a no-op rather than an error.
-    if (email) {
-      let existing = null;
-      try {
-        existing = tx.findFirstRecordByFilter(
-          'report_subscribers',
-          'email = {:email} && edition = {:edition}',
-          { email: email, edition: edition.edition },
-        );
-      } catch (err) {
-        existing = null; // not found
-      }
-      if (!existing) {
-        const subscriber = new Record(tx.findCollectionByNameOrId('report_subscribers'));
-        subscriber.set('email', email);
-        subscriber.set('edition', edition.edition);
-        tx.save(subscriber);
-      }
-    }
   });
 
+  if (email) {
+    try {
+      addSubscriber(edition.edition, email);
+    } catch (err) {
+      // The response is already stored. A mailing-list address is worth less
+      // than an answer set, so it is dropped rather than failing the submit.
+      // Logged without the address, since the request log is readable.
+      $app.logger().error('failed to record a report subscriber', 'edition', edition.edition);
+    }
+  }
+
   return responseId;
+}
+
+/**
+ * Records an address for the report mailing list.
+ *
+ * Written after the response transaction has closed, and with no timestamp of
+ * its own: committed as a pair, response and address land milliseconds apart
+ * and a nearest-match join re-identifies every subscriber.
+ *
+ * Row order still follows response order, so this collection must stay out of
+ * any export. See backend/README.md.
+ */
+function addSubscriber(code, email) {
+  // Re-submitting a known address is a no-op rather than an error.
+  try {
+    $app.findFirstRecordByFilter(
+      'report_subscribers',
+      'email = {:email} && edition = {:edition}',
+      { email: email, edition: code },
+    );
+    return;
+  } catch (err) {
+    // not found, so record it
+  }
+
+  const subscriber = new Record($app.findCollectionByNameOrId('report_subscribers'));
+  subscriber.set('email', email);
+  subscriber.set('edition', code);
+  $app.save(subscriber);
 }
 
 module.exports = {
@@ -414,6 +504,7 @@ module.exports = {
   listEditions,
   allQuestions,
   isVisible,
+  revisionOf,
   buildRows,
   submitResponse,
 };

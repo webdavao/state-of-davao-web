@@ -128,6 +128,9 @@ One row per *atomic* answer, in `answers`:
 | `value_text` | free text |
 | `value_number` | numeric scales |
 
+The parent row carries `edition`, `schema_version`, `schema_hash`, `source` and
+`created`.
+
 A multi-select writes one row per selected option; a matrix writes one row per
 row/column pair. That is what keeps analysis a plain `GROUP BY` instead of
 unpacking JSON:
@@ -160,6 +163,36 @@ Ordered answers (salary bands, experience, age) use range-style keys like
 `under_30k`, `30k_50k`, `11_plus` so they sort sensibly. The 1–5 community rating
 uses `"1"`–`"5"` so it can be cast and averaged.
 
+## Which questions a response was collected from
+
+`schema_version` is hand-typed, so it does not identify the instrument: the 2026
+edition ran `"2026.1"` across edits that added a whole question and retired an
+option key from `heard_about`. Left at that, the database cannot tell a skipped
+question from one that had not been written yet, and a stored option key can
+decode to nothing.
+
+So every response also carries `schema_hash`: the sha256 of the edition file
+with its keys sorted and `status` removed. It is derived rather than typed, so
+it cannot be forgotten, and reformatting or opening the survey does not mint a
+false revision while any change to a question, option, row or word does.
+
+`schema_snapshots` keeps the instrument each hash stands for, written the first
+time a response is recorded against it. What is stored is the canonical JSON
+text that was hashed, so a snapshot verifies itself:
+
+```sql
+-- how many responses saw each revision, and what that revision asked
+SELECT r.schema_hash, s.version, COUNT(*)
+FROM responses r JOIN schema_snapshots s
+  ON s.hash = r.schema_hash AND s.edition = r.edition
+GROUP BY r.schema_hash;
+```
+
+Analysis reads option labels out of the snapshot for the response's own
+revision, not out of the current file, so an option retired mid-edition still
+decodes. Rows predating the snapshots carry a blank `schema_hash`: the revision
+is unknown rather than assumed.
+
 ## Anonymity is enforced by the schema, not by convention
 
 The survey promises respondents full anonymity, so:
@@ -170,6 +203,29 @@ The survey promises respondents full anonymity, so:
   receive the report cannot be joined back to that person's answers.
 - Every collection is superuser-only over REST (`listRule` … `deleteRule` all
   null). `POST /api/survey/submit` is the only public write path.
+
+Having no relation is not on its own what makes the two unjoinable. A
+respondent's answers and their address are created by one request, so anything
+recording *when* or *in what order* rebuilds the link without a foreign key.
+Two such channels exist.
+
+The first is timing. A subscriber row carrying its own `created`, written inside
+the response transaction, lands a few milliseconds from the response and a
+nearest-timestamp join re-identifies every subscriber. So the column does not
+exist and the write happens after that transaction closes. The same reasoning
+is why PocketBase's own request log stores no IP
+(`pb_migrations/1785974400_no_request_ip_logging.js`).
+
+The second is row order, and it is open. Physical order is arrival order, the
+same sequence as `responses`: the subscriber rows are a monotone subsequence of
+the response rows, so anyone holding the raw file narrows each address to a
+short window of responses. Closing it in the database means keeping the table
+sorted, which costs a full rewrite per address.
+
+**`report_subscribers` therefore stays out of every export, and the raw
+database is never shared.** Analysis works from a distilled extract of
+`responses`, `answers` and `schema_snapshots`. Include the address list in a
+dump and row order alone undoes the promise in the consent copy.
 
 If you later add a field that could identify a respondent, that promise breaks —
 the consent copy in `schema/2026.json` is a commitment, not boilerplate.
@@ -261,10 +317,11 @@ it is `"open"`, and refused again once it is `"closed"`. Flip it and redeploy.
 4. Redeploy. No migration, no code change.
 
 Both editions are then served side by side, and every answer already carries its
-`edition`, so nothing needs archiving.
+`edition`.
 
-Schema files are read once per JS runtime, so a restart is what picks up an
-edit.
+Schema files are read from disk on every request, so an edit is live without a
+restart, including on an edition that is already open. `schema_hash` records
+that it happened; the freeze rule in the project docs covers when it is a good idea.
 
 ## Before launch
 
