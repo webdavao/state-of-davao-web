@@ -76,8 +76,14 @@ export function questionError(page: Page, key: string) {
   return page.locator(`#${key}-error`)
 }
 
+/**
+ * The summary at the top of a failed step. Matched on both forms of its
+ * heading: it says "One answer needs attention" for a single problem and
+ * "N answers need attention" for more, and matching only the singular meant
+ * the helper silently stopped finding it the first time a step had two.
+ */
 export function errorSummary(page: Page) {
-  return page.getByRole('alert').filter({ hasText: 'needs attention' })
+  return page.getByRole('alert').filter({ hasText: /needs? attention/ })
 }
 
 export interface FillOptions {

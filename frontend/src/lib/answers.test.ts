@@ -171,6 +171,30 @@ describe('visibility', () => {
     expect(isVisible(dependent, { pwa_built: 'yes' })).toBe(true)
   })
 
+  it('accepts a list of matching answers', () => {
+    const anyOf = q({
+      key: 'follow_up',
+      type: 'text',
+      showWhen: { question: 'role', equals: ['frontend', 'fullstack'] },
+    })
+    expect(isVisible(anyOf, { role: 'fullstack' })).toBe(true)
+    expect(isVisible(anyOf, { role: 'backend' })).toBe(false)
+  })
+
+  it('shows a notEquals question until the gate rules it out', () => {
+    // The asymmetry is the point: an unanswered gate hides an `equals` branch
+    // and shows a `notEquals` one, so withdrawing a question from the few it
+    // cannot apply to does not also withdraw it from everyone who skipped.
+    const unless = q({
+      key: 'job_satisfaction',
+      type: 'scale',
+      showWhen: { question: 'employment_status', notEquals: ['unemployed_looking'] },
+    })
+    expect(isVisible(unless, {})).toBe(true)
+    expect(isVisible(unless, { employment_status: 'employed_ft' })).toBe(true)
+    expect(isVisible(unless, { employment_status: 'unemployed_looking' })).toBe(false)
+  })
+
   it('skips hidden questions when validating a section', () => {
     const section: Section = { key: 's', title: 'S', questions: [trigger, dependent] }
     expect(validateSection(section, { pwa_built: 'no' })).toEqual({})

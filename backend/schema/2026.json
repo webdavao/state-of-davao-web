@@ -1,13 +1,13 @@
 {
   "edition": "2026",
-  "version": "2026.1",
+  "version": "2026.2",
   "title": "State of Davao Web 2026",
   "status": "open",
   "sections": [
     {
       "key": "consent",
       "title": "Privacy and consent",
-      "description": "This survey is anonymous. Nothing that could identify you, including your name and IP address, is stored with your answers.\n\n- Results are published only in aggregate. No individual response is ever shared.\n- Almost every question is optional. Skip anything you would rather not answer.\n- There is an optional email field at the end if you want the report. It is stored separately and never linked to what you said.\n\nIt takes about 15 minutes.",
+      "description": "This is a community-run survey of everyone building for the web in Davao City and the wider region. It is run once a year, and the results are published as an open report that anyone can read, quote and re-analyse.\n\nIt is anonymous. Nothing that could identify you, including your name and IP address, is stored with your answers.\n\n- Results are published only in aggregate. No individual response is ever shared.\n- Almost every question is optional. Skip anything you would rather not answer.\n- There is an optional email field at the end if you want the report. It is stored separately and never linked to what you said.\n\nIt takes about 15 minutes.",
       "questions": [
         {
           "key": "consent",
@@ -19,6 +19,68 @@
           },
           "title": "I understand the purpose of this survey and consent to my anonymous answers being used in the State of Davao Web 2026 report.",
           "required": true
+        },
+        {
+          "key": "heard_about",
+          "type": "single_choice",
+          "lead": {
+            "title": "How you found us"
+          },
+          "title": "How did you hear about this survey?",
+          "help": "This is how we tell who the survey reached, and who it missed. Asked first so the answer is there even if you stop partway.",
+          "required": true,
+          "shuffle": true,
+          "options": [
+            {
+              "key": "aws_davao",
+              "label": "AWS User Group Davao"
+            },
+            {
+              "key": "devcon_davao",
+              "label": "DEVCON Davao"
+            },
+            {
+              "key": "durianpy",
+              "label": "DurianPy"
+            },
+            {
+              "key": "gdg_davao",
+              "label": "GDG Davao"
+            },
+            {
+              "key": "ux_davao",
+              "label": "UX Davao"
+            },
+            {
+              "key": "web_davao",
+              "label": "webDavao (formerly PWA Pilipinas Davao)"
+            },
+            {
+              "key": "wordpress_davao",
+              "label": "WordPress Davao"
+            },
+            {
+              "key": "friend_colleague",
+              "label": "A friend or colleague"
+            },
+            {
+              "key": "workplace",
+              "label": "At work"
+            },
+            {
+              "key": "school",
+              "label": "School, university, or bootcamp"
+            },
+            {
+              "key": "online_community",
+              "label": "Another online community or group chat"
+            },
+            {
+              "key": "social_media",
+              "label": "Social media (X, LinkedIn, Reddit, etc.)"
+            }
+          ],
+          "allowOther": true
         }
       ]
     },
@@ -114,6 +176,7 @@
           "title": "How did you learn to code?",
           "help": "Most people take more than one path.",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "cs_degree",
@@ -150,54 +213,55 @@
           },
           "title": "Which of the following best describes your primary role?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "frontend",
-              "label": "Frontend Developer"
+              "label": "Frontend developer"
             },
             {
               "key": "backend",
-              "label": "Backend Developer"
+              "label": "Backend developer"
             },
             {
               "key": "fullstack",
-              "label": "Full-Stack Developer"
+              "label": "Full-stack developer"
             },
             {
               "key": "mobile",
-              "label": "Mobile Developer"
+              "label": "Mobile developer"
             },
             {
               "key": "ui_ux",
-              "label": "UI/UX Designer"
+              "label": "UI/UX designer"
             },
             {
               "key": "devops",
-              "label": "DevOps Engineer / Site Reliability Engineer (SRE)"
+              "label": "DevOps or site reliability engineer"
             },
             {
               "key": "qa",
-              "label": "QA Engineer / Test Engineer"
+              "label": "QA or test engineer"
             },
             {
               "key": "manager",
-              "label": "Engineering Manager / Team Lead"
+              "label": "Engineering manager or team lead"
             },
             {
               "key": "data_ml",
-              "label": "Data / Machine Learning Engineer"
+              "label": "Data or machine learning engineer"
             },
             {
               "key": "security",
-              "label": "Security Engineer"
+              "label": "Security engineer"
             },
             {
               "key": "architect",
-              "label": "Solutions / Software Architect"
+              "label": "Solutions or software architect"
             },
             {
               "key": "tech_writer",
-              "label": "Technical Writer"
+              "label": "Technical writer"
             }
           ],
           "allowOther": true
@@ -218,15 +282,15 @@
             },
             {
               "key": "freelancer",
-              "label": "Freelancer / Independent Contractor"
+              "label": "Freelancer or independent contractor"
             },
             {
               "key": "business_owner",
-              "label": "Business Owner / Founder"
+              "label": "Business owner or founder"
             },
             {
               "key": "intern",
-              "label": "Intern / on-the-job training"
+              "label": "Intern or on-the-job training"
             },
             {
               "key": "unemployed_looking",
@@ -278,6 +342,7 @@
           },
           "title": "Which programming/scripting languages have you worked with in the past year?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "javascript",
@@ -330,6 +395,19 @@
             {
               "key": "cpp",
               "label": "C / C++"
+            },
+            {
+              "key": "html_css",
+              "label": "HTML and CSS, without a programming language"
+            },
+            {
+              "key": "sql",
+              "label": "SQL"
+            },
+            {
+              "key": "none",
+              "label": "I did not write any code in the past year",
+              "pin": true
             }
           ],
           "allowOther": true
@@ -340,6 +418,7 @@
           "title": "How would you describe your experience with each of these frontend tools?",
           "required": false,
           "multiple": false,
+          "shuffle": true,
           "rows": [
             {
               "key": "react",
@@ -373,7 +452,7 @@
             },
             {
               "key": "not_again",
-              "label": "I've used it, but would NOT use it again"
+              "label": "I've used it, but would not use it again"
             },
             {
               "key": "want_to_learn",
@@ -394,6 +473,7 @@
           "type": "multi_choice",
           "title": "Which CSS frameworks or styling solutions have you worked with in the past year?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "tailwind",
@@ -418,6 +498,11 @@
             {
               "key": "vanilla_css",
               "label": "Vanilla CSS (no pre-processor or framework)"
+            },
+            {
+              "key": "none",
+              "label": "I do not work with CSS",
+              "pin": true
             }
           ],
           "allowOther": true
@@ -427,6 +512,7 @@
           "type": "multi_choice",
           "title": "Which of these have you used to build server-side or full-stack applications in the past year?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "nodejs",
@@ -478,7 +564,8 @@
             },
             {
               "key": "none",
-              "label": "I do not do backend development"
+              "label": "I do not do backend development",
+              "pin": true
             }
           ],
           "allowOther": true
@@ -488,6 +575,7 @@
           "type": "multi_choice",
           "title": "Which databases have you worked with in the past year?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "postgresql",
@@ -523,7 +611,8 @@
             },
             {
               "key": "none",
-              "label": "I do not work with databases"
+              "label": "I do not work with databases",
+              "pin": true
             }
           ],
           "allowOther": true
@@ -536,6 +625,7 @@
           },
           "title": "Which of these web platform features have you used in the past year?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "service_workers",
@@ -571,7 +661,8 @@
             },
             {
               "key": "none",
-              "label": "None of these"
+              "label": "None of these",
+              "pin": true
             }
           ],
           "allowOther": true
@@ -584,6 +675,7 @@
           },
           "title": "What is your primary code editor?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "vscode",
@@ -625,6 +717,7 @@
           "type": "multi_choice",
           "title": "Where have you deployed web projects in the past year?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "vercel",
@@ -652,11 +745,11 @@
             },
             {
               "key": "shared_hosting",
-              "label": "Traditional Shared Hosting / cPanel"
+              "label": "Traditional shared hosting or cPanel"
             },
             {
               "key": "self_hosted",
-              "label": "Self-hosted / On-premise servers"
+              "label": "Self-hosted or on-premise servers"
             },
             {
               "key": "cloudflare",
@@ -667,8 +760,13 @@
               "label": "Railway / Render / Fly.io"
             },
             {
+              "key": "github_pages",
+              "label": "GitHub Pages"
+            },
+            {
               "key": "none",
-              "label": "I do not deploy web projects"
+              "label": "I do not deploy web projects",
+              "pin": true
             }
           ],
           "allowOther": true
@@ -681,6 +779,7 @@
           },
           "title": "What do you most want to learn in the next year?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "typescript",
@@ -732,7 +831,8 @@
             },
             {
               "key": "nothing_specific",
-              "label": "Nothing in particular right now"
+              "label": "Nothing in particular right now",
+              "pin": true
             }
           ],
           "maxSelect": 3,
@@ -764,7 +864,7 @@
         {
           "key": "ai_tool_usage",
           "type": "single_choice",
-          "title": "How often do you use AI tools in your development work?",
+          "title": "In the past year, how often have you used AI tools in your development work?",
           "required": false,
           "options": [
             {
@@ -794,6 +894,7 @@
           "type": "multi_choice",
           "title": "Which AI tools have you used in the past year?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "github_copilot",
@@ -835,6 +936,7 @@
           "type": "multi_choice",
           "title": "What do you use AI tools for?",
           "required": false,
+          "shuffle": true,
           "showWhen": {
             "question": "ai_used",
             "equals": "yes"
@@ -963,307 +1065,6 @@
       ]
     },
     {
-      "key": "work_career",
-      "title": "Work and career",
-      "questions": [
-        {
-          "key": "job_satisfaction",
-          "type": "scale",
-          "lead": {
-            "title": "Your current job"
-          },
-          "title": "Overall, how satisfied are you with your current job?",
-          "required": false,
-          "scale": {
-            "min": 1,
-            "max": 5,
-            "minLabel": "Very dissatisfied",
-            "maxLabel": "Very satisfied"
-          }
-        },
-        {
-          "key": "work_arrangement",
-          "type": "single_choice",
-          "title": "What is your current work arrangement?",
-          "required": false,
-          "options": [
-            {
-              "key": "onsite",
-              "label": "Fully on-site"
-            },
-            {
-              "key": "hybrid",
-              "label": "Hybrid (a mix of on-site and remote)"
-            },
-            {
-              "key": "remote",
-              "label": "Fully remote"
-            },
-            {
-              "key": "not_working",
-              "label": "I am not currently working"
-            }
-          ],
-          "help": "Where you work from. The next question asks where your employer is."
-        },
-        {
-          "key": "employer_location",
-          "type": "single_choice",
-          "title": "Where is your employer or main client based?",
-          "help": "Whoever pays you, wherever you happen to work from.",
-          "required": false,
-          "options": [
-            {
-              "key": "davao",
-              "label": "In the Davao Region"
-            },
-            {
-              "key": "philippines",
-              "label": "Elsewhere in the Philippines (Manila, Cebu, etc.)"
-            },
-            {
-              "key": "apac",
-              "label": "Abroad — Asia-Pacific (Singapore, Australia, Japan, etc.)"
-            },
-            {
-              "key": "north_america",
-              "label": "Abroad — North America"
-            },
-            {
-              "key": "europe",
-              "label": "Abroad — Europe"
-            },
-            {
-              "key": "other_abroad",
-              "label": "Abroad — elsewhere"
-            },
-            {
-              "key": "multiple",
-              "label": "Multiple places / it varies"
-            },
-            {
-              "key": "not_working",
-              "label": "I am not currently working"
-            }
-          ]
-        },
-        {
-          "key": "industry",
-          "type": "single_choice",
-          "title": "What industry does your primary company or client operate in?",
-          "required": false,
-          "options": [
-            {
-              "key": "it_software",
-              "label": "IT / Software Development (e.g., software houses, SaaS products)"
-            },
-            {
-              "key": "bpo",
-              "label": "BPO / IT Outsourcing"
-            },
-            {
-              "key": "ecommerce",
-              "label": "E-commerce / Retail"
-            },
-            {
-              "key": "finance",
-              "label": "Finance / FinTech"
-            },
-            {
-              "key": "marketing",
-              "label": "Marketing / Advertising Agency"
-            },
-            {
-              "key": "education",
-              "label": "Education / EdTech"
-            },
-            {
-              "key": "government",
-              "label": "Government"
-            },
-            {
-              "key": "healthcare",
-              "label": "Healthcare / HealthTech"
-            },
-            {
-              "key": "logistics",
-              "label": "Logistics / Transportation"
-            },
-            {
-              "key": "agriculture",
-              "label": "Agriculture / AgriTech"
-            },
-            {
-              "key": "real_estate",
-              "label": "Real Estate / Construction"
-            },
-            {
-              "key": "media",
-              "label": "Media / Entertainment"
-            },
-            {
-              "key": "nonprofit",
-              "label": "Non-profit / NGO"
-            },
-            {
-              "key": "freelance_multi",
-              "label": "I am a freelancer with clients in multiple industries"
-            }
-          ],
-          "allowOther": true
-        },
-        {
-          "key": "company_size",
-          "type": "single_choice",
-          "title": "What is the approximate size of the company you work for?",
-          "required": false,
-          "options": [
-            {
-              "key": "1_10",
-              "label": "1-10 employees (Startup / Small Business)"
-            },
-            {
-              "key": "11_50",
-              "label": "11-50 employees"
-            },
-            {
-              "key": "51_200",
-              "label": "51-200 employees"
-            },
-            {
-              "key": "201_1000",
-              "label": "201-1,000 employees"
-            },
-            {
-              "key": "1000_plus",
-              "label": "1,001+ employees (Large Enterprise)"
-            },
-            {
-              "key": "solo",
-              "label": "I am a solo freelancer / business owner"
-            },
-            {
-              "key": "not_working",
-              "label": "I am not currently working"
-            }
-          ]
-        },
-        {
-          "key": "monthly_salary_php",
-          "type": "single_choice",
-          "lead": {
-            "title": "Pay"
-          },
-          "title": "What is your approximate monthly gross salary in PHP?",
-          "help": "Gross monthly pay before tax, not counting bonuses or 13th month. Convert other currencies at the current rate. Anonymous like every other answer, and safe to skip: pay is the one figure nobody here can look up anywhere.",
-          "required": false,
-          "options": [
-            {
-              "key": "under_20k",
-              "label": "Less than ₱20,000"
-            },
-            {
-              "key": "20k_35k",
-              "label": "₱20,000 - ₱34,999"
-            },
-            {
-              "key": "35k_50k",
-              "label": "₱35,000 - ₱49,999"
-            },
-            {
-              "key": "50k_80k",
-              "label": "₱50,000 - ₱79,999"
-            },
-            {
-              "key": "80k_120k",
-              "label": "₱80,000 - ₱119,999"
-            },
-            {
-              "key": "120k_160k",
-              "label": "₱120,000 - ₱159,999"
-            },
-            {
-              "key": "160k_250k",
-              "label": "₱160,000 - ₱249,999"
-            },
-            {
-              "key": "250k_plus",
-              "label": "₱250,000 or more"
-            },
-            {
-              "key": "not_earning",
-              "label": "I am not currently earning"
-            },
-            {
-              "key": "prefer_not_to_say",
-              "label": "Prefer not to say"
-            }
-          ]
-        },
-        {
-          "key": "job_priorities",
-          "type": "multi_choice",
-          "lead": {
-            "title": "What comes next"
-          },
-          "title": "When considering a new job opportunity, what are the most important factors for you?",
-          "required": false,
-          "maxSelect": 3,
-          "options": [
-            {
-              "key": "compensation",
-              "label": "Compensation and benefits"
-            },
-            {
-              "key": "work_life_balance",
-              "label": "Work-life balance"
-            },
-            {
-              "key": "tech_stack",
-              "label": "The technologies I'll be working with (Tech Stack)"
-            },
-            {
-              "key": "career_growth",
-              "label": "Career growth and learning opportunities"
-            },
-            {
-              "key": "culture",
-              "label": "Company culture and positive work environment"
-            },
-            {
-              "key": "flexibility",
-              "label": "Remote work options / schedule flexibility"
-            },
-            {
-              "key": "meaningful_work",
-              "label": "Meaningful work / Impact of the product"
-            }
-          ],
-          "allowOther": true
-        },
-        {
-          "key": "job_seeking_status",
-          "type": "single_choice",
-          "title": "Which of the following best describes your current job-seeking status?",
-          "required": false,
-          "options": [
-            {
-              "key": "actively_looking",
-              "label": "I am actively looking for a new job."
-            },
-            {
-              "key": "open_to_offers",
-              "label": "I am not actively looking, but I am open to new opportunities."
-            },
-            {
-              "key": "not_looking",
-              "label": "I am happy in my current role and not looking for a new job."
-            }
-          ]
-        }
-      ]
-    },
-    {
       "key": "community",
       "title": "The Davao community",
       "questions": [
@@ -1280,7 +1081,8 @@
             "min": 1,
             "max": 5,
             "minLabel": "Struggling",
-            "maxLabel": "Thriving"
+            "maxLabel": "Thriving",
+            "labels": ["Struggling", "Getting by", "Steady", "Growing", "Thriving"]
           }
         },
         {
@@ -1292,6 +1094,7 @@
           "title": "Which local tech communities do you follow or take part in?",
           "help": "Following the page or being in the group chat counts. You do not have to have been to an event.",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "aws_davao",
@@ -1323,7 +1126,8 @@
             },
             {
               "key": "none",
-              "label": "None of these"
+              "label": "None of these",
+              "pin": true
             }
           ],
           "allowOther": true,
@@ -1359,34 +1163,36 @@
           "type": "multi_choice",
           "title": "What makes it hard for you to attend local tech events?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "unaware",
-              "label": "I'm not aware of when events are happening."
+              "label": "I'm not aware of when events are happening"
             },
             {
               "key": "schedule_conflict",
-              "label": "The schedule conflicts with my work or personal life."
+              "label": "The schedule conflicts with my work or personal life"
             },
             {
               "key": "not_relevant",
-              "label": "The topics are not relevant to my interests or skill level."
+              "label": "The topics are not relevant to my interests or skill level"
             },
             {
               "key": "social_discomfort",
-              "label": "I don't feel comfortable in social/networking settings."
+              "label": "I don't feel comfortable in social or networking settings"
             },
             {
               "key": "location_format",
-              "label": "The location or format (online/in-person) is inconvenient."
+              "label": "The location or format is inconvenient"
             },
             {
               "key": "not_welcoming",
-              "label": "I haven't found events that seem welcoming."
+              "label": "I haven't found events that seem welcoming"
             },
             {
               "key": "nothing",
-              "label": "Nothing in particular."
+              "label": "Nothing in particular",
+              "pin": true
             }
           ],
           "allowOther": true
@@ -1416,6 +1222,7 @@
           },
           "title": "What kind of events, content, or support would you like to see more of from local tech communities?",
           "required": false,
+          "shuffle": true,
           "options": [
             {
               "key": "workshops",
@@ -1510,6 +1317,326 @@
       ]
     },
     {
+      "key": "work_career",
+      "title": "Work and career",
+      "questions": [
+        {
+          "key": "job_satisfaction",
+          "type": "scale",
+          "lead": {
+            "title": "Your current job"
+          },
+          "title": "Overall, how satisfied are you with your current job?",
+          "required": false,
+          "showWhen": {
+            "question": "employment_status",
+            "notEquals": ["unemployed_looking", "unemployed_not_looking"]
+          },
+          "scale": {
+            "min": 1,
+            "max": 5,
+            "minLabel": "Very dissatisfied",
+            "maxLabel": "Very satisfied",
+            "labels": [
+              "Very dissatisfied",
+              "Dissatisfied",
+              "Neither",
+              "Satisfied",
+              "Very satisfied"
+            ]
+          }
+        },
+        {
+          "key": "work_arrangement",
+          "type": "single_choice",
+          "title": "What is your current work arrangement?",
+          "required": false,
+          "options": [
+            {
+              "key": "onsite",
+              "label": "Fully on-site"
+            },
+            {
+              "key": "hybrid",
+              "label": "Hybrid (a mix of on-site and remote)"
+            },
+            {
+              "key": "remote",
+              "label": "Fully remote"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ],
+          "help": "Where you work from. The next question asks where your employer is."
+        },
+        {
+          "key": "employer_location",
+          "type": "single_choice",
+          "title": "Where is your employer or main client based?",
+          "help": "Whoever pays you, wherever you happen to work from.",
+          "required": false,
+          "options": [
+            {
+              "key": "davao",
+              "label": "In the Davao Region"
+            },
+            {
+              "key": "philippines",
+              "label": "Elsewhere in the Philippines (Manila, Cebu, etc.)"
+            },
+            {
+              "key": "apac",
+              "label": "Abroad — Asia-Pacific (Singapore, Australia, Japan, etc.)"
+            },
+            {
+              "key": "north_america",
+              "label": "Abroad — North America"
+            },
+            {
+              "key": "europe",
+              "label": "Abroad — Europe"
+            },
+            {
+              "key": "other_abroad",
+              "label": "Abroad — elsewhere"
+            },
+            {
+              "key": "multiple",
+              "label": "Multiple places / it varies"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ]
+        },
+        {
+          "key": "industry",
+          "type": "single_choice",
+          "title": "What industry does your primary company or client operate in?",
+          "required": false,
+          "shuffle": true,
+          "options": [
+            {
+              "key": "it_software",
+              "label": "IT or software development (software houses, SaaS products)"
+            },
+            {
+              "key": "bpo",
+              "label": "BPO or IT outsourcing"
+            },
+            {
+              "key": "ecommerce",
+              "label": "E-commerce or retail"
+            },
+            {
+              "key": "finance",
+              "label": "Finance or fintech"
+            },
+            {
+              "key": "marketing",
+              "label": "Marketing or advertising agency"
+            },
+            {
+              "key": "education",
+              "label": "Education or edtech"
+            },
+            {
+              "key": "government",
+              "label": "Government"
+            },
+            {
+              "key": "healthcare",
+              "label": "Healthcare or healthtech"
+            },
+            {
+              "key": "logistics",
+              "label": "Logistics or transportation"
+            },
+            {
+              "key": "agriculture",
+              "label": "Agriculture or agritech"
+            },
+            {
+              "key": "real_estate",
+              "label": "Real estate or construction"
+            },
+            {
+              "key": "media",
+              "label": "Media or entertainment"
+            },
+            {
+              "key": "nonprofit",
+              "label": "Non-profit or NGO"
+            },
+            {
+              "key": "freelance_multi",
+              "label": "I am a freelancer with clients in multiple industries",
+              "pin": true
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working",
+              "pin": true
+            }
+          ],
+          "allowOther": true
+        },
+        {
+          "key": "company_size",
+          "type": "single_choice",
+          "title": "What is the approximate size of the company you work for?",
+          "required": false,
+          "options": [
+            {
+              "key": "1_10",
+              "label": "1-10 employees"
+            },
+            {
+              "key": "11_50",
+              "label": "11-50 employees"
+            },
+            {
+              "key": "51_200",
+              "label": "51-200 employees"
+            },
+            {
+              "key": "201_1000",
+              "label": "201-1,000 employees"
+            },
+            {
+              "key": "1000_plus",
+              "label": "1,001 or more employees"
+            },
+            {
+              "key": "solo",
+              "label": "I am a solo freelancer or business owner"
+            },
+            {
+              "key": "not_working",
+              "label": "I am not currently working"
+            }
+          ]
+        },
+        {
+          "key": "monthly_salary_php",
+          "type": "single_choice",
+          "lead": {
+            "title": "Pay"
+          },
+          "title": "What is your approximate monthly gross salary in PHP?",
+          "help": "Gross monthly pay before tax, not counting bonuses or 13th month. Convert other currencies at the current rate. Anonymous like every other answer, and safe to skip: pay is the one figure nobody here can look up anywhere.",
+          "required": false,
+          "options": [
+            {
+              "key": "under_20k",
+              "label": "Less than ₱20,000"
+            },
+            {
+              "key": "20k_35k",
+              "label": "₱20,000 - ₱34,999"
+            },
+            {
+              "key": "35k_50k",
+              "label": "₱35,000 - ₱49,999"
+            },
+            {
+              "key": "50k_80k",
+              "label": "₱50,000 - ₱79,999"
+            },
+            {
+              "key": "80k_120k",
+              "label": "₱80,000 - ₱119,999"
+            },
+            {
+              "key": "120k_160k",
+              "label": "₱120,000 - ₱159,999"
+            },
+            {
+              "key": "160k_250k",
+              "label": "₱160,000 - ₱249,999"
+            },
+            {
+              "key": "250k_plus",
+              "label": "₱250,000 or more"
+            },
+            {
+              "key": "not_earning",
+              "label": "I am not currently earning"
+            },
+            {
+              "key": "prefer_not_to_say",
+              "label": "Prefer not to say"
+            }
+          ]
+        },
+        {
+          "key": "job_priorities",
+          "type": "multi_choice",
+          "lead": {
+            "title": "What comes next"
+          },
+          "title": "When considering a new job opportunity, what are the most important factors for you?",
+          "required": false,
+          "maxSelect": 3,
+          "shuffle": true,
+          "options": [
+            {
+              "key": "compensation",
+              "label": "Compensation and benefits"
+            },
+            {
+              "key": "work_life_balance",
+              "label": "Work-life balance"
+            },
+            {
+              "key": "tech_stack",
+              "label": "The technologies I would be working with"
+            },
+            {
+              "key": "career_growth",
+              "label": "Career growth and learning opportunities"
+            },
+            {
+              "key": "culture",
+              "label": "Company culture and positive work environment"
+            },
+            {
+              "key": "flexibility",
+              "label": "Remote work options or schedule flexibility"
+            },
+            {
+              "key": "meaningful_work",
+              "label": "Meaningful work, or the impact of the product"
+            }
+          ],
+          "allowOther": true
+        },
+        {
+          "key": "job_seeking_status",
+          "type": "single_choice",
+          "title": "Which of the following best describes your current job-seeking status?",
+          "required": false,
+          "options": [
+            {
+              "key": "actively_looking",
+              "label": "I am actively looking for a new job"
+            },
+            {
+              "key": "open_to_offers",
+              "label": "I am not actively looking, but I am open to new opportunities"
+            },
+            {
+              "key": "not_looking",
+              "label": "I am happy in my current role and not looking for a new job"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "demographics",
       "title": "About you",
       "note": "Your answers are anonymous, and are only ever reported in aggregate.",
@@ -1581,64 +1708,6 @@
       "key": "conclusion",
       "title": "Before you go",
       "questions": [
-        {
-          "key": "heard_about",
-          "type": "single_choice",
-          "title": "How did you hear about this survey?",
-          "help": "This is how we tell who the survey reached, and who it missed.",
-          "required": true,
-          "options": [
-            {
-              "key": "aws_davao",
-              "label": "AWS User Group Davao"
-            },
-            {
-              "key": "devcon_davao",
-              "label": "DEVCON Davao"
-            },
-            {
-              "key": "durianpy",
-              "label": "DurianPy"
-            },
-            {
-              "key": "gdg_davao",
-              "label": "GDG Davao"
-            },
-            {
-              "key": "ux_davao",
-              "label": "UX Davao"
-            },
-            {
-              "key": "web_davao",
-              "label": "webDavao (formerly PWA Pilipinas Davao)"
-            },
-            {
-              "key": "wordpress_davao",
-              "label": "WordPress Davao"
-            },
-            {
-              "key": "friend_colleague",
-              "label": "A friend or colleague"
-            },
-            {
-              "key": "workplace",
-              "label": "At work"
-            },
-            {
-              "key": "school",
-              "label": "School, university, or bootcamp"
-            },
-            {
-              "key": "online_community",
-              "label": "Another online community or group chat"
-            },
-            {
-              "key": "social_media",
-              "label": "Social media (X, LinkedIn, Reddit, etc.)"
-            }
-          ],
-          "allowOther": true
-        },
         {
           "key": "final_thoughts",
           "type": "long_text",

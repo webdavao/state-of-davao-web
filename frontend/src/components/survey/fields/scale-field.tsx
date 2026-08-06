@@ -10,9 +10,12 @@ import type { FieldProps } from './types'
  * points.
  */
 export function ScaleField({ question, value, onChange, describedBy, invalid }: FieldProps) {
-  const { min = 1, max = 5, minLabel, maxLabel } = question.scale ?? {}
+  const { min = 1, max = 5, minLabel, maxLabel, labels } = question.scale ?? {}
   const points = Array.from({ length: Math.max(max - min + 1, 1) }, (_, i) => min + i)
   const selected = typeof value === 'number' ? value : undefined
+  // A wrong-length list would silently mislabel the middle, which is worse than
+  // the endpoint-only fallback it replaces.
+  const pointLabels = labels?.length === points.length ? labels : undefined
 
   return (
     <div className="grid gap-2">
@@ -24,10 +27,13 @@ export function ScaleField({ question, value, onChange, describedBy, invalid }: 
         className="grid gap-1.5"
         style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}
       >
-        {points.map((point) => (
+        {points.map((point, index) => (
           <RadioGroupPrimitive.Item
             key={point}
             value={String(point)}
+            // The word, not the number: "2 of 5" leaves a screen reader user to
+            // infer what 2 means, which is the same problem the labels fix.
+            aria-label={pointLabels?.[index]}
             // 44px: past the 24px WCAG 2.5.8 floor, at the platform-guideline
             // touch target size.
             className={cn(
@@ -40,19 +46,33 @@ export function ScaleField({ question, value, onChange, describedBy, invalid }: 
           </RadioGroupPrimitive.Item>
         ))}
 
-        {/* In the same grid as the points, so each anchor lands under the end
-            it names whatever the point count is. */}
-        {(minLabel || maxLabel) && (
-          <>
-            <span className="text-xs leading-snug text-muted-foreground">{minLabel}</span>
-            <span
-              className="text-right text-xs leading-snug text-muted-foreground"
-              style={{ gridColumn: `span ${Math.max(points.length - 1, 1)}` }}
-            >
-              {maxLabel}
-            </span>
-          </>
-        )}
+        {/* In the same grid as the points, so each label lands under the point
+            it names whatever the point count is. Every point is labelled where
+            the schema says how: leaving the middle to inference is measurement
+            error, and it falls hardest on the respondents least like the
+            author. Endpoints only is the fallback. */}
+        {pointLabels
+          ? pointLabels.map((label, index) => (
+              // The button already announces it, so this is decoration.
+              <span
+                key={points[index]}
+                aria-hidden="true"
+                className="text-center text-[11px] leading-tight text-balance text-muted-foreground"
+              >
+                {label}
+              </span>
+            ))
+          : (minLabel || maxLabel) && (
+              <>
+                <span className="text-xs leading-snug text-muted-foreground">{minLabel}</span>
+                <span
+                  className="text-right text-xs leading-snug text-muted-foreground"
+                  style={{ gridColumn: `span ${Math.max(points.length - 1, 1)}` }}
+                >
+                  {maxLabel}
+                </span>
+              </>
+            )}
       </RadioGroupPrimitive.Root>
 
       {/* A radio group cannot be unpicked, and every scale here is optional —

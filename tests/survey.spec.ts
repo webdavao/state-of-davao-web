@@ -47,9 +47,14 @@ test('will not advance past consent unanswered', async ({ page }) => {
   await expect(questionError(page, 'consent')).toHaveText('You must consent before continuing.')
 
   // The summary is what a keyboard or screen-reader user gets instead of a
-  // silent scroll to the first problem, and it links to the question.
+  // silent scroll to the first problem, and it links to every question at
+  // fault. Step one carries both of the survey's required questions.
   await expect(errorSummary(page)).toBeVisible()
-  await expect(errorSummary(page).getByRole('link')).toHaveAttribute('href', '#q-consent')
+  await expect(errorSummary(page).getByRole('link').first()).toHaveAttribute('href', '#q-consent')
+  await expect(errorSummary(page).getByRole('link', { name: /how did you hear/i })).toHaveAttribute(
+    'href',
+    '#q-heard_about',
+  )
 })
 
 test('completes end to end and stores what was answered', async ({ page }) => {

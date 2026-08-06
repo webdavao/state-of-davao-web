@@ -7,6 +7,7 @@ import { GlobeRadio } from './marks'
 import { OPTION_CARD } from './option-card'
 import { OtherInput } from './other-input'
 import { shouldColumnise } from './option-layout'
+import { presentedOptions } from './option-order'
 import type { FieldProps } from './types'
 
 export function SingleChoiceField({
@@ -21,12 +22,7 @@ export function SingleChoiceField({
   const selected = typeof value === 'string' ? value : ''
   const choseOther = selected === OTHER_OPTION_KEY
 
-  const options = [
-    ...(question.options ?? []),
-    ...(question.allowOther
-      ? [{ key: OTHER_OPTION_KEY, label: question.otherLabel ?? 'Other' }]
-      : []),
-  ]
+  const options = presentedOptions(question)
   const columns = shouldColumnise(options)
 
   return (

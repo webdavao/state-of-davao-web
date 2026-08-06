@@ -2,3 +2,7 @@
 /node_modules/
 /package.json
 /package-lock.json
+
+# Extracts built by tools/export.mjs. Two of the three outputs must never be
+# published, and none of them belongs in git.
+/export/
