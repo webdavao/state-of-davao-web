@@ -12,25 +12,31 @@ interface ShareTarget {
   id: string
   label: string
   Mark: (props: { className?: string }) => ReactElement
+  /** The destination's own hex, on the mark alone. A second value where the
+      published one goes too dark to read on the dark theme; X inverts instead. */
+  tint: string
+  medium: string
   href: (url: string, text: string) => string
 }
 
-/**
- * Only X reads a prefilled message. Facebook and LinkedIn dropped their `quote`
- * and `summary` parameters and compose the card from the page's own Open Graph
- * tags instead, so on those two the unfurl in `index.html` is the entire post.
- */
+// Only X reads a prefilled message. Facebook and LinkedIn dropped their `quote`
+// and `summary` parameters and compose from the page's Open Graph tags, so on
+// those two the unfurl in index.html is the whole post.
 const TARGETS: ShareTarget[] = [
   {
     id: 'facebook',
     label: 'Facebook',
     Mark: FacebookMark,
+    tint: 'text-[#1877F2]',
+    medium: 'social',
     href: (url) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
   },
   {
     id: 'x',
     label: 'X',
     Mark: XMark,
+    tint: 'text-foreground',
+    medium: 'social',
     href: (url, text) =>
       `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
   },
@@ -38,6 +44,8 @@ const TARGETS: ShareTarget[] = [
     id: 'linkedin',
     label: 'LinkedIn',
     Mark: LinkedInMark,
+    tint: 'text-[#0A66C2] dark:text-[#70B5F9]',
+    medium: 'social',
     href: (url) =>
       `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
   },
@@ -47,7 +55,24 @@ function siteUrl(): string {
   return typeof window === 'undefined' ? '' : `${window.location.origin}/`
 }
 
-/** What a link looks like when a person reads it rather than clicks it. */
+/**
+ * The link, tagged with where it was handed over. GA4 reads `utm_*` off the
+ * landing URL by itself, so no event carries this and nothing needs wiring up.
+ */
+function taggedUrl(base: string, surface: ShareSurface, via: string, medium: string): string {
+  if (!base) return base
+  try {
+    const url = new URL(base)
+    url.searchParams.set('utm_source', via)
+    url.searchParams.set('utm_medium', medium)
+    url.searchParams.set('utm_campaign', `sodw-${EDITION}`)
+    url.searchParams.set('utm_content', surface)
+    return url.toString()
+  } catch {
+    return base
+  }
+}
+
 function displayUrl(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '')
 }
@@ -55,9 +80,8 @@ function displayUrl(url: string): string {
 /**
  * Every way to hand the survey to somebody else, in one block.
  *
- * Shown inline after a response is stored and inside a modal on the landing
- * page, which is why it carries no heading of its own: `ShareDialog` and the
- * closing screen each name it in their own voice.
+ * Carries no heading: `ShareDialog` and the closing screen each name it in
+ * their own voice. `surface` picks the pre-filled wording and tags the links.
  */
 export function SharePanel({
   surface,
@@ -76,7 +100,6 @@ export function SharePanel({
   const [copied, setCopied] = useState(false)
   const text = shareText(title, surface)
 
-  // Radix unmounts the modal's content on close, so this also counts a reopen.
   useTrackOnce(`${EDITION}:share:${surface}`, {
     name: 'share_opened',
     edition: EDITION,
@@ -88,7 +111,7 @@ export function SharePanel({
   const copy = async () => {
     track({ name: 'share_used', edition: EDITION, surface, via: 'copy' })
     try {
-      await navigator.clipboard.writeText(url)
+      await navigator.clipboard.writeText(taggedUrl(url, surface, 'copy', 'referral'))
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -105,16 +128,19 @@ export function SharePanel({
           onClick={() => {
             track({ name: 'share_used', edition: EDITION, surface, via: 'native' })
             // Dismissing the share sheet rejects; that is not an error.
-            void navigator.share({ title, text, url }).catch(() => {})
+            void navigator
+              .share({ title, text, url: taggedUrl(url, surface, 'native', 'referral') })
+              .catch(() => {})
           }}
         >
           <Share2 aria-hidden="true" data-icon="inline-start" />
-          Share it
+          {SHARE.action}
         </Button>
       )}
 
+      {/* The clean link is what is shown; the copied string carries the tags. */}
       <div className="flex items-center gap-2 rounded-lg border bg-card py-1.5 pr-1.5 pl-3">
-        <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground" title={url}>
+        <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
           {displayUrl(url)}
         </span>
         <Button
@@ -138,14 +164,14 @@ export function SharePanel({
         {TARGETS.map((target) => (
           <Button key={target.id} asChild variant="outline" className="h-9">
             <a
-              href={target.href(url, text)}
+              href={target.href(taggedUrl(url, surface, target.id, target.medium), text)}
               target="_blank"
               rel="noreferrer noopener"
               onClick={() =>
                 track({ name: 'share_used', edition: EDITION, surface, via: target.id })
               }
             >
-              <target.Mark className="size-4" />
+              <target.Mark className={cn('size-4', target.tint)} />
               {target.label}
             </a>
           </Button>

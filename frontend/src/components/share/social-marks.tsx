@@ -1,11 +1,6 @@
-/**
- * The three destinations' own marks, inlined.
- *
- * lucide dropped its brand icons, and a remote icon font or SVG sprite would
- * carry the visitor's IP to a third party for the sake of three glyphs — the
- * same trade-off the self-hosted fonts avoid. Paths are from Simple Icons
- * (CC0), drawn on a 24-unit grid in `currentColor`.
- */
+// Inlined because lucide dropped its brand icons, and a hosted icon set would
+// carry the visitor's IP to a third party for three glyphs — the trade-off the
+// self-hosted fonts avoid. Paths from Simple Icons (CC0), in `currentColor`.
 
 export function FacebookMark({ className }: { className?: string }) {
   return (

@@ -252,8 +252,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
         </section>
 
         {/* Repeated, so acting on the promises above is not a scroll back up.
-            Share sits beside it for the reader who is not going to answer:
-            passing it on is the other thing this page can be worth. */}
+            Share sits beside it for the reader who is not going to answer. */}
         <div className="flex flex-wrap items-center gap-4 border-t pt-8">
           {start}
           <ShareDialog title={schema.title} surface="landing">

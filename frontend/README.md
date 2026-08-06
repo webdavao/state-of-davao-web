@@ -132,35 +132,29 @@ numbers has a reason to trust neither.
 
 ## Sharing
 
-`SharePanel` is the one component, in two places: inline at the end of the form,
-where there is nothing else left to do and a modal would only add a click, and
-inside `ShareDialog` on the landing page, where the page is already long and the
-Start button must stay the loudest thing on it. It offers the native share sheet
-where the browser has one, a copy button, and Facebook, X and LinkedIn.
+`SharePanel` is one component in two places: inline at the end of the form, and
+inside `ShareDialog` on the landing page. Its `surface` prop (`landing` or
+`complete`) picks the pre-filled wording in `content/site.ts` and tags the link.
+Both share the site root, never the current URL.
 
-The `surface` prop (`landing` or `complete`) picks the pre-filled wording in
-`content/site.ts`, which is first-person: only somebody who has reached the end
-can say they answered it. Both share the site root, never the current URL — a
-recipient should land on the page that explains the thing, not on step four.
+Links carry `utm_source` (the destination, or `copy`/`native`), `utm_medium`,
+`utm_campaign=sodw-<edition>` and `utm_content` (the surface). GA4 reads those
+off the landing URL on its own, so no event reports them. They measure the
+share, not the sharer; `heard_about` remains the question that settles where
+respondents actually came from.
 
-Only X reads that pre-filled text. **Facebook and LinkedIn dropped their `quote`
-and `summary` parameters and build the post from the target page's Open Graph
-tags**, so on the two destinations most of this will go through, the unfurl is
-the entire post. It lives in `index.html`.
+**Facebook and LinkedIn ignore prefilled text and compose the post from the
+target page's Open Graph tags**, so on those two the unfurl in `index.html` is
+the whole post. Only X takes a message.
 
-Those tags are static and every route is served that same file, so the card is
-identical whether the link came from the landing page or the closing screen, and
-adding a per-route one is not a frontend change: crawlers do not run JavaScript,
-so setting the tags from React does nothing. It would take a hook in front of
-PocketBase's static handler, rewriting the meta tags per path before the file is
-served. The card describes the survey rather than the sharer, so there has been
-no reason to.
-
-`og:image` is `public/brand/og.png` at 1200x630 and is referenced absolutely:
-Facebook's crawler does not reliably resolve a relative one, and a card with no
-image is the card that gets scrolled past. Every platform caches the card it
-fetched, so replacing the image needs a new filename plus a pass through each
-platform's debugger to take effect on links already in circulation.
+That card is static and every route is served the same `index.html`, so it is
+identical wherever the link came from. Setting the tags from React would do
+nothing — crawlers do not run JavaScript — so a per-route card means a hook in
+front of PocketBase's static handler rewriting the meta per path. The card
+describes the survey rather than the sharer, so there has been no need.
+`og:image` is `public/brand/og.png` at 1200x630, referenced absolutely because
+Facebook's crawler does not reliably resolve a relative one, and cached by every
+platform that fetches it: replacing it needs a new filename.
 
 ## Draft answers
 

@@ -26,8 +26,8 @@ export function SurveyComplete({ closing, title }: { closing: Closing; title: st
         <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.next}</p>
       </div>
 
-      {/* Inline rather than behind a button: there is nothing else left to do
-          on this screen, so a modal would only add a click to the ask. */}
+      {/* Inline, not behind a button: nothing else is left to do on this
+          screen, so a modal would only add a click to the ask. */}
       <div className="grid gap-4 border-t pt-6">
         <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.shareLead}</p>
         <SharePanel surface="complete" title={title} />

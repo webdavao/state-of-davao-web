@@ -7,9 +7,8 @@ import { Button } from '@/components/ui/button'
 import { miniSchema } from '@/components/survey/__fixtures__/questions'
 
 /**
- * Handing the survey to somebody else. The URL is passed explicitly here: left
- * to itself the panel reads `window.location.origin`, which in Storybook is
- * localhost.
+ * Handing the survey to somebody else. The URL is passed explicitly: left to
+ * itself the panel reads `window.location.origin`, which here is Storybook.
  */
 const meta = {
   title: 'Share',
@@ -34,7 +33,7 @@ export const InModal: StoryObj = {
     <ShareDialog title={miniSchema.title} surface="landing" url={URL}>
       <Button type="button" variant="outline" className="h-11 px-5 text-base">
         <Share2 aria-hidden="true" data-icon="inline-start" />
-        Pass it on
+        Share
       </Button>
     </ShareDialog>
   ),

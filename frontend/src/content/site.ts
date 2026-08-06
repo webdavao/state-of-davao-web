@@ -61,23 +61,20 @@ export const CLOSING = {
 }
 
 /**
- * Where a share panel is being shown. It changes the pre-filled text, which is
- * written in the first person: somebody who has just answered can say so, and
- * somebody still deciding on the landing page cannot.
+ * Where a share panel is being shown. The pre-filled text is first person, so
+ * only somebody who reached the end can say they answered it.
  */
 export type ShareSurface = 'landing' | 'complete'
 
 export const SHARE = {
-  /** Heading of the share modal, and the label of the button that opens it. */
-  title: 'Pass it on',
+  title: 'Share',
+  action: 'Share it',
   lead: {
     landing:
       'The more of us who answer, the more this can actually say. Know someone else who builds for the web here? Send it their way.',
     complete: 'One link, and the next person building for the web here gets counted too.',
   } as Record<ShareSurface, string>,
-  /** Sits before the row of destinations, so it reads as one sentence. */
   targetsLead: 'Or post it to',
-  /** The copy button is two words wide, so the whole errand goes in its label. */
   copyLabel: 'Copy link to the survey',
 }
 
