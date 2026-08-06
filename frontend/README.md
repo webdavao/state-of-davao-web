@@ -28,6 +28,10 @@ src/
     survey-states.tsx               loading, load failure, not-open / closed
     fields/index.ts                 type -> component registry
     fields/<type>-field.tsx         one control per question type
+  components/share/
+    share-panel.tsx                 every way to hand the survey on
+    share-dialog.tsx                the same panel behind a trigger
+    social-marks.tsx                the destinations' own marks, inlined
   routes/index.tsx                  the landing page
   routes/survey.tsx                 the form
 ```
@@ -125,6 +129,38 @@ the progress indicator sit in the bar rather than under it.
 Keep `content/site.ts` and the consent section's own copy telling the same story
 — the stated length appears in both, and a respondent who reads two different
 numbers has a reason to trust neither.
+
+## Sharing
+
+`SharePanel` is the one component, in two places: inline at the end of the form,
+where there is nothing else left to do and a modal would only add a click, and
+inside `ShareDialog` on the landing page, where the page is already long and the
+Start button must stay the loudest thing on it. It offers the native share sheet
+where the browser has one, a copy button, and Facebook, X and LinkedIn.
+
+The `surface` prop (`landing` or `complete`) picks the pre-filled wording in
+`content/site.ts`, which is first-person: only somebody who has reached the end
+can say they answered it. Both share the site root, never the current URL — a
+recipient should land on the page that explains the thing, not on step four.
+
+Only X reads that pre-filled text. **Facebook and LinkedIn dropped their `quote`
+and `summary` parameters and build the post from the target page's Open Graph
+tags**, so on the two destinations most of this will go through, the unfurl is
+the entire post. It lives in `index.html`.
+
+Those tags are static and every route is served that same file, so the card is
+identical whether the link came from the landing page or the closing screen, and
+adding a per-route one is not a frontend change: crawlers do not run JavaScript,
+so setting the tags from React does nothing. It would take a hook in front of
+PocketBase's static handler, rewriting the meta tags per path before the file is
+served. The card describes the survey rather than the sharer, so there has been
+no reason to.
+
+`og:image` is `public/brand/og.png` at 1200x630 and is referenced absolutely:
+Facebook's crawler does not reliably resolve a relative one, and a card with no
+image is the card that gets scrolled past. Every platform caches the card it
+fetched, so replacing the image needs a new filename plus a pass through each
+platform's debugger to take effect on links already in circulation.
 
 ## Draft answers
 

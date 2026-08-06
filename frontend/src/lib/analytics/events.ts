@@ -43,6 +43,10 @@ export type AnalyticsEvent =
   | { name: 'survey_submitted'; edition: string; duration_ms: number; answers: number }
   /** Submission rejected or failed. `questions` are keys the server objected to. */
   | { name: 'survey_submit_failed'; edition: string; status: number; questions: string[] }
+  /** A share panel came on screen. `surface` is where, never who is sharing. */
+  | { name: 'share_opened'; edition: string; surface: string }
+  /** A share destination was chosen. `via` is the channel, not the recipient. */
+  | { name: 'share_used'; edition: string; surface: string; via: string }
 
 export type AnalyticsEventName = AnalyticsEvent['name']
 

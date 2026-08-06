@@ -1,10 +1,7 @@
-import { useState } from 'react'
-import { Check, Copy, Share2 } from 'lucide-react'
-
 import { DurianMark } from '@/components/brand/wordmark'
 import { Prose } from '@/components/prose'
-import { Button } from '@/components/ui/button'
-import { CLOSING, shareText } from '@/content/site'
+import { SharePanel } from '@/components/share/share-panel'
+import { CLOSING } from '@/content/site'
 import type { Closing } from '@/lib/survey-schema'
 
 /**
@@ -29,52 +26,12 @@ export function SurveyComplete({ closing, title }: { closing: Closing; title: st
         <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.next}</p>
       </div>
 
-      <div className="grid gap-3 border-t pt-6">
+      {/* Inline rather than behind a button: there is nothing else left to do
+          on this screen, so a modal would only add a click to the ask. */}
+      <div className="grid gap-4 border-t pt-6">
         <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.shareLead}</p>
-        <ShareActions title={title} />
+        <SharePanel surface="complete" title={title} />
       </div>
-    </div>
-  )
-}
-
-function ShareActions({ title }: { title: string }) {
-  const [copied, setCopied] = useState(false)
-  const url = typeof window === 'undefined' ? '' : window.location.origin
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Clipboard denied. The URL is in the address bar either way.
-    }
-  }
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {canShare && (
-        <Button
-          type="button"
-          className="h-10"
-          onClick={() => {
-            // Dismissing the share sheet rejects; that is not an error.
-            void navigator.share({ title, text: shareText(title), url }).catch(() => {})
-          }}
-        >
-          <Share2 aria-hidden="true" data-icon="inline-start" />
-          Share it
-        </Button>
-      )}
-      <Button type="button" variant="outline" className="h-10" onClick={() => void copy()}>
-        {copied ? (
-          <Check aria-hidden="true" data-icon="inline-start" />
-        ) : (
-          <Copy aria-hidden="true" data-icon="inline-start" />
-        )}
-        {copied ? 'Link copied' : 'Copy link'}
-      </Button>
     </div>
   )
 }

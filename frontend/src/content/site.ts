@@ -60,7 +60,31 @@ export const CLOSING = {
     'One more thing that genuinely helps: pass it on. Who answers is the biggest limit on what this survey can say, and the fastest fix is the person sitting next to you.',
 }
 
+/**
+ * Where a share panel is being shown. It changes the pre-filled text, which is
+ * written in the first person: somebody who has just answered can say so, and
+ * somebody still deciding on the landing page cannot.
+ */
+export type ShareSurface = 'landing' | 'complete'
+
+export const SHARE = {
+  /** Heading of the share modal, and the label of the button that opens it. */
+  title: 'Pass it on',
+  lead: {
+    landing:
+      'The more of us who answer, the more this can actually say. Know someone else who builds for the web here? Send it their way.',
+    complete: 'One link, and the next person building for the web here gets counted too.',
+  } as Record<ShareSurface, string>,
+  /** Sits before the row of destinations, so it reads as one sentence. */
+  targetsLead: 'Or post it to',
+  /** The copy button is two words wide, so the whole errand goes in its label. */
+  copyLabel: 'Copy link to the survey',
+}
+
 /** Pre-filled when sharing. Short enough to survive a repost. */
-export function shareText(title: string): string {
+export function shareText(title: string, surface: ShareSurface = 'complete'): string {
+  if (surface === 'landing') {
+    return `${title} is open: an anonymous survey of everyone building for the web in Davao and the region. Takes about ${ESTIMATED_TIME}:`
+  }
   return `I just answered ${title}, an open survey of the dev community here in Davao. Takes about ${ESTIMATED_TIME}:`
 }
