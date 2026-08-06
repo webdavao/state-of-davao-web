@@ -16,12 +16,11 @@ export const TAGLINE = 'Our scene, in our own numbers.'
 
 export const LANDING = {
   intro:
-    'This is a community-run survey of everyone building for the web in Davao City and the wider Davao Region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.',
+    'This is a community-run survey of everyone building for the web in Davao City and the wider region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.',
 
   /** Why answering is worth the time. See the framing rule in CLAUDE.md. */
   why: [
-    'It exists so we can see ourselves clearly. What we are actually building with, what the work pays, what keeps getting in the way, and what we all want more of are things everyone here has a hunch about and nobody has a number for.',
-    'Whatever it finds comes straight back to you: the report, and the anonymised data behind it, free to read and free to reuse. No sign-up, no waiting list, no version you have to ask for.',
+    'Everyone has a hunch about what we build with, what the work pays, how people got in, and what keeps getting in the way. Nobody has the number. This is where it starts.',
   ],
 
   /** Keyed by section key; a section with no entry shows only its title. */
@@ -33,26 +32,30 @@ export const LANDING = {
     work_career: 'Your job, where your employer is, pay, and what you want next.',
     community:
       'How the community is doing, events, what would make you stay, and hiring if that is part of your job.',
-    demographics: 'Age and gender identity. Both optional, both skippable.',
-    conclusion: 'How you found this, and where to send the report.',
+    demographics: 'Age and gender identity, both skippable.',
+    conclusion: 'How you found this, any last thoughts, and where to send the report.',
   } as Record<string, string | undefined>,
 
   promises: [
     {
-      title: 'Almost everything is optional',
-      body: 'Only consent and how you heard about the survey are required. Skip anything you would rather not answer. A blank is a perfectly good answer and it will not be counted against you.',
+      title: 'It is anonymous',
+      body: 'We do not ask for your name and we do not store your IP. We publish totals, never one answer on its own.',
     },
     {
-      title: 'Your progress stays on this device',
-      body: 'Answers are kept in your browser as you go so a refresh does not lose them, and that copy is cleared once you submit. Nothing you type is sent before you press Submit. Usage events, such as which step you are on and how many questions are answered, are sent as you go and never carry your answers.',
+      title: 'Almost everything is optional',
+      body: 'Only consent and how you heard about us are required. Skip anything you would rather not answer. A blank is a real answer too.',
+    },
+    {
+      title: 'Nothing is sent until you submit',
+      body: 'Your answers stay in this browser as you go, so a refresh will not lose them, and are cleared once you submit. We can see which step people reach, never what they typed.',
     },
   ],
 } as const
 
 export const CREDIT = {
   lead: 'Run by',
-  /** Same page the closing copy already links to. */
-  url: 'https://www.facebook.com/pwapilipinasdavao',
+  /** Same destination the closing copy links to. */
+  url: 'https://webdavao.org',
 }
 
 export const CLOSING = {

@@ -1,7 +1,7 @@
 {
   "name": "State of Davao Web",
   "short_name": "Davao Web",
-  "description": "An open, anonymous survey of how we build for the web in Davao City and the Davao Region.",
+  "description": "An open, anonymous survey of how we build for the web in Davao City and the wider region.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
