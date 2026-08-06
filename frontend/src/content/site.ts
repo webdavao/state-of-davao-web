@@ -38,10 +38,6 @@ export const LANDING = {
 
   promises: [
     {
-      title: 'It is anonymous',
-      body: 'We do not ask for your name and we do not store your IP. We publish totals, never one answer on its own.',
-    },
-    {
       title: 'Almost everything is optional',
       body: 'Only consent and how you heard about us are required. Skip anything you would rather not answer. A blank is a real answer too.',
     },

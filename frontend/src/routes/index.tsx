@@ -222,7 +222,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           </h2>
           {/* content-start, or the shorter card's rows stretch to the taller
               one and its body floats away from its title. */}
-          <dl className="grid gap-5 sm:grid-cols-3">
+          <dl className="grid gap-5 sm:grid-cols-2">
             {LANDING.promises.map((promise) => (
               <div key={promise.title} className="grid content-start gap-1.5">
                 <dt className="text-sm font-medium">{promise.title}</dt>
