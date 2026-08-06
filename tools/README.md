@@ -27,18 +27,37 @@ That is a different problem with a different remedy, and this is the remedy.
 
 ```
 export/2026/
-  analysis-2026.db        internal. Full detail. Never publish.
-  public/
+  public/                 may go anywhere
     aggregates.csv        counts per question and answer, small cells suppressed
     responses.csv         one row per respondent — only if it passed its checks
     codebook.json         every key decoded, per revision of the questionnaire
     README.md             for whoever downloads it
-  review/
+  internal/               may leave the server, may not leave the team
+    responses.csv         the same columns, undamaged
+    freetext.csv          open text, linked to its record
+  review/                 may go nowhere until a human has read it
     freetext.csv          open text, detached from everything
     freetext-flags.json   the ones a pattern says to look at first
   unsafe/                 appears only when the record table did not pass
   disclosure-report.md    what was done, and what is still exposed
 ```
+
+Three tiers rather than two, because "internal" and "raw" are not the same
+thing. The live `pb_data/data.db` holds submission times, arrival order and the
+report-mailing-list addresses, so it never moves off the server. `internal/`
+holds none of those and can therefore exist on a laptop — while still carrying
+the combinations that identify people, so it stops at the team.
+
+`internal/` is where the report is written from, and it has to exist: `public/`
+holds one-way counts, so it cannot produce a single cross-tab, its small cells
+are suppressed, and its open text is detached from anything that would let a
+quote be attributed. Its columns match `public/responses.csv` exactly, so
+diffing the two shows what anonymising cost.
+
+It is all CSV. An internal *database* was the first shape and the wrong one: in
+the stored one-row-per-answer form it pivots straight back to a wide record, so
+it could never be made publishable, and in wide form it was the CSV beside it
+with extra steps.
 
 The directory a file lands in is the verdict. A record-level table that fails
 its checks goes to `unsafe/`, not to `public/` with a warning attached —
@@ -59,13 +78,16 @@ publishable row by row.
 
 - **Never reads `report_subscribers`.** Its physical row order is arrival
   order, so the address list is a monotone subsequence of the responses even
-  with no shared column and no timestamp.
+  with no shared column and no timestamp. Every statement the tool runs is
+  logged and checked against that rule, so a future edit that adds a query
+  fails the run rather than quietly widening what leaves.
 - **Drops `created` and `updated`.** Submission time is a quasi-identifier on
   its own, and it re-links addresses to answers if the address list ever leaks.
-- **Randomises row order and replaces ids**, in both outputs.
-- **Detaches open text** from the record it came from, from the respondent's
-  other open answers, and from every demographic column. Write-ins count as
-  open text: a language nobody else here writes is a name.
+- **Randomises row order and replaces ids**, in every output.
+- **Detaches open text** in everything but `internal/` — from the record it
+  came from, from the respondent's other open answers, and from every
+  demographic column. Write-ins count as open text: a language nobody else
+  here writes is a name.
 - **Sorts multi-select values**, because tick order tracks the shuffled option
   order that respondent was shown.
 - **Verifies every schema snapshot** re-hashes to its own hash, so option
@@ -83,7 +105,7 @@ publishable row by row.
 | `--qi` | eight demographic columns | what k is enforced over |
 | `--drop` | none | columns to leave out of the record table only; they stay in the aggregates |
 | `--seed` | random | fixes the shuffle, for a reproducible run |
-| `--allow-unsafe` | off | write everything to `public/` anyway |
+| `--allow-unsafe` | off | exit 0 despite failures. Files still land where their checks put them — this silences the gate, it does not move the table into `public/` |
 
 ## Reading the checks
 

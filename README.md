@@ -124,11 +124,12 @@ Never by hand, and never the raw database:
 node tools/export.mjs --db backend/pb_data/data.db --edition 2026
 ```
 
-It writes an internal analysis copy, a publishable bundle of aggregate counts,
-open text held back for review, and a disclosure report. It will not put a
-record-level table in `public/` that could identify a respondent. See
-`tools/README.md`, and the disclosure section of `backend/README.md` for why
-the anonymity rules in the schema are not on their own enough to release data.
+It writes three tiers — `public/` to publish, `internal/` to write the report
+from, `review/` for open text a human has to read — plus a disclosure report
+saying what it did and what is still exposed. It will not put a record-level
+table in `public/` that could identify a respondent. See `tools/README.md`, and
+the disclosure section of `backend/README.md` for why the anonymity rules in
+the schema are not on their own enough to release data.
 
 ## Environment
 

@@ -245,10 +245,12 @@ the response rows, so anyone holding the raw file narrows each address to a
 short window of responses. Closing it in the database means keeping the table
 sorted, which costs a full rewrite per address.
 
-**`report_subscribers` therefore stays out of every export, and the raw
-database is never shared.** Analysis works from a distilled extract of
-`responses`, `answers` and `schema_snapshots`. Include the address list in a
-dump and row order alone undoes the promise in the consent copy.
+**`report_subscribers` therefore stays out of every export, and `pb_data/` never
+leaves the server.** Include the address list in a dump and row order alone
+undoes the promise in the consent copy — and since every collection lives in
+one `data.db`, copying that file anywhere copies the addresses with it.
+Analysis works from the extract `tools/export.mjs` builds, which is the same
+answers with the timestamps, the arrival order and the address list gone.
 
 If you later add a field that could identify a respondent, that promise breaks —
 the consent copy in `schema/2026.json` is a commitment, not boilerplate.
@@ -271,10 +273,18 @@ k-anonymity, holds open text back for review, and writes a disclosure report
 saying what it could not fix. It refuses to put a record-level table in
 `public/` that does not pass. See `tools/README.md`.
 
+It emits three tiers, because "internal" and "raw" are not the same thing.
+`internal/` is the undamaged copy the report is written from; it carries no
+timestamps, no arrival order and no addresses, so unlike `pb_data/` it can
+exist on a laptop, and it is still full of combinations that identify people,
+so it stops at the team. `public/` is what goes out. `review/` is open text
+waiting on a human.
+
 Two rules follow, and they belong here rather than in that tool:
 
 - **Nothing leaves this database except through that tool.** A hand-written
-  `SELECT` piped to CSV carries timestamps, arrival order and free text.
+  `SELECT` piped to CSV carries timestamps, arrival order and free text, and
+  `cp pb_data/data.db` carries the mailing list.
 - **Aggregate counts are the default deliverable.** A record-level table from a
   survey this size usually cannot be published at all, and that is a normal
   outcome rather than a problem to work around.

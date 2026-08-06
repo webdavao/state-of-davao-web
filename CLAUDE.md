@@ -56,11 +56,12 @@ about the combination of their answers reaching their *person*, and
 `age_range` × `gender_identity` × `primary_role` × `industry` × `company_size`
 is one person in a community this size, with a salary band on the same row. So
 **nothing leaves the database except through `tools/export.mjs`**: it drops
-timestamps, randomises row order, detaches open text, enforces k-anonymity, and
-refuses to write a record-level table into `public/` that does not pass. A
-hand-written `SELECT` piped to CSV defeats every one of those. Aggregate counts
-are the default deliverable; a record-level table from a survey this size
-usually cannot be published at all.
+timestamps, randomises row order, detaches open text from anything publishable,
+enforces k-anonymity, and refuses to write a record-level table into `public/`
+that does not pass. A hand-written `SELECT` piped to CSV defeats every one of
+those, and `cp pb_data/data.db` also hands over the mailing list, which lives
+in the same file. Aggregate counts are the default deliverable; a record-level
+table from a survey this size usually cannot be published at all.
 
 **Consent is enforced by `role`, not by the `required` flag.** Now that almost
 every question is optional, a stray edit to `required` must not be able to let

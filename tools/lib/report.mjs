@@ -39,7 +39,6 @@ export function renderReport({
   freeTextFlags,
   straightlining,
   checks,
-  dbAudit,
   recordsSafe,
   aggregates,
 }) {
@@ -77,11 +76,12 @@ export function renderReport({
 
 Generated ${runAt} by \`tools/export.mjs\` (shuffle seed \`${seed}\`).
 
-| directory | contents | publishable |
+| directory | contents | may leave |
 |---|---|---|
-| \`public/\` | aggregate counts, codebook${recordsSafe ? ', record-level table' : ''} | yes |
+| \`public/\` | aggregate counts, codebook${recordsSafe ? ', record-level table' : ''} | anywhere |
+| \`internal/\` | every answer undamaged, open text linked to its record | the server, not the team |
 | \`review/\` | open text, detached and flagged | only after a human reads it |
-${recordsSafe ? '' : '| `unsafe/` | the record-level table, which failed its checks | **no** |\n'}| (root) | \`analysis-${edition}.db\`, the internal copy | **no** |
+${recordsSafe ? '' : '| `unsafe/` | the record-level table, which failed its checks | **nowhere** |'}
 
 ${
   recordsSafe
@@ -97,10 +97,12 @@ row that identifies. They are computed from the full detail rather than from
 the anonymised records, so generalising one column to protect one outlier does
 not degrade that column's counts for everybody.
 
-The SQLite extract in the root is the internal analysis copy: sanitised of
-timestamps, ordering and the subscriber list, but not k-anonymised, and with
-open text still attached to its response. That is what makes it useful, and
-what makes it unpublishable.
+\`internal/\` is where the report is written from. It carries no timestamp, no
+arrival order and no address, so it can exist somewhere other than the server;
+it is not k-anonymised and its open text is still attached to its record, so it
+cannot be published. Both halves of that are the point: \`public/aggregates.csv\`
+holds one-way counts and cannot produce a single cross-tab, and a quote cannot
+be attributed to a role without the row it came from.
 
 ## What went in
 
@@ -127,12 +129,13 @@ ${
 - **\`created\` and \`updated\` are dropped everywhere.** Submission time is a
   quasi-identifier by itself, and it re-links addresses to answers if the
   address list ever leaks.
-- **Row order is randomised and ids are surrogate.** Nothing in either output
-  preserves the order responses arrived in.
-- **Open text is detached.** \`freetext.csv\` carries the answers with no link to
-  the record they came from, to each other, or to any demographic column.
-  Write-in answers are treated as open text for the same reason: a language
-  nobody else here writes is a name.
+- **Row order is randomised and ids are surrogate.** No output preserves the
+  order responses arrived in.
+- **Open text never travels in a published record.** \`review/freetext.csv\`
+  carries the answers with no link to the record they came from, to each other,
+  or to any demographic column. \`internal/freetext.csv\` keeps that link, which
+  is exactly why it is internal. Write-in answers count as open text for the
+  same reason a sentence does: a language nobody else here writes is a name.
 - **Multi-select answers are sorted.** Tick order tracks the shuffled order the
   respondent was shown, which is a per-session fingerprint.
 
@@ -199,8 +202,6 @@ These are the exposures k-anonymity does not close. Read them before publishing.
 ## Checks
 
 ${checkTable(checks)}
-
-Tables in the internal extract: ${dbAudit.tables.map((t) => `\`${t}\``).join(', ')}.
 
 ## What this does not do
 

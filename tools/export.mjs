@@ -10,16 +10,8 @@ import {
   residualRisk,
   scanFreeText,
 } from './lib/disclosure.mjs'
-import {
-  auditDb,
-  ensureDir,
-  outPath,
-  writeAnalysisDb,
-  writeCsv,
-  writeJson,
-  writeText,
-} from './lib/emit.mjs'
-import { mulberry32, openSource, readEdition, shuffled } from './lib/read.mjs'
+import { auditColumns, ensureDir, outPath, writeCsv, writeJson, writeText } from './lib/emit.mjs'
+import { forbiddenQueries, mulberry32, openSource, readEdition, shuffled } from './lib/read.mjs'
 import { renderReport } from './lib/report.mjs'
 import { buildCodebook, buildInstrument, shapeResponses } from './lib/shape.mjs'
 
@@ -27,18 +19,23 @@ import { buildCodebook, buildInstrument, shapeResponses } from './lib/shape.mjs'
  * Builds an analysable extract of one edition, and refuses to build an unsafe
  * one.
  *
- * Two outputs, because they answer to different rules:
+ * Three tiers, because three different rules apply:
  *
- *   analysis-<edition>.db   internal. Full detail, open text attached. Never
- *                           published, which is what lets it stay complete.
- *   public/                 the bundle that ships with the report:
- *                           k-anonymised records, detached open text, a
- *                           codebook, and the disclosure report saying what
- *                           was done and what is still exposed.
+ *   internal/   every answer, undamaged, open text linked to its record. The
+ *               report is written from here — `public/` holds one-way counts
+ *               and suppressed cells, and cannot produce a single cross-tab.
+ *               Safe to take off the server, not safe to publish.
+ *   review/     open text, detached. Needs a human before any of it is quoted.
+ *   public/     what ships with the report.
+ *
+ * All three are CSV. An internal *database* was the obvious shape and the
+ * wrong one: in the stored one-row-per-answer form it pivots straight back to
+ * a wide record, so it could not be made publishable, and in wide form it was
+ * the CSV beside it with extra steps.
  *
  * The live database is opened read-only and `report_subscribers` is never
- * queried. See backend/README.md for why that collection is the one that
- * cannot be exported at all.
+ * queried — asserted against the statement log, not merely intended. See
+ * backend/README.md for why that collection cannot be exported at all.
  */
 
 const USAGE = `Usage: node tools/export.mjs [options]
@@ -51,7 +48,8 @@ const USAGE = `Usage: node tools/export.mjs [options]
   --drop <a,b,c>       leave these columns out of the record-level table only;
                        they stay in the aggregates and the internal extract
   --seed <n>           fix the row shuffle, for a reproducible run
-  --allow-unsafe       report failed checks instead of exiting non-zero
+  --allow-unsafe       exit 0 despite failures. Files still land where their
+                       checks put them; this silences the gate, nothing more
 `
 
 function main(argv) {
@@ -114,17 +112,6 @@ function main(argv) {
   const codebook = buildCodebook(source.snapshots)
   const { records, freeText } = shapeResponses(shuffledSource, instrument)
 
-  // The internal copy keeps everything. It is the reason the public bundle can
-  // afford to be lossy.
-  const dbPath = outPath(outDir, `analysis-${edition}.db`)
-  writeAnalysisDb(dbPath, {
-    edition,
-    responses: renamed,
-    answers,
-    snapshots: source.snapshots,
-  })
-  const dbAudit = auditDb(dbPath)
-
   // Dropped from the record-level table only. A thirteen-way multi-select is
   // near-unique per respondent and k-anonymity over the declared identifiers
   // never sees it; the counts it supports are safe, the row it sits on is not.
@@ -143,7 +130,11 @@ function main(argv) {
 
   // Detached and independently shuffled: a respondent's three open answers
   // read together are as identifying as a name, so they do not stay together.
-  const detachedText = shuffled(freeText, random)
+  const linkedText = freeText
+  const detachedText = shuffled(
+    freeText.map(({ id: _id, ...rest }) => rest),
+    random,
+  )
   const freeTextFlags = scanFreeText(detachedText)
   const straightlining = findStraightlining(anonymised.records, instrument.columns)
 
@@ -151,6 +142,27 @@ function main(argv) {
   // from the full detail and published whatever happens to the wide table.
   const aggregates = frequencies(records, instrument.columns, { k })
   writeCsv(outPath(publicDir, 'aggregates.csv'), AGGREGATE_COLUMNS, aggregates)
+
+  // The undamaged copy, in the same columns as the published one so the two
+  // can be diffed to see exactly what anonymising cost. Every cross-tab in the
+  // report comes from here; `public/` holds one-way counts and cannot produce
+  // one. It carries no timestamp, no arrival order and no address, which is
+  // what makes it safe to have on a laptop rather than only on the server.
+  const internalDir = ensureDir(outPath(outDir, 'internal'))
+  const internalColumns = ['id', 'schema_hash', ...instrument.columns.map((c) => c.name)]
+  writeCsv(
+    outPath(internalDir, 'responses.csv'),
+    internalColumns,
+    records.map(({ _source_id: id, ...rest }) => ({ id, ...rest })),
+  )
+  // Linked, unlike the review copy: attributing a quote needs the role and
+  // experience of whoever wrote it, and that is precisely why it is internal.
+  writeCsv(
+    outPath(internalDir, 'freetext.csv'),
+    ['id', 'question_key', 'text'],
+    linkedText,
+  )
+  writeText(outPath(internalDir, 'README.md'), internalReadme(edition))
 
   // Open text always needs a human before any of it is published, so it never
   // lands in the directory named for things that are ready to publish.
@@ -181,16 +193,24 @@ function main(argv) {
   // runs this to reach for --allow-unsafe every time and stop reading.
   const emailHits = findEmails(anonymised.records)
   const textEmailHits = findEmails(detachedText)
+  // The handle is closed; the statement log it kept is not.
+  const read = forbiddenQueries(db)
+  const bannedColumns = auditColumns([
+    { name: 'internal/responses.csv', columns: internalColumns },
+    { name: 'public/aggregates.csv', columns: AGGREGATE_COLUMNS },
+    { name: 'review/freetext.csv', columns: ['question_key', 'text'] },
+    { name: 'internal/freetext.csv', columns: ['id', 'question_key', 'text'] },
+  ])
   const checks = [
     {
-      name: 'report_subscribers absent from every output',
-      ok: dbAudit.forbidden.length === 0,
-      detail: dbAudit.forbidden.length ? dbAudit.forbidden.join(', ') : 'not read, not written',
+      name: 'report_subscribers never queried',
+      ok: read.length === 0,
+      detail: read.length ? `${read.length} statement(s) touched it` : 'no statement mentions it',
     },
     {
-      name: 'no timestamp columns in any output',
-      ok: dbAudit.timestamps.length === 0,
-      detail: dbAudit.timestamps.length ? dbAudit.timestamps.join(', ') : 'none',
+      name: 'no timestamp or address column in any output',
+      ok: bannedColumns.length === 0,
+      detail: bannedColumns.length ? bannedColumns.join(', ') : 'none',
     },
     {
       name: 'no email address in the record-level table',
@@ -272,7 +292,6 @@ function main(argv) {
       freeTextFlags,
       straightlining,
       checks,
-      dbAudit,
       recordsSafe,
       aggregates: { rows: aggregates.length, suppressedCells: suppressedCells(aggregates) },
     }),
@@ -287,8 +306,8 @@ function main(argv) {
       `${source.responses.length} responses, ${instrument.columns.length} columns, ${detachedText.length} open-text answers`,
       '',
       `  publish:  ${publicDir}/`,
-      `  review:   ${outPath(outDir, 'review')}/ — open text, read before quoting any of it`,
-      `  internal: ${dbPath} — full detail, never publish`,
+      `  internal: ${internalDir}/ — full detail, off the server but not published`,
+      `  review:   ${reviewDir}/ — open text, read before quoting any of it`,
       recordsSafe ? '' : `  UNSAFE:   ${recordsDir}/responses.csv — failed its checks, do not publish`,
       `  report:   ${outPath(outDir, 'disclosure-report.md')}`,
       '',
@@ -331,6 +350,35 @@ function main(argv) {
     ].join('\n'),
   )
   return 1
+}
+
+function internalReadme(edition) {
+  return `# State of Davao Web ${edition} — internal extract
+
+**Do not publish any of this.** The bundle in \`../public/\` is what goes out.
+
+| file | what it is |
+|---|---|
+| \`responses.csv\` | one row per respondent, undamaged: nothing suppressed, nothing generalised |
+| \`freetext.csv\` | open text, linked to the record it came from |
+
+This is where the report is written from, because \`../public/\` cannot do the
+job on its own: \`aggregates.csv\` holds one-way counts and so cannot produce a
+single cross-tab, its small cells are suppressed, and its open text is detached
+from any context that would let a quote be attributed.
+
+It is safe to have somewhere other than the server, which the live database is
+not. It carries no submission times, no arrival order, no ids that mean
+anything outside this file, and no report-mailing-list addresses — the live
+\`pb_data/data.db\` holds all four, which is why that file never moves.
+
+It is not safe to hand to anyone outside the team, and it is not safe to
+publish. Its columns identify people in combination, which is the entire
+subject of \`../disclosure-report.md\`.
+
+Same columns as \`../public/responses.csv\`, so diffing the two shows exactly
+what anonymising cost.
+`
 }
 
 function publicReadme(edition, k) {

@@ -14,8 +14,8 @@ import {
   residualRisk,
   scanFreeText,
 } from './lib/disclosure.mjs'
-import { auditDb } from './lib/emit.mjs'
-import { openSource, readEdition } from './lib/read.mjs'
+import { auditColumns } from './lib/emit.mjs'
+import { forbiddenQueries, openSource, readEdition } from './lib/read.mjs'
 import { buildInstrument, NOT_ASKED, shapeResponses, SUPPRESSED } from './lib/shape.mjs'
 
 const workspace = mkdtempSync(join(tmpdir(), 'sodw-export-'))
@@ -145,7 +145,15 @@ describe('reading', () => {
   })
 
   it('drops timestamps and never touches the subscriber list', () => {
-    const source = read(makeSourceDb('a.db'))
+    const path = makeSourceDb('a.db')
+    const db = openSource(path)
+    const source = readEdition(db, '2026')
+    db.close()
+
+    // Asserted against what actually ran, not against intent: this is the
+    // check that survives someone adding a query without reading the rules.
+    assert.deepEqual(forbiddenQueries(db), [])
+
     for (const response of source.responses) {
       assert.equal(response.created, undefined)
       assert.equal(response.email, undefined)
@@ -153,6 +161,23 @@ describe('reading', () => {
     const flat = [...source.answers.values()].flat()
     assert.ok(flat.length > 0)
     assert.ok(flat.every((row) => row.created === undefined))
+  })
+
+  it('notices a statement that reads the subscriber list', () => {
+    const db = openSource(makeSourceDb('a2.db'))
+    db.prepare('select email from report_subscribers').all()
+    db.close()
+    assert.equal(forbiddenQueries(db).length, 1)
+  })
+
+  it('rejects a banned column name wherever it appears', () => {
+    assert.deepEqual(
+      auditColumns([
+        { name: 'out.csv', columns: ['id', 'created', 'email', 'primary_role'] },
+        { name: 'ok.csv', columns: ['id', 'primary_role'] },
+      ]),
+      ['out.csv.created', 'out.csv.email'],
+    )
   })
 
   it('reports a snapshot that no longer hashes to its own hash', () => {
@@ -342,10 +367,10 @@ describe('end to end', () => {
 
     assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`)
 
-    const audit = auditDb(join(out, `analysis-2026.db`))
-    assert.deepEqual(audit.forbidden, [])
-    assert.deepEqual(audit.timestamps, [])
-    assert.deepEqual(audit.tables.sort(), ['answers', 'responses', 'schema_snapshots'])
+    // The undamaged copy exists and keeps what public/ throws away.
+    const internal = readFileSync(join(out, 'internal', 'responses.csv'), 'utf8')
+    assert.ok(internal.startsWith('id,schema_hash,'))
+    assert.ok(readFileSync(join(out, 'internal', 'freetext.csv'), 'utf8').includes('r00001,'))
 
     const csv = readFileSync(join(out, 'public', 'responses.csv'), 'utf8')
     assert.ok(!csv.includes('someone@example.com'))

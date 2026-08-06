@@ -26,10 +26,28 @@ export const FORBIDDEN_TABLES = ['report_subscribers']
  */
 export const DROPPED_COLUMNS = ['created', 'updated']
 
+/**
+ * Opens the live database read-only, logging every statement.
+ *
+ * The log is what makes "we never read the subscriber list" checkable rather
+ * than merely intended: `forbiddenQueries` asserts it against what actually
+ * ran, so a future edit that adds a query fails the run instead of quietly
+ * widening what leaves.
+ */
 export function openSource(path) {
   const db = new DatabaseSync(path, { readOnly: true })
+  const queries = []
+  const source = {
+    prepare(sql) {
+      queries.push(sql)
+      return db.prepare(sql)
+    },
+    close: () => db.close(),
+    queries,
+  }
+
   const tables = new Set(
-    db
+    source
       .prepare("select name from sqlite_master where type = 'table'")
       .all()
       .map((row) => row.name),
@@ -39,7 +57,14 @@ export function openSource(path) {
       throw new Error(`${path} has no "${required}" table — is this a PocketBase pb_data/data.db?`)
     }
   }
-  return db
+  return source
+}
+
+/** Statements that touched a collection no export may read. Should be empty. */
+export function forbiddenQueries(source) {
+  return source.queries.filter((sql) =>
+    FORBIDDEN_TABLES.some((table) => new RegExp(`\\b${table}\\b`).test(sql)),
+  )
 }
 
 function sha256(text) {

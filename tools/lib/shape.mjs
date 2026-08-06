@@ -154,7 +154,11 @@ export function shapeResponses(source, instrument) {
       if (!text) continue
       const isWriteIn = row.value_key === 'other'
       if (!isWriteIn && !FREE_TEXT_TYPES.has(question?.type ?? '')) continue
+      // Carries its record id. The internal copy keeps it so a quote can be
+      // attributed to a role and an experience level; the published copy
+      // strips it, which is what detaching means.
       freeText.push({
+        id: response.id,
         question_key: isWriteIn ? `${row.question_key}__other` : row.question_key,
         text,
       })
