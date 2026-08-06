@@ -1,6 +1,6 @@
 {
   "edition": "2026",
-  "version": "2026.8",
+  "version": "2026.9",
   "title": "State of Davao Web 2026",
   "status": "open",
   "sections": [
@@ -358,20 +358,12 @@
               "label": "Svelte"
             },
             {
-              "key": "solidjs",
-              "label": "SolidJS"
-            },
-            {
               "key": "astro",
               "label": "Astro"
             },
             {
               "key": "jquery",
               "label": "jQuery"
-            },
-            {
-              "key": "vanilla_js",
-              "label": "Vanilla JS"
             }
           ],
           "columns": [
@@ -875,6 +867,10 @@
             {
               "key": "boilerplate",
               "label": "Scaffolding and boilerplate"
+            },
+            {
+              "key": "agents",
+              "label": "Letting an agent work across a codebase on its own"
             },
             {
               "key": "docs",
