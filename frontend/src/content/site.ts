@@ -49,6 +49,8 @@ export const CREDIT = {
   lead: 'Run by',
   /** Same destination the closing copy links to. */
   url: 'https://webdavao.org',
+  about:
+    'webDavao is a community for web developers, designers and enthusiasts in the Davao region, part of PWA Pilipinas. We run talks, workshops and project showcases, and share what we pick up along the way.',
 }
 
 export const CLOSING = {
