@@ -74,7 +74,7 @@ export const SHARE = {
       'The more of us who answer, the more this can actually say. Know someone else who builds for the web here? Send it their way.',
     complete: 'One link, and the next person building for the web here gets counted too.',
   } as Record<ShareSurface, string>,
-  targetsLead: 'Or post it to',
+  targetsLead: 'Or share it through',
   copyLabel: 'Copy link to the survey',
 }
 

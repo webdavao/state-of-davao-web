@@ -130,32 +130,6 @@ Keep `content/site.ts` and the consent section's own copy telling the same story
 — the stated length appears in both, and a respondent who reads two different
 numbers has a reason to trust neither.
 
-## Sharing
-
-`SharePanel` is one component in two places: inline at the end of the form, and
-inside `ShareDialog` on the landing page. Its `surface` prop (`landing` or
-`complete`) picks the pre-filled wording in `content/site.ts` and tags the link.
-Both share the site root, never the current URL.
-
-Links carry `utm_source` (the destination, or `copy`/`native`), `utm_medium`,
-`utm_campaign=sodw-<edition>` and `utm_content` (the surface). GA4 reads those
-off the landing URL on its own, so no event reports them. They measure the
-share, not the sharer; `heard_about` remains the question that settles where
-respondents actually came from.
-
-**Facebook and LinkedIn ignore prefilled text and compose the post from the
-target page's Open Graph tags**, so on those two the unfurl in `index.html` is
-the whole post. Only X takes a message.
-
-That card is static and every route is served the same `index.html`, so it is
-identical wherever the link came from. Setting the tags from React would do
-nothing — crawlers do not run JavaScript — so a per-route card means a hook in
-front of PocketBase's static handler rewriting the meta per path. The card
-describes the survey rather than the sharer, so there has been no need.
-`og:image` is `public/brand/og.png` at 1200x630, referenced absolutely because
-Facebook's crawler does not reliably resolve a relative one, and cached by every
-platform that fetches it: replacing it needs a new filename.
-
 ## Draft answers
 
 Answers are written to `localStorage` under `sod:draft:<edition>` as you go, and

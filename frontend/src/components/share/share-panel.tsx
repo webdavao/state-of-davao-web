@@ -1,7 +1,15 @@
-import { useState, type ReactElement } from 'react'
-import { Check, Copy, Share2 } from 'lucide-react'
+import { useState, type ComponentType } from 'react'
+import { Check, Copy, Mail, Share2 } from 'lucide-react'
 
-import { FacebookMark, LinkedInMark, XMark } from '@/components/share/social-marks'
+import {
+  BlueskyMark,
+  FacebookMark,
+  LinkedInMark,
+  RedditMark,
+  TelegramMark,
+  WhatsAppMark,
+  XMark,
+} from '@/components/share/social-marks'
 import { Button } from '@/components/ui/button'
 import { SHARE, shareText, type ShareSurface } from '@/content/site'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
@@ -11,17 +19,21 @@ import { cn } from '@/lib/utils'
 interface ShareTarget {
   id: string
   label: string
-  Mark: (props: { className?: string }) => ReactElement
+  Mark: ComponentType<{ className?: string }>
   /** The destination's own hex, on the mark alone. A second value where the
       published one goes too dark to read on the dark theme; X inverts instead. */
   tint: string
   medium: string
-  href: (url: string, text: string) => string
+  href: (url: string, text: string, title: string) => string
 }
 
-// Only X reads a prefilled message. Facebook and LinkedIn dropped their `quote`
-// and `summary` parameters and compose from the page's Open Graph tags, so on
-// those two the unfurl in index.html is the whole post.
+// Messaging first: on a link passed between two people it is the likeliest
+// destination, and it is where this survey travels here.
+//
+// Facebook, LinkedIn and Reddit ignore any prefilled message — Facebook and
+// LinkedIn dropped their `quote` and `summary` parameters and compose from the
+// page's Open Graph tags, and Reddit takes only a title — so on those the
+// unfurl in index.html is most of the post.
 const TARGETS: ShareTarget[] = [
   {
     id: 'facebook',
@@ -30,6 +42,23 @@ const TARGETS: ShareTarget[] = [
     tint: 'text-[#1877F2]',
     medium: 'social',
     href: (url) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    Mark: WhatsAppMark,
+    tint: 'text-[#25D366]',
+    medium: 'social',
+    href: (url, text) => `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+  },
+  {
+    id: 'telegram',
+    label: 'Telegram',
+    Mark: TelegramMark,
+    tint: 'text-[#26A5E4]',
+    medium: 'social',
+    href: (url, text) =>
+      `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
   },
   {
     id: 'x',
@@ -41,6 +70,15 @@ const TARGETS: ShareTarget[] = [
       `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
   },
   {
+    id: 'bluesky',
+    label: 'Bluesky',
+    Mark: BlueskyMark,
+    tint: 'text-[#0285FF]',
+    medium: 'social',
+    href: (url, text) =>
+      `https://bsky.app/intent/compose?text=${encodeURIComponent(`${text} ${url}`)}`,
+  },
+  {
     id: 'linkedin',
     label: 'LinkedIn',
     Mark: LinkedInMark,
@@ -48,6 +86,24 @@ const TARGETS: ShareTarget[] = [
     medium: 'social',
     href: (url) =>
       `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+  },
+  {
+    id: 'reddit',
+    label: 'Reddit',
+    Mark: RedditMark,
+    tint: 'text-[#FF4500]',
+    medium: 'social',
+    href: (url, _text, title) =>
+      `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`,
+  },
+  {
+    id: 'email',
+    label: 'Email',
+    Mark: Mail,
+    tint: 'text-muted-foreground',
+    medium: 'email',
+    href: (url, text, title) =>
+      `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n${url}`)}`,
   },
 ]
 
@@ -159,23 +215,29 @@ export function SharePanel({
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Icons alone: eight labelled buttons is three wrapped rows, and these
+          are marks people recognise faster than the words anyway. */}
+      <div className="grid gap-2">
         <span className="text-sm text-muted-foreground">{SHARE.targetsLead}</span>
-        {TARGETS.map((target) => (
-          <Button key={target.id} asChild variant="outline" className="h-9">
-            <a
-              href={target.href(taggedUrl(url, surface, target.id, target.medium), text)}
-              target="_blank"
-              rel="noreferrer noopener"
-              onClick={() =>
-                track({ name: 'share_used', edition: EDITION, surface, via: target.id })
-              }
-            >
-              <target.Mark className={cn('size-4', target.tint)} />
-              {target.label}
-            </a>
-          </Button>
-        ))}
+        <div className="flex flex-wrap gap-2">
+          {TARGETS.map((target) => (
+            <Button key={target.id} asChild variant="outline" className="size-10">
+              <a
+                href={target.href(taggedUrl(url, surface, target.id, target.medium), text, title)}
+                // A mailto in a new tab leaves an empty one behind.
+                target={target.id === 'email' ? undefined : '_blank'}
+                rel="noreferrer noopener"
+                aria-label={`${SHARE.title} via ${target.label}`}
+                title={target.label}
+                onClick={() =>
+                  track({ name: 'share_used', edition: EDITION, surface, via: target.id })
+                }
+              >
+                <target.Mark className={cn('size-5', target.tint)} />
+              </a>
+            </Button>
+          ))}
+        </div>
       </div>
     </div>
   )
