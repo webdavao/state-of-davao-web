@@ -67,8 +67,7 @@ function LandingPage() {
 
 const RAYS = { width: '165%', x: 35.41, y: 49.84 }
 
-const RAYS_BAND =
-  'radial-gradient(ellipse 90% 27% at 35.41% 46%, #000 0%, #000 8%, transparent 100%)'
+const RAYS_BAND = 'linear-gradient(to bottom, #000 0%, #000 55%, transparent 72%)'
 
 function Rail({ className }: { className?: string }) {
   return (
