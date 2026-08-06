@@ -97,6 +97,22 @@ test.describe('submit', () => {
     db.close()
   })
 
+  test('the request log keeps no IP to line a response up against', () => {
+    const db = openDb()
+    // Stored as a blob, so cast rather than reading a Uint8Array back.
+    const raw = db.one<{ value: string }>(
+      "select cast(value as text) as value from _params where id = 'settings'",
+    ).value
+    db.close()
+
+    // PocketBase's own request log is the second place an identifier could
+    // survive: on its defaults it holds a client IP for five days, and
+    // responses.created is a timestamp, so the two would join on one submit.
+    const { logs } = JSON.parse(raw)
+    expect(logs.logIP).toBe(false)
+    expect(logs.maxDays).toBeLessThanOrEqual(2)
+  })
+
   test('accepts a repeat email without erroring', async ({ request }) => {
     const db = openDb()
     const before = db.one<{ n: number }>('select count(*) as n from report_subscribers').n
