@@ -193,7 +193,7 @@ export function SharePanel({
               .catch(() => {})
           }}
         >
-          <Share2 aria-hidden="true" data-icon="inline-start" />
+          <Share2 aria-hidden="true" />
           {SHARE.action}
         </Button>
       )}
