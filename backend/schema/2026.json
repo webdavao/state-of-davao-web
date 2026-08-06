@@ -36,6 +36,10 @@
               "label": "AWS User Group Davao"
             },
             {
+              "key": "davao_defi",
+              "label": "Davao DeFi Community"
+            },
+            {
               "key": "devcon_davao",
               "label": "DEVCON Davao"
             },
@@ -379,6 +383,10 @@
             {
               "key": "rust",
               "label": "Rust"
+            },
+            {
+              "key": "solidity",
+              "label": "Solidity"
             },
             {
               "key": "kotlin",
@@ -790,6 +798,10 @@
               "label": "Rust"
             },
             {
+              "key": "solidity",
+              "label": "Solidity"
+            },
+            {
               "key": "go",
               "label": "Go"
             },
@@ -1099,6 +1111,10 @@
             {
               "key": "aws_davao",
               "label": "AWS User Group Davao"
+            },
+            {
+              "key": "davao_defi",
+              "label": "Davao DeFi Community"
             },
             {
               "key": "devcon_davao",
@@ -1434,6 +1450,10 @@
             {
               "key": "finance",
               "label": "Finance or fintech"
+            },
+            {
+              "key": "blockchain_web3",
+              "label": "Blockchain or web3"
             },
             {
               "key": "marketing",

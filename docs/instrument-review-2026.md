@@ -688,6 +688,42 @@ two cohorts at that point, distinguishable by `schema_hash`.
   before the review and it is not one of the review's findings; it wants an
   `exclusive` flag in both validators and the two choice components.
 
+### Added after the review: web3 options
+
+Three option keys, added mid-field once it emerged that Davao DeFi Community is
+an active local community and handles web3. Purely additive, no key removed, no
+stem reworded — the mildest class of mid-field change, and `version` was
+deliberately **not** bumped so that in-progress drafts survive: every key a
+draft holds is still valid, and discarding them would cost real responses to
+fix nothing.
+
+- `communities` and `heard_about`: `davao_defi`. This was the actual defect. The
+  two lists are meant to be exhaustive of the local scene, and a missing
+  organisation forced anyone who follows them into "None of these" or a
+  write-in. On `heard_about` that is worse than untidy: the question exists to
+  diagnose who the survey reached, so an uncatalogued recruiter is the one
+  omission it cannot absorb.
+- `industry`: `blockchain_web3`. Single-choice, so the absence did not produce a
+  blank — it pushed people into "Finance or fintech", which is a wrong answer
+  rather than a missing one.
+- `languages`: `solidity`. Weakest of the three, added because that question is
+  a "which have you worked with" checklist where completeness is the point.
+
+Deliberately **not** added: `want_to_learn`, `primary_role`,
+`backend_frameworks`, `deployment_targets`, and any new question or section.
+The line is whether the option's *absence* forces a wrong answer. On an
+interest list it does not — `allowOther` and a three-pick cap already make it
+non-exhaustive — and a smart-contract entry under "server-side or full-stack
+frameworks" is a category error. A web3 *section* remains the wrong shape
+entirely: at this sample size a gated branch would return cells of two or
+three, which the small-cell rule suppresses, so it would cost completion for
+numbers that cannot be published.
+
+**At analysis time**, fold the pre-change write-ins into the new keys. Anyone
+who typed a variant of Davao DeFi into `heard_about__other` or
+`communities__other` before this landed belongs in `davao_defi`; `schema_hash`
+marks where the split falls.
+
 ### The disclosure work
 
 Finding 12 was not a schema change. `tools/export.mjs` is the answer to it: it
