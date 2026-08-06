@@ -24,6 +24,8 @@ interface ShareTarget {
       published one goes too dark to read on the dark theme; X inverts instead. */
   tint: string
   medium: string
+  /** Where a post is found by them later. A message app is not one of those. */
+  hashtags?: true
   href: (url: string, text: string, title: string) => string
 }
 
@@ -66,6 +68,7 @@ const TARGETS: ShareTarget[] = [
     Mark: XMark,
     tint: 'text-foreground',
     medium: 'social',
+    hashtags: true,
     href: (url, text) =>
       `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
   },
@@ -75,6 +78,7 @@ const TARGETS: ShareTarget[] = [
     Mark: BlueskyMark,
     tint: 'text-[#0285FF]',
     medium: 'social',
+    hashtags: true,
     href: (url, text) =>
       `https://bsky.app/intent/compose?text=${encodeURIComponent(`${text} ${url}`)}`,
   },
@@ -223,7 +227,11 @@ export function SharePanel({
           {TARGETS.map((target) => (
             <Button key={target.id} asChild variant="outline" className="size-10">
               <a
-                href={target.href(taggedUrl(url, surface, target.id, target.medium), text, title)}
+                href={target.href(
+                  taggedUrl(url, surface, target.id, target.medium),
+                  target.hashtags ? `${text}\n\n${SHARE.hashtags}` : text,
+                  title,
+                )}
                 // A mailto in a new tab leaves an empty one behind.
                 target={target.id === 'email' ? undefined : '_blank'}
                 rel="noreferrer noopener"

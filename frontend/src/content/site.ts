@@ -56,6 +56,8 @@ export const CREDIT = {
 
 export const CLOSING = {
   next: REPORT_PROMISE,
+  /** The card's own call to action: where the report will actually turn up. */
+  follow: 'Follow webDavao for updates',
   shareLead:
     'One more thing that genuinely helps: pass it on. Who answers is the biggest limit on what this survey can say, and the fastest fix is the person sitting next to you.',
 }
@@ -76,12 +78,15 @@ export const SHARE = {
   } as Record<ShareSurface, string>,
   targetsLead: 'Or share it through',
   copyLabel: 'Copy link to the survey',
+  /** Appended only where a post is searchable by them. In a message or an
+      email they are noise, which is why they are not part of `shareText`. */
+  hashtags: '#StateOfDavaoWeb2026 #webDavao',
 }
 
 /** Pre-filled when sharing. Short enough to survive a repost. */
 export function shareText(title: string, surface: ShareSurface = 'complete'): string {
   if (surface === 'landing') {
-    return `${title} is open: an anonymous survey of everyone building for the web in Davao and the region. Takes about ${ESTIMATED_TIME}:`
+    return `${title} is open: an anonymous survey of everyone building for the web in Davao and the region. Takes about ${ESTIMATED_TIME}.`
   }
-  return `I just answered ${title}, an open survey of the dev community here in Davao. Takes about ${ESTIMATED_TIME}:`
+  return `I just answered ${title}, an open survey of the dev community here in Davao. Takes about ${ESTIMATED_TIME}.`
 }

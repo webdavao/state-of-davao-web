@@ -1,7 +1,9 @@
+import { ArrowUpRight, FastForward } from 'lucide-react'
+
 import { DurianMark } from '@/components/brand/wordmark'
 import { Prose } from '@/components/prose'
 import { SharePanel } from '@/components/share/share-panel'
-import { CLOSING } from '@/content/site'
+import { CLOSING, CREDIT } from '@/content/site'
 import type { Closing } from '@/lib/survey-schema'
 
 /**
@@ -21,9 +23,26 @@ export function SurveyComplete({ closing, title }: { closing: Closing; title: st
 
       <Prose className="text-base leading-relaxed">{closing.body}</Prose>
 
-      <div className="grid gap-2 rounded-xl border bg-card p-5">
-        <h2 className="font-heading text-sm font-semibold">What happens next</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.next}</p>
+      <div className="grid grid-cols-[auto_1fr] gap-4 rounded-xl border bg-card p-5">
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full bg-secondary text-primary"
+        >
+          <FastForward className="size-4.5" />
+        </span>
+        <div className="grid gap-2">
+          <h2 className="font-heading text-sm font-semibold">What happens next</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.next}</p>
+          <a
+            href={CREDIT.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="mt-1 inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            {CLOSING.follow}
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </a>
+        </div>
       </div>
 
       {/* Inline, not behind a button: nothing else is left to do on this
