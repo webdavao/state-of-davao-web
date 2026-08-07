@@ -99,9 +99,8 @@ public/badge/
   2026.svg            the participation badge, one file per edition. Self
                       contained: the lockup is inlined as paths, so it opens
                       and edits anywhere
-  2026.png            1200x1200 render of it, which is what the closing screen
-                      previews and hands over. Regenerate it by exporting the
-                      SVG at 1200x1200 with Alan Sans available
+  2026.jpg            1200x1200 render of it, which is what the closing screen
+                      previews and hands over.
   2026-emblem.png     512x512 transparent render of brand/mark.svg, for the
                       Davi reward's `badge_url`. Davi shows it at 128px beside
                       a title and description of its own, so the emblem carries
