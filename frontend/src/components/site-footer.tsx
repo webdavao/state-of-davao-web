@@ -1,8 +1,17 @@
-import { Lock } from 'lucide-react'
+import type { ComponentType } from 'react'
+import { Lock, Mail } from 'lucide-react'
 
 import { WebDavaoLogo } from '@/components/brand/wordmark'
 import { Prose } from '@/components/prose'
+import { FacebookMark } from '@/components/share/social-marks'
 import { CREDIT } from '@/content/site'
+
+type ContactId = (typeof CREDIT.contacts)[number]['id']
+
+const CONTACT_MARKS: Record<ContactId, ComponentType<{ className?: string }>> = {
+  facebook: FacebookMark,
+  email: Mail,
+}
 
 /**
  * Carries the anonymity assurance on every screen, including every step of the
@@ -14,7 +23,7 @@ export function SiteFooter() {
     <footer className="mt-12 border-t border-border/60">
       <div className="mx-auto grid w-full max-w-5xl gap-5 px-4 py-7">
         <div className="grid gap-2">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="text-xs text-muted-foreground">{CREDIT.lead}</span>
             <a
               href={CREDIT.url}
@@ -24,6 +33,25 @@ export function SiteFooter() {
             >
               <WebDavaoLogo className="h-6" />
             </a>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground sm:ml-auto">
+              <span>{CREDIT.contactLead}</span>
+              {CREDIT.contacts.map((contact) => {
+                const Mark = CONTACT_MARKS[contact.id]
+                return (
+                  <a
+                    key={contact.id}
+                    href={contact.href}
+                    // A mailto in a new tab leaves an empty one behind.
+                    target={contact.id === 'email' ? undefined : '_blank'}
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-1.5 rounded-sm py-1 underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <Mark className="size-3.5 shrink-0" />
+                    {contact.label}
+                  </a>
+                )
+              })}
+            </div>
           </div>
           <Prose className="max-w-prose text-xs">{CREDIT.about}</Prose>
         </div>

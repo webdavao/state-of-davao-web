@@ -51,7 +51,13 @@ export const CREDIT = {
   url: 'https://webdavao.org',
   about:
     'We are a hub for web developers, designers and enthusiasts in Davao City and the wider Davao region. You will find us running meetups, workshops and anything else fun and awesome about the web. Part of [PWA Pilipinas](https://pwapilipinas.org).',
-}
+  contactLead: 'Questions about the survey?',
+  /** `id` picks the mark in `SiteFooter`, so a new entry needs one there too. */
+  contacts: [
+    { id: 'facebook', label: 'facebook.com/webdavao', href: 'https://facebook.com/webdavao' },
+    { id: 'email', label: 'davao@pwapilipinas.org', href: 'mailto:davao@pwapilipinas.org' },
+  ],
+} as const
 
 export const CLOSING = {
   next:
