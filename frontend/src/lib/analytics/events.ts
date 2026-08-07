@@ -47,6 +47,10 @@ export type AnalyticsEvent =
   | { name: 'share_opened'; edition: string; surface: string }
   /** A share destination was chosen. `via` is the channel, not the recipient. */
   | { name: 'share_used'; edition: string; surface: string; via: string }
+  /** The badge dialog was opened. */
+  | { name: 'badge_opened'; edition: string }
+  /** A badge action was taken. `via` is which action, never who took it. */
+  | { name: 'badge_used'; edition: string; via: string }
 
 export type AnalyticsEventName = AnalyticsEvent['name']
 
