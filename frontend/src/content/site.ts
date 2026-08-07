@@ -49,6 +49,8 @@ export const CREDIT = {
   lead: 'Run by',
   /** Same destination the closing copy links to. */
   url: 'https://webdavao.org',
+  about:
+    'We are a hub for web developers, designers and enthusiasts in Davao City and the wider Davao region. You will find us running meetups, workshops and anything else fun and awesome about the web. Part of [PWA Pilipinas](https://pwapilipinas.org).',
 }
 
 export const CLOSING = {
