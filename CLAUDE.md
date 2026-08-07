@@ -164,6 +164,12 @@ expensive way; apply them to every question added or reworded.
   claim, and a flat statement of fact is not. This is a separate axis from
   warmth and it holds on the landing page as firmly as in the schema. Being
   glad to see someone is warm; telling them how trustworthy you are is not.
+  The single carve-out is webDavao describing itself (`CREDIT.about`): the
+  credit block is the one place the organisers are the subject rather than the
+  instrument, and pride in the community is not a claim a respondent is being
+  asked to accept. It does not extend to anything adjacent that they are: the
+  anonymity line sits immediately below it in the footer and keeps the flat
+  register.
 - **Do not explain why a section exists.** A preamble on every step is a screen
   of reading before the first question, and it is the author talking to
   themselves. Where a question genuinely needs justifying to be answered
