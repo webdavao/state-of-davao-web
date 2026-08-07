@@ -49,14 +49,7 @@ export const CREDIT = {
   lead: 'Run by',
   /** Same destination the closing copy links to. */
   url: 'https://webdavao.org',
-  /**
-   * webDavao's own words, from the Facebook page and the community docs: this
-   * is the community describing itself, so follow that copy rather than
-   * rewriting it. The one place the organisers are the subject rather than the
-   * instrument, so the no-self-praise rule is relaxed here and nowhere else.
-   * The anonymity promise sits directly below this in the footer and only
-   * works while it stays a flat statement of fact.
-   */
+  /** webDavao's own wording, from the Facebook page and the community docs. */
   about:
     "Empowering Davao's web community. webDavao is a hub for web developers, designers and enthusiasts in the Davao region, by PWA Pilipinas. Talks, workshops and project showcases built with web technologies, and resources for web development in general.",
 }
