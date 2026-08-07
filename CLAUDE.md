@@ -167,9 +167,11 @@ expensive way; apply them to every question added or reworded.
   The single carve-out is webDavao describing itself (`CREDIT.about`): the
   credit block is the one place the organisers are the subject rather than the
   instrument, and pride in the community is not a claim a respondent is being
-  asked to accept. It does not extend to anything adjacent that they are: the
-  anonymity line sits immediately below it in the footer and keeps the flat
-  register.
+  asked to accept. That copy tracks webDavao's own public wording, from the
+  Facebook page and the community docs, so it is followed rather than rewritten
+  to house voice. The carve-out does not extend to anything adjacent that a
+  respondent *is* asked to accept: the anonymity line sits immediately below it
+  in the footer and keeps the flat register.
 - **Do not explain why a section exists.** A preamble on every step is a screen
   of reading before the first question, and it is the author talking to
   themselves. Where a question genuinely needs justifying to be answered

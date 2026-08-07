@@ -50,13 +50,15 @@ export const CREDIT = {
   /** Same destination the closing copy links to. */
   url: 'https://webdavao.org',
   /**
-   * The one place the organisers are the subject rather than the instrument,
-   * so the no-self-praise rule is relaxed here and nowhere else. Keep the pride
-   * on the community: the anonymity promise sits directly below this in the
-   * footer and only works while it stays a flat statement of fact.
+   * webDavao's own words, from the Facebook page and the community docs: this
+   * is the community describing itself, so follow that copy rather than
+   * rewriting it. The one place the organisers are the subject rather than the
+   * instrument, so the no-self-praise rule is relaxed here and nowhere else.
+   * The anonymity promise sits directly below this in the footer and only
+   * works while it stays a flat statement of fact.
    */
   about:
-    'webDavao is the home of web developers, designers and enthusiasts across the Davao region, and proudly a PWA Pilipinas community. Talks, workshops, project showcases, and a scene worth showing up for. Whatever you build with, there is a place for you here.',
+    "Empowering Davao's web community. webDavao is a hub for web developers, designers and enthusiasts in the Davao region, by PWA Pilipinas. Talks, workshops and project showcases built with web technologies, and resources for web development in general.",
 }
 
 export const CLOSING = {
