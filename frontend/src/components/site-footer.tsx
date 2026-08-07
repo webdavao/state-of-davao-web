@@ -1,6 +1,7 @@
 import { Lock } from 'lucide-react'
 
 import { WebDavaoLogo } from '@/components/brand/wordmark'
+import { Prose } from '@/components/prose'
 import { CREDIT } from '@/content/site'
 
 /**
@@ -24,9 +25,7 @@ export function SiteFooter() {
               <WebDavaoLogo className="h-6" />
             </a>
           </div>
-          <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
-            {CREDIT.about}
-          </p>
+          <Prose className="max-w-prose text-xs">{CREDIT.about}</Prose>
         </div>
 
         <div className="flex flex-col gap-2 border-t border-border/60 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">

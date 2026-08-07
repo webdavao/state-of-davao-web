@@ -49,9 +49,8 @@ export const CREDIT = {
   lead: 'Run by',
   /** Same destination the closing copy links to. */
   url: 'https://webdavao.org',
-  /** webDavao's own wording, from the Facebook page and the community docs. */
   about:
-    "Empowering Davao's web community. webDavao is a hub for web developers, designers and enthusiasts in the Davao region, by PWA Pilipinas. Talks, workshops and project showcases built with web technologies, and resources for web development in general.",
+    'We are a hub for web developers, designers and enthusiasts in Davao City and the wider Davao region. You will find us running meetups, workshops and anything else fun and awesome about the web. Part of [PWA Pilipinas](https://pwapilipinas.org).',
 }
 
 export const CLOSING = {
