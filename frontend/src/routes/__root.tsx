@@ -9,10 +9,7 @@ export const Route = createRootRoute({
   notFoundComponent: NotFound,
 })
 
-/**
- * Unknown paths are served with a real 404 status now, so this is a page a
- * mistyped or truncated link actually lands on rather than a theoretical state.
- */
+/** `pb_hooks/spa.pb.js` serves unknown paths with a real 404 status. */
 function NotFound() {
   return (
     <div className="mx-auto grid max-w-md justify-items-center gap-4 px-4 py-16 text-center">
@@ -32,13 +29,8 @@ function NotFound() {
   )
 }
 
-/**
- * Skip link, content, footer — and nothing else.
- *
- * There is no site-wide header: the landing page's hero owns its own top edge
- * and the survey has its own chrome bar, so a shared navbar would only be in
- * one of their ways.
- */
+// No site-wide header: the landing page's hero owns its top edge and the survey
+// has its own chrome bar.
 function RootLayout() {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">

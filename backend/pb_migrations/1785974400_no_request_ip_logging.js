@@ -1,13 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 
-// PocketBase keeps its own request log, and it does not follow the rules the
-// response records do: left on its defaults it stores a client IP for five days.
-// `responses` carries a `created` timestamp, so a logged IP and a stored
-// response line up on the same submit — one server logging one request, which is
-// a far tighter join than the analytics one written up in frontend/README.md.
-//
-// Two days of retention still diagnoses a bad deploy, without keeping the one
-// field that would undo the promise the consent copy makes.
+// PocketBase's own request log defaults to keeping a client IP for five days,
+// which joins to `responses.created` on the same submit.
 
 migrate(
   (app) => {

@@ -3,9 +3,8 @@ import ReactMarkdown from 'react-markdown'
 import { cn } from '@/lib/utils'
 
 /**
- * Renders the schema's markdown prose fields (section descriptions, question
- * help, the closing body). Styling lives here rather than in a typography
- * plugin so the element set stays deliberately small.
+ * Renders the schema's markdown fields. Styled here rather than by a typography
+ * plugin, so the element set stays deliberately small.
  */
 export function Prose({
   children,

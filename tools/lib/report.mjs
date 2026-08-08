@@ -1,15 +1,5 @@
 import { HIERARCHIES, SENSITIVE_COLUMN } from './disclosure.mjs'
 
-/**
- * The disclosure report.
- *
- * Its job is to make the extract's limits legible to whoever publishes it. A
- * tool that silently coarsens and suppresses teaches the person running it
- * that the output is safe; one that prints what it could not fix teaches them
- * where to look. The "what this does not protect against" section is the
- * important half.
- */
-
 const pct = (n, total) => (total ? `${((n / total) * 100).toFixed(1)}%` : '0%')
 
 function checkTable(checks) {

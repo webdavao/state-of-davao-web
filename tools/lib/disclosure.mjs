@@ -1,29 +1,11 @@
 import { NOT_ASKED, SUPPRESSED, UNKNOWN_REVISION } from './shape.mjs'
 
-/**
- * Statistical disclosure control for the published extract.
- *
- * No single answer here identifies anybody. The combination does: in a
- * city-scale community of a few hundred respondents, "woman, 35-44,
- * engineering manager, agritech, 51-200 people, Davao-based" is one person,
- * and her salary band is on the same row. That is the whole risk, and it is
- * not addressed by the collection-level rules in backend/README.md, which stop
- * the answers being joined to an address rather than to a person.
- *
- * What this implements is deliberately simple and worth understanding before
- * relying on it: global recoding along declared generalisation hierarchies,
- * then full local suppression of whatever is still too rare. It is not an
- * optimal k-anonymiser and it does not defend against attribute disclosure
- * beyond reporting where a class is homogeneous. Where it cannot reach, it
- * says so in the report rather than quietly passing.
- */
+// Global recoding along the hierarchies below, then local suppression of
+// whatever is still too rare. Not an optimal k-anonymiser, and no l-diversity
+// or t-closeness; the report says where it cannot reach.
 
-/**
- * Answers that identify in combination rather than on their own.
- *
- * Salary is deliberately absent: it is the *sensitive* attribute the rest of
- * the row would expose, not one of the keys used to find the row.
- */
+// Salary is absent on purpose: it is the sensitive attribute the row exposes,
+// not a key used to find the row.
 export const DEFAULT_QUASI_IDENTIFIERS = [
   'age_range',
   'gender_identity',
@@ -35,23 +17,14 @@ export const DEFAULT_QUASI_IDENTIFIERS = [
   'location',
 ]
 
-/** The attribute the quasi-identifiers must not be allowed to single out. */
 export const SENSITIVE_COLUMN = 'monthly_salary_php'
 
-/**
- * Values that are already an absence of information. Generalising them would
- * merge "not asked" into a real category and invent data.
- */
+// Already an absence of information: generalising these would merge "not
+// asked" into a real category.
 const PASSTHROUGH = new Set(['', NOT_ASKED, UNKNOWN_REVISION, SUPPRESSED])
 
-/**
- * Generalisation hierarchies, level 1 upward. Level 0 is as collected, and the
- * step past the last level is suppression.
- *
- * A value with no mapping at a level passes through unchanged — write-ins
- * (`other`) and any option added mid-edition included, which is why the last
- * resort is suppression rather than a catch-all bucket.
- */
+// Level 1 upward; level 0 is as collected and the step past the last level is
+// suppression. A value with no mapping at a level passes through unchanged.
 export const HIERARCHIES = {
   industry: [
     {
@@ -105,18 +78,12 @@ export const HIERARCHIES = {
     { none_yet: 'under_3', lt_1: 'under_3', '1_2': 'under_3', '3_5': '3_10', '6_10': '3_10' },
   ],
   location: [{ davao_city: 'davao_area', davao_region: 'davao_area' }],
-  // No hierarchy. Coarsening gender into "man / not man" is worse than dropping
-  // it, so the only step available is suppression.
+  // Coarsening gender into "man / not man" is worse than dropping it, so
+  // suppression is the only step available.
   gender_identity: [],
 }
 
-/**
- * The order columns are generalised in: least analytically costly first.
- *
- * Industry and employer location survive bucketing well. Age and experience
- * are load-bearing for most of the report, so they go late, and gender —
- * which can only be suppressed — goes last.
- */
+// Least analytically costly first.
 export const COARSEN_ORDER = [
   'industry',
   'employer_location',
@@ -153,29 +120,14 @@ function groupBy(records, quasiIdentifiers) {
   return classes
 }
 
-/**
- * A record whose every quasi-identifier has been removed. Such rows group
- * together and are not a class in the disclosure sense: there is nothing left
- * in them to match a person against, so counting them as a failure would
- * report a risk that is not there and hide the ones that are.
- */
+// Such rows group together but are not a class in the disclosure sense: there
+// is nothing left in them to match a person against.
 const fullySuppressed = (record, quasiIdentifiers) =>
   quasiIdentifiers.length > 0 && quasiIdentifiers.every((column) => record[column] === SUPPRESSED)
 
 /**
  * Generalises and suppresses until every equivalence class has at least `k`
- * members, and reports every step it took.
- *
- * Two rules keep it from destroying the dataset to protect one person.
- * Generalising stops once the records still at risk fit inside
- * `maxSuppressionRate` of the sample, because blanking eight columns on one
- * outlier costs less than bucketing eight columns for everybody. And a step
- * that does not reduce the number of at-risk records is rolled back, because
- * an outlier that is rare on gender is not made less rare by bucketing
- * industry.
- *
- * Records are copied, never mutated: the internal extract keeps full detail
- * and only the published bundle is reduced.
+ * members, and reports every step it took. Records are copied, never mutated.
  */
 export function anonymise(
   records,
@@ -218,9 +170,6 @@ export function anonymise(
     const candidateSmall = atRisk(candidate)
 
     if (countRows(candidateSmall) >= before) {
-      // No help on its own. Put the detail back and set the column aside: an
-      // outlier who is rare on gender is not made less rare by bucketing
-      // industry, and spending industry on it costs the whole report.
       levels[next] -= 1
       exhausted.add(next)
       continue
@@ -234,17 +183,11 @@ export function anonymise(
     })
     working = candidate
     small = candidateSmall
-    // Set aside is not ruled out: a column that did nothing alone can work once
-    // another has moved. Clearing on every accepted step is what lets pairs be
-    // found, and the loop still terminates because each accepted step strictly
-    // reduces an integer count.
+    // A column that did nothing alone can work once another has moved.
+    // Terminates anyway: each accepted step strictly reduces an integer count.
     exhausted.clear()
   }
 
-  // Whatever is left is rare on a combination that generalising cannot rescue.
-  // Blanking every quasi-identifier on those rows keeps the rest of their
-  // answers — languages, AI use, community participation — which is most of
-  // the value, and is milder than dropping the respondent entirely.
   let locallySuppressed = 0
   for (const rows of small) {
     for (const record of rows) {
@@ -268,14 +211,9 @@ export function anonymise(
 }
 
 /**
- * What is still exposed after k-anonymity, which is not nothing.
- *
- * `uniqueRecords` is the number that matters most and the one k-anonymity does
- * not cover: it is computed over *every* published column, so a unique
- * combination of thirteen languages counts even though no declared
- * quasi-identifier does. `homogeneousClasses` is the other gap — a class of
- * five people who all chose the same salary band discloses that band to all
- * five without any of them being identified.
+ * What k-anonymity does not cover. `uniqueRecords` is computed over *every*
+ * published column, not just the quasi-identifiers; `homogeneousClasses`
+ * counts classes where every member gave the same sensitive value.
  */
 export function residualRisk(records, { quasiIdentifiers, k, sensitive = SENSITIVE_COLUMN }) {
   const classes = groupBy(records, quasiIdentifiers)
@@ -297,8 +235,6 @@ export function residualRisk(records, { quasiIdentifiers, k, sensitive = SENSITI
     whole.set(key, (whole.get(key) ?? 0) + 1)
   }
 
-  // Rows stripped of every quasi-identifier are excluded: they group together
-  // and there is nothing left in them to match a person against.
   const live = [...classes.values()].filter((rows) => !fullySuppressed(rows[0], quasiIdentifiers))
   const sizes = live.map((rows) => rows.length).sort((a, b) => a - b)
 
@@ -317,11 +253,7 @@ const URL = /\b(?:https?:\/\/|www\.)\S+/i
 const PHONE = /(?:\+?63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}|\b\d{7,}\b/
 const PROPER_NOUNS = /\b(?:[A-Z][a-z]{2,}\s+){2,}[A-Z][a-z]{2,}\b/
 
-/**
- * Nothing here can decide whether a sentence identifies its author, so it does
- * not try. It surfaces the four patterns that most often mean it does, and
- * leaves a human to read them.
- */
+/** Flags patterns that often mean self-identification. A human still reads them. */
 export function scanFreeText(entries) {
   const flags = []
   entries.forEach((entry, index) => {
@@ -335,7 +267,6 @@ export function scanFreeText(entries) {
   return flags
 }
 
-/** Any email address reaching an output file is a hard stop, wherever from. */
 export function findEmails(records) {
   const hits = []
   for (const [index, record] of records.entries()) {
@@ -346,13 +277,7 @@ export function findEmails(records) {
   return hits
 }
 
-/**
- * Respondents who gave the matrix the same answer down every row.
- *
- * A six-row grid is the cheapest place in the survey to satisfice, and a report
- * that silently includes straight columns overstates whichever one they land
- * on. Counted, not dropped: the judgement is the analyst's.
- */
+/** Respondents who gave the matrix the same answer down every row. */
 export function findStraightlining(records, columns) {
   const matrix = columns.filter((column) => column.type === 'matrix').map((column) => column.name)
   if (matrix.length < 3) return { checked: 0, straightlined: 0 }

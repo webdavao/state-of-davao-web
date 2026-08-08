@@ -1,14 +1,7 @@
 /**
- * The complete set of analytics events, and the only shape they may take.
- *
- * The survey promises respondents anonymity, so what may be measured is
- * deliberately narrow: how far people get, where they stall, and whether
- * submission worked. Every payload here is survey *structure* — section keys,
- * question keys, counts, durations — never answer content.
- *
- * Adding a field that carries what somebody answered breaks that promise. The
- * union is the guard: there is no free-form params bag to slip one into, and
- * `assertNoAnswerContent` re-checks at runtime in dev.
+ * Closed on purpose: every payload is survey structure (section keys, question
+ * keys, counts, durations) and never answer content. There is no free-form
+ * params bag, and `assertNoAnswerContent` re-checks at runtime in dev.
  */
 export type AnalyticsEvent =
   /** The landing page resolved. `status` is the edition status it showed. */

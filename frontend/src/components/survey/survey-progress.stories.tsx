@@ -15,7 +15,7 @@ const sections = [
 const meta = {
   title: 'Survey/SurveyProgress',
   component: SurveyProgress,
-  // It is the bottom edge of the green navbar, so it is meaningless off it.
+  // It is the bottom edge of the green navbar.
   decorators: [
     (Story) => (
       <div className="bg-banner p-0 pt-10">
@@ -39,7 +39,7 @@ export const Start: Story = {}
 /** One checkbox fills the whole first segment. */
 export const ConsentGiven: Story = { args: { answered: 1, total: 1 } }
 
-/** The thirteen-question step, half done — the case the old bar could not show. */
+/** The thirteen-question step, half done. */
 export const MidLongStep: Story = { args: { index: 2, answered: 6, total: 13 } }
 
 export const NearlyDone: Story = { args: { index: 5, answered: 2, total: 3 } }

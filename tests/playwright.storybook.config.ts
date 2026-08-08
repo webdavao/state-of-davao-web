@@ -7,7 +7,7 @@ export default defineConfig({
   testDir: '.',
   testMatch: /storybook\.spec\.ts/,
   // The render sweep visits every story in one test, so the default 30s cap
-  // fails on volume rather than on anything being wrong.
+  // fails on volume.
   timeout: 180_000,
   expect: { timeout: 10_000 },
   reporter: [['list']],

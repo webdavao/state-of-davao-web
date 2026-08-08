@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { EditionStatus } from '@/lib/survey-schema'
 
-// The three ways the survey can fail to be a form. Shared by the landing page
-// and the form route so the same situation reads the same at either URL.
+// Shared by the landing page and the form route, so the same situation reads
+// the same at either URL.
 
 /** Shaped like the page it stands in for, so nothing reflows on arrival. */
 export function SurveyLoading({ label = 'Loading the survey' }: { label?: string }) {

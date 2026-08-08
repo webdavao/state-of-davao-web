@@ -4,18 +4,8 @@ import { isVisible, validateQuestion, visibleQuestions } from './answers'
 import { otherAnswerKey } from './survey-schema'
 import type { Answers, EditionSchema, Question, Section } from './survey-schema'
 
-/**
- * Turns the survey schema into a react-hook-form resolver.
- *
- * The schema is data fetched at runtime, so there is no static shape to declare
- * — a validation schema written by hand would have to be regenerated on every
- * edition anyway. Deriving the resolver from the same schema the form renders
- * keeps the two from ever disagreeing about what exists.
- *
- * It delegates the per-question rules to `validateQuestion`, which is the
- * deliberate mirror of `backend/pb_hooks/lib/survey.js`. That keeps one client
- * implementation rather than adding a third expression of the same rules.
- */
+// Holds no rules of its own: every per-question rule comes from
+// `validateQuestion`, and it should stay that way.
 
 /** Field names react-hook-form should own for a section, write-ins included. */
 export function sectionFieldNames(section: Section): string[] {
@@ -36,11 +26,8 @@ export function emptyAnswers(schema: EditionSchema): Answers {
 }
 
 /**
- * Validates one section.
- *
- * Scoped to a section rather than the whole survey because that is the unit the
- * respondent is looking at: validating everything would surface problems on
- * steps they have not reached yet.
+ * Scoped to one section: validating everything would surface problems on steps
+ * the respondent has not reached yet.
  */
 export function createSectionResolver(section: Section): Resolver<Answers> {
   return async (values) => {
@@ -53,19 +40,13 @@ export function createSectionResolver(section: Section): Resolver<Answers> {
       }
     }
 
-    // ResolverResult is a discriminated union: on failure react-hook-form
-    // expects no values at all, not a partial set.
+    // react-hook-form expects no values at all on failure, not a partial set.
     if (Object.keys(errors).length) return { values: {}, errors }
     return { values, errors: {} }
   }
 }
 
-/**
- * Validates everything the respondent can still see, for the final submit.
- *
- * A question hidden by `showWhen` is not the respondent's problem, so it is
- * skipped here exactly as it is skipped on the server.
- */
+/** Everything still visible, for the final submit. */
 export function createSurveyResolver(schema: EditionSchema): Resolver<Answers> {
   return async (values) => {
     const errors: FieldErrors<Answers> = {}

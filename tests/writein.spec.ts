@@ -12,12 +12,8 @@ import {
 } from './lib/survey'
 import type { Schema } from './lib/survey'
 
-/**
- * Write-in answers and exact-N selection.
- *
- * Both were live in the Fillout form and lost in the migration, so they are
- * covered from the browser down to the stored row.
- */
+// Both were live in the Fillout form and lost in the migration, so they are
+// covered from the browser down to the stored row.
 
 let schema: Schema
 
@@ -28,9 +24,8 @@ test.beforeAll(async () => {
 test('the questions that offered a write-in still do', () => {
   const keys = allQuestions(schema).filter((q) => q.allowOther).map((q) => q.key)
 
-  // The eleven the Fillout form had, which the migration dropped. Listed rather
-  // than counted so adding a write-in elsewhere does not fail this test, while
-  // quietly losing one of these still does.
+  // Listed rather than counted, so adding a write-in elsewhere does not fail
+  // this test while losing one of these still does.
   const fromFillout = [
     'languages',
     'css_tooling',
@@ -42,7 +37,6 @@ test('the questions that offered a write-in still do', () => {
     'industry',
     'event_barriers',
     'desired_community_support',
-    // Losing this one removed the ability to self-describe, not just some data.
     'gender_identity',
   ]
   expect(keys).toEqual(expect.arrayContaining(fromFillout))
@@ -50,8 +44,7 @@ test('the questions that offered a write-in still do', () => {
 
 test('reveals a text box on Other and clears it when deselected', async ({ page }) => {
   await gotoSurvey(page, schema)
-  // Both required questions live on step one, so ticking consent alone does
-  // not get past it.
+  // Both required questions live on step one.
   await fillSection(page, schema.sections[0])
   await advance(page, { last: false, nextStep: 2, totalSteps: schema.sections.length })
 
@@ -63,8 +56,7 @@ test('reveals a text box on Other and clears it when deselected', async ({ page 
   await expect(role.locator('#primary_role-other-text')).toBeVisible()
   await role.locator('#primary_role-other-text').fill('Developer Advocate')
 
-  // Moving away and back must not leave the old text behind, or it would be
-  // submitted against a different choice.
+  // The old text must not be submitted against a different choice.
   await role.getByRole('radio').first().check()
   await role.getByRole('radio', { name: 'Other' }).check()
   await expect(role.locator('#primary_role-other-text')).toHaveValue('')
@@ -75,8 +67,8 @@ test('stores write-ins from both control types', async ({ page }) => {
   await gotoSurvey(page, schema)
   const total = schema.sections.length
 
-  // Located by key rather than by step number: sections get reordered, and a
-  // hard-coded index fails several steps later, somewhere unrelated.
+  // By key rather than step number: sections get reordered, and a hard-coded
+  // index fails several steps later, somewhere unrelated.
   const stepOf = (key: string) =>
     schema.sections.findIndex((s) => s.questions.some((q) => q.key === key))
 
@@ -97,9 +89,8 @@ test('stores write-ins from both control types', async ({ page }) => {
     }
 
     if (i === stepOf('job_priorities')) {
-      // The cap is held by disabling what is left, not by validation, so a
-      // fourth pick cannot be made here at all. api.spec.ts covers the server
-      // rejecting a payload the form itself cannot produce.
+      // The cap is held by disabling what is left, not by validation.
+      // api.spec.ts covers the server rejecting an over-cap payload.
       const priorities = page.locator('#q-job_priorities')
       for (let n = 0; n < 3; n++) await priorities.getByRole('checkbox').nth(n).check()
       await expect(priorities.getByRole('checkbox').nth(3)).toBeDisabled()

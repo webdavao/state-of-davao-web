@@ -4,15 +4,9 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /**
- * Copies the built app into backend/pb_public.
- *
- * PocketBase serves that directory statically at `/`, which puts the app and
- * the API on one origin — the reason VITE_POCKETBASE_URL defaults to empty.
- * `pb_hooks/spa.pb.js` is what serves it: client-side routes resolve to
- * index.html and everything else 404s.
- *
- * The target is wiped first: a stale asset left behind from an earlier build
- * still gets served, and hashed filenames mean it would never be overwritten.
+ * Copies the built app into backend/pb_public, which PocketBase serves at `/`.
+ * The target is wiped first: hashed filenames mean a stale asset from an
+ * earlier build would never be overwritten, and would still be served.
  */
 
 const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '..')

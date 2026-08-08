@@ -8,13 +8,7 @@ import { SingleChoiceField } from './single-choice-field'
 import { TextField } from './text-field'
 import type { FieldRenderer } from './types'
 
-/**
- * The one place that maps a question type to the control that renders it.
- *
- * Typed as a total record over QuestionType, so adding a type to the union
- * without adding a renderer here is a compile error rather than a blank field
- * discovered by a respondent.
- */
+/** Total over QuestionType, so a missing entry is a compile error. */
 export const FIELD_RENDERERS: Record<QuestionType, FieldRenderer> = {
   single_choice: { Field: SingleChoiceField },
   multi_choice: { Field: MultiChoiceField },
@@ -27,11 +21,8 @@ export const FIELD_RENDERERS: Record<QuestionType, FieldRenderer> = {
 }
 
 /**
- * Renderer for a question type, or undefined if there is none.
- *
- * The schema is data served at runtime, so it can legitimately name a type this
- * build has never heard of — a new question type deployed to the backend before
- * the frontend ships. Callers must handle the undefined case.
+ * Undefined when the schema names a type this build predates. Callers must
+ * handle that case.
  */
 export function getFieldRenderer(type: string): FieldRenderer | undefined {
   return FIELD_RENDERERS[type as QuestionType]

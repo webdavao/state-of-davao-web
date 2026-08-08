@@ -21,8 +21,8 @@ export function QuestionGroup({ lead, children }: { lead?: Lead; children: React
         </header>
       )}
 
-      {/* Padding per child rather than a grid gap: with a gap the divider sits
-          at the top edge of the next question and reads lopsided. */}
+      {/* Padding per child rather than a grid gap, which would leave the
+          divider at the next question's top edge. */}
       <div className="divide-y divide-border/60 *:py-6 *:first:pt-0 *:last:pb-0">{children}</div>
     </section>
   )

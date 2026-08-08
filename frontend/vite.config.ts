@@ -7,16 +7,11 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 /**
- * Preloads the two fonts the page actually renders in.
- *
- * They arrive through an @import in index.css, so the browser cannot discover
- * the woff2 until that stylesheet has downloaded and parsed — two round trips
- * before the first glyph. The filenames are content-hashed, so the links have
- * to be written from the bundle rather than sat in index.html.
- *
- * Latin only. The latin-ext files sit behind a unicode-range the copy never
- * reaches, and preloading a font that goes unused is a warning and wasted
- * bandwidth on the connection this is meant to help.
+ * The fonts arrive through an @import in index.css, so the browser cannot
+ * discover the woff2 until that stylesheet has parsed. Filenames are
+ * content-hashed, so the links come from the bundle rather than index.html.
+ * Latin only: the latin-ext files sit behind a unicode-range the copy never
+ * reaches, and preloading an unused font is a warning and wasted bandwidth.
  */
 function preloadFonts(): Plugin {
   return {
@@ -53,15 +48,14 @@ export default defineConfig({
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
   test: {
-    // Pure units only. Anything that needs a running server lives in tests/
-    // under Playwright, so this stays fast enough to keep in watch mode.
+    // Pure units only; anything needing a server lives in tests/ under
+    // Playwright.
     environment: 'node',
     include: ['src/**/*.test.ts'],
   },
   server: {
-    // The PocketBase backend. Proxied in dev so the app talks to a same-origin
-    // /api and needs no CORS setup. Overridable so the test harness can point
-    // at a backend it started on its own port.
+    // Proxied in dev so the app talks to a same-origin /api. Overridable so
+    // the test harness can point at a backend on its own port.
     proxy: {
       '/api': {
         target: process.env.VITE_PROXY_TARGET ?? 'http://127.0.0.1:8090',

@@ -3,8 +3,6 @@ import { expect, test } from '@playwright/test'
 import { SURVEY_PATH, advance, fetchSchema, fillSection, gotoSurvey } from './lib/survey'
 import type { Schema } from './lib/survey'
 
-/** Answers surviving a reload, offered back rather than restored silently. */
-
 /** Comfortably past the write debounce in survey-form.tsx. */
 const DEBOUNCE_SETTLE_MS = 1200
 
@@ -51,7 +49,7 @@ test('Start over throws the draft away', async ({ page }) => {
   const consent = schema.sections[0].questions[0]
   await expect(page.locator(`#q-${consent.key}`).getByRole('checkbox')).not.toBeChecked()
 
-  // And it stays gone: a second visit must not resurrect what was discarded.
+  // And it stays gone on a second visit.
   await page.goto(SURVEY_PATH)
   await expect(page.getByRole('heading', { name: 'Pick up where you left off?' })).toHaveCount(0)
 })

@@ -1,30 +1,14 @@
 import { NOT_ASKED, SUPPRESSED, UNKNOWN_REVISION } from './shape.mjs'
 
-/**
- * One-way frequency tables with small-cell suppression.
- *
- * The safe output, and for most of the report the only one needed. A count of
- * how many people chose Tailwind discloses nothing about any of them; it is
- * the *combination* of eight answers on one row that identifies, which is why
- * a record-level table needs k-anonymity and a marginal does not.
- *
- * Computed from the full shaped records rather than from the anonymised ones:
- * generalising `industry` to protect one outlier would otherwise degrade the
- * industry counts for everybody, for no gain a marginal can benefit from.
- *
- * The one thing a marginal does leak is a rare category — if two people picked
- * an option, naming those two is a short list. So any non-zero count below `k`
- * is suppressed. Zero stays zero: nobody is disclosed by an option nobody took.
- *
- * A suppressed count is an empty cell and a `true` in `suppressed`, never a
- * word in the number column. Writing "SUPPRESSED" there costs a reader more
- * than it tells them: pandas types the column as text and `.sum()` silently
- * concatenates every value into a string instead of raising, so the mistake
- * surfaces as a plausible wrong number rather than an error. Empty reads as
- * NA in every tool, arithmetic skips it, and the flag says why.
- */
+// One-way frequency tables with small-cell suppression. Computed from the full
+// shaped records rather than the anonymised ones, so generalising a column to
+// protect one outlier does not degrade its counts for everybody.
+//
+// A suppressed count is an empty cell plus a `true` in `suppressed`, never a
+// word in the number column: pandas would type the column as text and `.sum()`
+// would concatenate rather than raise.
 
-/** Not an answer: no respondent chose it, so it is not a category. */
+// Not an answer, so not a category.
 const STRUCTURAL = new Set([NOT_ASKED, UNKNOWN_REVISION, SUPPRESSED])
 
 const SKIPPED = '(skipped)'
@@ -52,7 +36,6 @@ export function frequencies(records, columns, { k = 5 } = {}) {
               .filter(Boolean)
           : [raw === '' || raw === undefined ? SKIPPED : String(raw)]
 
-      // A multi-select with nothing ticked is a skip, not an absence of rows.
       if (values.length === 0) values.push(SKIPPED)
       for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
     }
@@ -84,7 +67,6 @@ export const AGGREGATE_COLUMNS = [
   'not_asked',
 ]
 
-/** How many cells the small-cell rule removed, for the disclosure report. */
 export function suppressedCells(rows) {
   return rows.filter((row) => row.suppressed === 'true').length
 }

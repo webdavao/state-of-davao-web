@@ -3,7 +3,7 @@ import { Textarea } from '@/components/ui/textarea'
 
 import type { FieldProps } from './types'
 
-/** Serves `text`, `long_text` and `email` — same control, different affordances. */
+/** Serves `text`, `long_text` and `email`. */
 export function TextField({ question, value, onChange, describedBy, invalid }: FieldProps) {
   const text = typeof value === 'string' ? value : ''
   const common = {
@@ -14,7 +14,6 @@ export function TextField({ question, value, onChange, describedBy, invalid }: F
     onChange: (e: { target: { value: string } }) => onChange(e.target.value || undefined),
   }
 
-  // Sized to invite more than a line, and grows rather than scrolls.
   if (question.type === 'long_text') {
     return <Textarea {...common} rows={5} className="min-h-32 field-sizing-content" />
   }

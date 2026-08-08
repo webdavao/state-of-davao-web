@@ -8,11 +8,6 @@ import { Button } from '@/components/ui/button'
 import { BADGE, CLOSING, CREDIT } from '@/content/site'
 import type { Closing } from '@/lib/survey-schema'
 
-/**
- * The screen after a response is accepted, share prompt included: who answers
- * is the ceiling on what the report can claim, and this is the one moment
- * somebody has already proved they care.
- */
 export function SurveyComplete({ closing, title }: { closing: Closing; title: string }) {
   return (
     <div className="mx-auto grid max-w-xl gap-8 py-8">
@@ -47,8 +42,8 @@ export function SurveyComplete({ closing, title }: { closing: Closing; title: st
         </div>
       </div>
 
-      {/* The one thing here that is behind a button: it opens on a preview of
-          the artwork, which is too big to sit inline above the share ask. */}
+      {/* Behind a button: the artwork preview is too big to sit inline above
+          the share ask. */}
       <div className="grid justify-items-center">
         <BadgeDialog>
           <Button type="button" variant="outline" className="h-11 px-5 text-base">
@@ -58,8 +53,8 @@ export function SurveyComplete({ closing, title }: { closing: Closing; title: st
         </BadgeDialog>
       </div>
 
-      {/* Inline, not behind a button: nothing else is left to do on this
-          screen, so a modal would only add a click to the ask. */}
+      {/* Inline: nothing else is left to do here, so a modal would only add a
+          click. */}
       <div className="grid gap-4 border-t pt-6">
         <p className="text-sm leading-relaxed text-muted-foreground">{CLOSING.shareLead}</p>
         <SharePanel surface="complete" title={title} />

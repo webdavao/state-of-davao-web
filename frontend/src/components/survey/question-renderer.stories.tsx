@@ -17,16 +17,13 @@ interface HarnessProps {
 }
 
 /**
- * Renders the question for real and reports back what it produced: the answer
- * exactly as it would be submitted, and the validator's live verdict. That is
- * the bit worth seeing while iterating — a control can look right and still
- * emit the wrong shape.
+ * Renders the question for real and reports back the answer exactly as it would
+ * be submitted, plus the validator's live verdict.
  */
 function Harness({ question, initialValue, error }: HarnessProps) {
   const [value, setValue] = useState<AnswerValue | undefined>(initialValue)
   const [otherText, setOtherText] = useState<string | undefined>(undefined)
-  // The validator reads the write-in from a sibling key, so hand it a map
-  // shaped the way the real form would.
+  // The validator reads the write-in from a sibling key.
   const answers: Answers = { [question.key]: value as AnswerValue }
   if (otherText !== undefined) answers[otherAnswerKey(question.key)] = otherText
   const problem = validateQuestion(question, value, answers)
@@ -75,8 +72,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// One story per question type: each is the field in the chrome it really ships
-// with, which is where you want to be when changing either.
+// One story per question type, each in the chrome it really ships with.
 
 export const SingleChoice: Story = { args: { question: fixtures.singleChoice } }
 
@@ -87,10 +83,7 @@ export const MultiChoiceCapped: Story = {
   args: { question: fixtures.cappedMultiChoice, initialValue: ['compensation', 'tech_stack'] },
 }
 
-/**
- * A write-in option, restored from the Fillout original where eleven questions
- * had it. Choosing "Other" reveals the text box; leaving it drops the text.
- */
+/** Choosing "Other" reveals the text box; leaving it drops the text. */
 export const SingleChoiceWithOther: Story = {
   args: { question: fixtures.singleChoiceWithOther },
 }
@@ -141,11 +134,7 @@ export const WrappingTitle: Story = {
 }
 
 /**
- * A type this build has no renderer for.
- *
- * The schema is fetched at runtime, so a backend can ship a new question type
- * before the frontend does. The question degrades to a message instead of
- * taking the step down with it, and the validator defers to the server so a
- * required one cannot trap the respondent.
+ * A type this build has no renderer for. It degrades to a message instead of
+ * taking the step down, and the validator defers to the server.
  */
 export const UnsupportedType: Story = { args: { question: fixtures.unknownType } }

@@ -3,14 +3,8 @@ import { expect, test } from '@playwright/test'
 import { completeSurvey, fetchSchema, gotoSurvey, questionError, watchErrors } from './lib/survey'
 import type { Schema } from './lib/survey'
 
-/**
- * The analytics funnel, and the property that matters more: that nothing a
- * respondent typed or chose reaches an event.
- *
- * A capturing provider is installed before the app boots, which is how a
- * configured provider behaves in production — events raised during load are
- * queued until one is available.
- */
+// A capturing provider is installed before the app boots; events raised during
+// load are queued until one is available.
 
 const SECRET = 'zzsecretanswerzz'
 const EMAIL = 'leak-canary@example.com'
@@ -68,14 +62,13 @@ test('reports the funnel without leaking any answer', async ({ page }) => {
   expect(submitted.params.duration_ms).toBeGreaterThan(0)
   expect(submitted.params.answers).toBeGreaterThan(30)
 
-  // The property worth having a test for at all.
   const blob = JSON.stringify(events)
   expect(blob).not.toContain(SECRET)
   expect(blob).not.toContain(EMAIL)
   expect(blob).not.toContain('use_again')
   expect(blob).not.toContain('javascript')
 
-  // Every string param is a short identifier, which is what track() enforces.
+  // What track() enforces: every string param is a short identifier.
   const offenders = events.flatMap((e) =>
     Object.entries(e.params).flatMap(([k, v]) =>
       (Array.isArray(v) ? v : [v])
@@ -129,8 +122,7 @@ test('refuses to send an event carrying answer content', async ({ page }) => {
   })
 
   expect(result.legitimateDelivered).toBe(true)
-  // In dev the guard throws with the offending field named; in production the
-  // event is dropped rather than sent.
+  // Dev throws with the offending field named; production drops the event.
   expect(result.leakThrew).toBe(true)
   expect(result.arrayLeakThrew).toBe(true)
   expect(result.delivered).toBe(1)

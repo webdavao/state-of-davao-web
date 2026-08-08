@@ -6,10 +6,8 @@ import { SharePanel } from './share-panel'
 import { Button } from '@/components/ui/button'
 import { miniSchema } from '@/components/survey/__fixtures__/questions'
 
-/**
- * Handing the survey to somebody else. The URL is passed explicitly: left to
- * itself the panel reads `window.location.origin`, which here is Storybook.
- */
+// The URL is passed explicitly: left to itself the panel reads
+// `window.location.origin`, which here is Storybook.
 const meta = {
   title: 'Share',
 } satisfies Meta

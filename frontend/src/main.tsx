@@ -18,9 +18,7 @@ const queryClient = new QueryClient({
 
 const router = createRouter({ routeTree })
 
-// Fire-and-forget: analytics must never delay or block the survey, and it
-// no-ops entirely unless Firebase is configured. Events raised before it
-// resolves are queued.
+// Fire-and-forget: events raised before it resolves are queued.
 void initAnalytics()
 
 declare module '@tanstack/react-router' {

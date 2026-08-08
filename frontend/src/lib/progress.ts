@@ -1,10 +1,5 @@
-/**
- * How far through the survey somebody is.
- *
- * A section is worth a fixed share of the bar and answering fills that share,
- * so a long section no longer freezes the bar while a short early one still
- * moves fast. See the progress rule in the project docs for why that shape.
- */
+// Each section is worth a fixed share of the bar and answering fills that
+// share. See the progress rule in the project docs for why.
 
 export interface StepProgress {
   /** 0-100, for the bar and for aria-valuenow. */
@@ -32,8 +27,7 @@ export function stepProgress({
   const count = Math.max(sections, 1)
   const current = Math.min(Math.max(index, 0), count - 1)
 
-  // A step with everything hidden by `showWhen` is as done as it can be, so it
-  // fills rather than pinning the bar.
+  // A step with everything hidden by `showWhen` fills rather than pinning.
   const fraction = complete ? 1 : total <= 0 ? 1 : clamp01(answered / total)
 
   const fills = Array.from({ length: count }, (_, i) => {

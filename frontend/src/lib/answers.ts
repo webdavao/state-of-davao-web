@@ -13,9 +13,8 @@ import type {
   Section,
 } from './survey-schema'
 
-// Client-side mirror of backend/pb_hooks/lib/survey.js. The server is still the
-// authority — this exists so respondents see a problem on the step where they
-// made it, rather than after pressing submit on the last one.
+// Client-side mirror of backend/pb_hooks/lib/survey.js, which remains the
+// authority. Change a rule in one and you must change it in the other.
 
 export function isBlank(value: AnswerValue | undefined): boolean {
   if (value === undefined || value === null || value === '') return true
@@ -29,7 +28,6 @@ function matchesGate(value: AnswerValue | undefined, target: string | string[]):
   return typeof value === 'string' && targets.includes(value)
 }
 
-/** A question is asked only when its showWhen condition holds. */
 export function isVisible(question: Question, answers: Answers): boolean {
   const when = question.showWhen
   if (!when) return true
@@ -48,10 +46,6 @@ export function allQuestions(schema: EditionSchema): Question[] {
   return schema.sections.flatMap((section) => section.questions)
 }
 
-/**
- * The write-in text lives in a sibling payload entry, so it is validated
- * alongside the option that selects it rather than as its own question.
- */
 function otherProblem(question: Question, answers: Answers, chose: boolean): string | null {
   const raw = answers[otherAnswerKey(question.key)]
   const text = typeof raw === 'string' ? raw.trim() : ''
@@ -68,13 +62,12 @@ export function validateQuestion(
   value: AnswerValue | undefined,
   answers: Answers = {},
 ): string | null {
-  // A type this build cannot render also cannot be answered, so holding the
-  // respondent on the step would be a dead end. Let the server rule on it.
+  // A type this build cannot render cannot be answered either; let the server
+  // rule on it rather than trapping the respondent on the step.
   if (!isKnownQuestionType(question.type)) return null
 
   if (isBlank(value)) {
-    // An unticked consent box reads as blank, so the consent-specific wording
-    // has to come before the generic required message.
+    // An unticked consent box reads as blank, so this must come first.
     if (question.role === 'consent') return 'You must consent before continuing.'
     return question.required ? 'This question is required.' : null
   }
@@ -104,7 +97,7 @@ export function validateQuestion(
       if (question.maxSelect && value.length > question.maxSelect) {
         return `Choose at most ${question.maxSelect}.`
       }
-      // Only when answered — the question itself stays skippable.
+      // Only once answered: the question itself stays skippable.
       if (question.minSelect && value.length < question.minSelect) {
         return question.minSelect === question.maxSelect
           ? `Choose exactly ${question.minSelect}.`
@@ -168,11 +161,8 @@ export function validateSection(section: Section, answers: Answers): FieldErrors
 }
 
 /**
- * Drops answers to questions that are no longer applicable.
- *
- * Without this, changing "Have you built a PWA?" from yes to no would leave the
- * follow-up answer behind, and the server rejects answers to questions it did
- * not ask (`validation_not_applicable`).
+ * Drops answers to questions no longer applicable. The server rejects answers
+ * to questions it did not ask (`validation_not_applicable`).
  */
 export function pruneHidden(schema: EditionSchema, answers: Answers): Answers {
   const out: Answers = {}
@@ -183,8 +173,7 @@ export function pruneHidden(schema: EditionSchema, answers: Answers): Answers {
     if (isBlank(value)) continue
     out[question.key] = value
 
-    // The write-in text only travels when its option is actually selected;
-    // otherwise the server rejects it as text without a choice.
+    // The server rejects write-in text with no choice behind it.
     if (!question.allowOther) continue
     const chose = Array.isArray(value)
       ? value.includes(OTHER_OPTION_KEY)

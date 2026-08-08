@@ -4,12 +4,8 @@ import { expect, test } from '@playwright/test'
 
 import { BACKEND_URL, EDITION, answersFor, openDb } from './lib/backend'
 
-/**
- * The submit endpoint, against a real PocketBase.
- *
- * Assertions are on error `code` values rather than messages: PocketBase
- * capitalises messages and appends a period, so the prose is not stable.
- */
+// Assertions are on error `code` values, never messages: PocketBase capitalises
+// messages and appends a period.
 
 interface Question {
   key: string
@@ -47,25 +43,17 @@ function canonical(value: unknown): string {
   return `{${pairs.join(',')}}`
 }
 
-/**
- * The revision hash of the live schema, rebuilt independently of the backend.
- *
- * Derived here rather than read back from the database so the assertion is that
- * the hook hashed the right thing, not merely that it hashed something.
- */
+/** Rebuilt independently of the backend, not read back from the database. */
 function revisionHash(): string {
-  // `status` is deployment state, not the instrument: this suite runs against a
-  // copy forced to "open", and that must not read as a different revision.
+  // This suite runs against a copy forced to "open", which must not read as a
+  // different revision.
   const { status: _status, ...instrument } = JSON.parse(schemaJson)
   return createHash('sha256').update(canonical(instrument)).digest('hex')
 }
 
 /**
- * Whether a gate is open given what has been filled in so far.
- *
- * Mirrors the hook, including the asymmetry on an unanswered gate: `equals`
- * hides, `notEquals` shows. Questions are visited in schema order and every
- * gate precedes what it gates, so a partially built payload is enough.
+ * Mirrors the hook, asymmetry included. Questions are visited in schema order
+ * and every gate precedes what it gates, so a partial payload is enough.
  */
 function gateOpen(q: Question, answers: Record<string, unknown>): boolean {
   if (!q.showWhen) return true
@@ -79,9 +67,8 @@ function gateOpen(q: Question, answers: Record<string, unknown>): boolean {
 
 /** A complete, valid payload: everything the instrument would actually ask. */
 function valid(): Record<string, unknown> {
-  // The two `equals` gates are answered "no" up front rather than after the
-  // loop, so that what they gate is evaluated against the final answer and
-  // stays out. Anything gated by `notEquals` is asked and gets filled.
+  // The `equals` gates are answered "no" up front, so what they gate is
+  // evaluated against the final answer and stays out.
   const a: Record<string, unknown> = { ai_used: 'no', hiring_involvement: 'no' }
   for (const q of questions) {
     if (q.key in a) continue
@@ -111,7 +98,7 @@ test.describe('submit', () => {
 
     const rows = answersFor(body.id)
     expect(rows).toHaveLength(body.answers)
-    // One row per matrix row and per selected option, so counting is a GROUP BY.
+    // One row per matrix row and per selected option.
     expect(answersFor(body.id, 'frontend_frameworks')).toHaveLength(6)
     expect(answersFor(body.id, 'languages')).toHaveLength(2)
     expect(answersFor(body.id, 'job_satisfaction')[0].value_number).toBe(5)
@@ -131,11 +118,10 @@ test.describe('submit', () => {
     )
     expect(subs.some((s) => s.email === 'nate@example.com' && s.edition === EDITION)).toBe(true)
 
-    // The promise in the consent copy is enforced by the schema, not by habit.
     const subCols = db.all<{ name: string }>('PRAGMA table_info(report_subscribers)')
     expect(subCols.map((c) => c.name)).not.toContain('response')
-    // Nor by a timestamp: a `created` here sits within a few milliseconds of
-    // the response's own, which makes a nearest-match join a re-identification.
+    // A `created` here would sit within milliseconds of the response's own,
+    // making a nearest-match join a re-identification.
     expect(subCols.map((c) => c.name)).not.toContain('created')
     const respCols = db
       .all<{ name: string }>('PRAGMA table_info(responses)')
@@ -152,9 +138,8 @@ test.describe('submit', () => {
     ).value
     db.close()
 
-    // PocketBase's own request log is the second place an identifier could
-    // survive: on its defaults it holds a client IP for five days, and
-    // responses.created is a timestamp, so the two would join on one submit.
+    // On its defaults the request log holds a client IP for five days, which
+    // joins to responses.created on one submit.
     const { logs } = JSON.parse(raw)
     expect(logs.logIP).toBe(false)
     expect(logs.maxDays).toBeLessThanOrEqual(2)
@@ -209,8 +194,7 @@ test.describe('revision provenance', () => {
       'select schema_hash from responses where id = ?',
       body.id,
     )
-    // `schema_version` cannot do this job: it is hand-typed, and the 2026
-    // edition has already run one version across question and option changes.
+    // `schema_version` cannot do this job: it is hand-typed.
     expect(response.schema_hash).toEqual(revisionHash())
 
     const snapshot = db.one<{ schema: string; hash: string }>(
@@ -242,8 +226,8 @@ test.describe('revision provenance', () => {
     )
     db.close()
 
-    // The point of the archive: an option key retired from the live file still
-    // resolves against the instrument the answer was actually collected from.
+    // An option key retired from the live file still resolves against the
+    // instrument the answer was collected from.
     const archived: Question[] = JSON.parse(snapshot.schema).sections.flatMap(
       (s: { questions: Question[] }) => s.questions,
     )
@@ -370,7 +354,7 @@ test.describe('matrix', () => {
 
 test.describe('selection bounds', () => {
   // No question carries a minSelect any more, so validation_too_few_options is
-  // covered by the unit suite in frontend/ rather than from here.
+  // covered by the unit suite in frontend/.
   test('job_priorities takes at most three', async ({ request }) => {
     const keys = byKey('job_priorities').options!.map((o) => o.key)
     const send = (n: number) =>

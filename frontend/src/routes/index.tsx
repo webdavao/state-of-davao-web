@@ -22,10 +22,6 @@ export const Route = createFileRoute('/')({
   component: LandingPage,
 })
 
-/**
- * The front door: an honest length, who runs it, and what happens to the
- * answers. See the layout rules in the project docs for why this is its own page.
- */
 function LandingPage() {
   const { data: schema, isPending, isFetching, error, refetch } = useSurveySchema(EDITION)
 
@@ -94,12 +90,7 @@ function Bare({ children }: { children: ReactNode }) {
   )
 }
 
-/**
- * A range where a gate hides most of a section, so the AI step does not read as
- * six questions to somebody who will be asked one. Derived rather than written
- * down: this number sits next to the stated length, and it is the one figure on
- * the page that talks a respondent out of starting.
- */
+/** A range where a `showWhen` gate hides most of a section. */
 function questionCount(section: Section): string {
   const total = section.questions.length
   const always = section.questions.filter((question) => !question.showWhen).length
@@ -110,8 +101,7 @@ function questionCount(section: Section): string {
 function OpenEdition({ schema }: { schema: EditionSchema }) {
   const track = useAnalytics()
 
-  // Gold, not the deep green primary: the CTA has to carry against a hero in
-  // that same green. It also separates "start" from the form's own Next.
+  // Gold, not the deep green primary: the hero is that same green.
   const start = (
     <Button
       asChild
@@ -129,8 +119,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
 
   return (
     <>
-      {/* The hero owns the top edge — no navbar above it. The wordmark sits
-          inside it as brand rather than as chrome. */}
+      {/* The hero owns the top edge; there is no navbar above it. */}
       <section className="relative overflow-hidden bg-hero text-hero-foreground">
         <div className="mx-auto grid w-full max-w-3xl gap-5 px-4 pt-4 pb-8 sm:pt-6 sm:pb-10">
           <div className="flex justify-end">
@@ -138,9 +127,8 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           </div>
 
           <div className="grid gap-6">
-            {/* The lockup is the title — it carries the name and the edition,
-                so setting both as type as well would say it twice. The h1 is
-                real: screen readers get the alt as its text. */}
+            {/* The lockup is the title; the h1 is real, and screen readers get
+                the alt as its text. */}
             <h1 className="relative isolate w-fit">
               <img
                 src="/brand/rays.png"
@@ -177,10 +165,8 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
             </p>
           ))}
 
-          {/* Directly under "community-run", which is the sentence that raises
-              "run by whom?". Who is asking measurably affects whether people
-              answer, so the credit belongs where the question occurs rather
-              than only in the footer. */}
+          {/* Directly under "community-run", the sentence that raises "run by
+              whom?". */}
           <div className="mt-2 flex items-center gap-3">
             <span className="text-sm text-muted-foreground">{CREDIT.lead}</span>
             <a
@@ -207,7 +193,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
                 <div className="relative">
                   {index > 0 && <Rail className="top-0 h-[0.8125rem]" />}
                   {/* -bottom-5: this column is a grid item, so bottom-0 stops
-                      above the li's pb-5 and breaks the rail between nodes. */}
+                      above the li's pb-5 and breaks the rail. */}
                   {index < schema.sections.length - 1 && (
                     <Rail className="top-[0.8125rem] -bottom-5" />
                   )}
@@ -240,7 +226,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
             Before you start
           </h2>
           {/* content-start, or the shorter card's rows stretch to the taller
-              one and its body floats away from its title. */}
+              one. */}
           <dl className="grid gap-5 sm:grid-cols-2">
             {LANDING.promises.map((promise) => (
               <div key={promise.title} className="grid content-start gap-1.5">
@@ -251,8 +237,7 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           </dl>
         </section>
 
-        {/* Repeated, so acting on the promises above is not a scroll back up.
-            Share sits beside it for the reader who is not going to answer. */}
+        {/* Repeated, so acting on the promises above is not a scroll back up. */}
         <div className="flex flex-wrap items-center gap-4 border-t pt-8">
           {start}
           <ShareDialog title={schema.title} surface="landing">

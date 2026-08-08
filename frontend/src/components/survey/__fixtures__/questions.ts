@@ -1,10 +1,7 @@
 import type { EditionSchema, Question } from '@/lib/survey-schema'
 
-// Sample questions for Storybook, one per type. Kept close to the real 2026
-// wording so stories show realistic label lengths and option counts — a matrix
-// with two short rows would not reveal the layout problems a six-row one does.
-//
-// Only stories import this; it never reaches the app bundle.
+// One per type, kept close to the real 2026 wording so stories show realistic
+// label lengths and option counts. Only stories import this.
 
 export const singleChoice: Question = {
   key: 'experience_years',
@@ -73,7 +70,7 @@ export const shuffledMultiChoice: Question = {
   ],
 }
 
-/** Every point labelled, which is how both live scales are configured. */
+/** Every point labelled, as both live scales are. */
 export const labelledScale: Question = {
   key: 'community_health_rating',
   type: 'scale',

@@ -1,6 +1,5 @@
-// Inlined because lucide dropped its brand icons, and a hosted icon set would
-// carry the visitor's IP to a third party for a handful of glyphs — the
-// trade-off the self-hosted fonts avoid. Paths from Simple Icons (CC0).
+// Inlined: lucide dropped its brand icons, and a hosted icon set would carry
+// the visitor's IP to a third party. Paths from Simple Icons (CC0).
 
 function Mark({ className, d }: { className?: string; d: string }) {
   return (

@@ -8,23 +8,16 @@ import type {
   SubmitResult,
 } from './survey-schema'
 
-// "/" means same origin, which is what both deployments look like: in dev Vite
-// proxies /api to PocketBase, and in production PocketBase serves the built app
-// itself. Override for a separately hosted backend.
-//
-// It must be "/" and not "": the SDK only treats a base URL as origin-relative
-// when it starts with a slash. Given "" it appends window.location.pathname
-// instead, so a request from /survey goes to /survey/api/... — which the SPA
-// fallback answers with index.html, and the app decides the edition is not
-// open. Harmless while every page lived at /, and invisible until one did not.
+// Must be "/" and not "": the SDK treats a base URL as origin-relative only
+// when it starts with a slash. Given "" it appends window.location.pathname, so
+// a request from /survey goes to /survey/api/... and the SPA fallback answers
+// with index.html.
 export const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL || '/')
 
 /**
- * A failed submission, with the backend's per-question reasons unwrapped.
- *
- * PocketBase nests them as `data: { <question_key>: { code, message } }`; the
- * codes are stable and the messages are not, so callers should switch on
- * `fieldErrors` keys rather than parse prose.
+ * PocketBase nests per-question reasons as `data: { <key>: { code, message } }`.
+ * The codes are stable and the messages are not, so switch on `fieldErrors`
+ * keys rather than parsing prose.
  */
 export class SurveySubmitError extends Error {
   readonly fieldErrors: FieldErrors

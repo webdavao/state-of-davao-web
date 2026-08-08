@@ -10,8 +10,7 @@ import {
 } from './survey-resolver'
 import type { EditionSchema, Question } from './survey-schema'
 
-// The resolver holds no rules of its own — it converts the schema into
-// something react-hook-form can call. These tests pin that contract.
+// The resolver holds no rules of its own. These pin that contract.
 
 const q = (over: Partial<Question> & Pick<Question, 'key' | 'type'>): Question => ({
   title: over.key,
@@ -96,8 +95,7 @@ describe('createSectionResolver', () => {
   })
 
   it('ignores questions from other sections', async () => {
-    // Validating everything would surface problems on steps the respondent has
-    // not reached yet.
+    // Validating everything would surface problems on steps not yet reached.
     const resolve = createSectionResolver(schema.sections[1])
     const result = await resolve({}, undefined, { fields: {}, shouldUseNativeValidation: false })
     expect(result.errors).not.toHaveProperty('consent')
