@@ -6,7 +6,6 @@ import { DatabaseSync } from 'node:sqlite'
 
 export const TESTS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const REPO = resolve(TESTS_DIR, '..')
-/** Everything a run creates, all of it disposable. */
 export const WORK = join(TESTS_DIR, '.work')
 
 export const EDITION = process.env.TEST_EDITION ?? '2026'
@@ -24,7 +23,7 @@ export const WORK_BACKEND = join(WORK, 'backend')
 export const WORK_DATA = join(WORK, 'pb_data')
 export const DB_PATH = join(WORK_DATA, 'data.db')
 
-/** The version the image is pinned to, so tests exercise what actually ships. */
+/** Read from the Dockerfile, so tests exercise what actually ships. */
 export function pinnedPocketBaseVersion(): string {
   const dockerfile = readFileSync(join(REPO, 'backend/Dockerfile'), 'utf8')
   const match = dockerfile.match(/ARG PB_VERSION=([\d.]+)/)
@@ -60,10 +59,8 @@ export function ensurePocketBase(): string {
 }
 
 /**
- * Prepares a throwaway copy of backend/ with the edition opened.
- *
- * A copy, because opening the edition means editing the schema, and the real
- * one has to stay in whatever state the repo holds it — normally "draft".
+ * A copy, because opening the edition means editing the schema and the real one
+ * has to stay in whatever state the repo holds it.
  */
 export function prepareBackend(): void {
   rmSync(WORK_BACKEND, { recursive: true, force: true })

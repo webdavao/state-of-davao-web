@@ -16,18 +16,12 @@ import { useAnalytics } from '@/hooks/use-analytics'
 import { BADGE_CLAIM_URL, BADGE_FILENAME, BADGE_IMAGE } from '@/lib/badge'
 import { EDITION } from '@/lib/edition'
 
-// Davi's own blue, so the action looks like the thing it hands off to. A brand
-// that is not this one cannot come from the tokens, the same way the share
-// panel carries each destination's hex.
+// Davi's own blue. A brand that is not this one cannot come from the tokens.
 const DAVI_BLUE = 'bg-[#1E58A4] text-white hover:bg-[#154B91]'
 
 /**
- * The badge, behind a trigger. The child is the trigger, so the caller decides
- * how loud it is.
- *
- * What is previewed is the downloadable artwork rather than a Davi-side
- * rendering: both actions lead to the same image, and only one of them can be
- * shown before it is claimed.
+ * The badge, behind a trigger. The child is the trigger. Previews the
+ * downloadable artwork: a Davi-side rendering does not exist until claimed.
  */
 export function BadgeDialog({
   children,

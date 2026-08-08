@@ -1,7 +1,7 @@
 import type { AnalyticsProvider } from './events'
 
-// Firebase adapter. Imported dynamically by initAnalytics(), so nothing here
-// reaches the bundle of a build that has no Firebase config.
+// Imported dynamically by initAnalytics(), so nothing here reaches the bundle
+// of a build with no Firebase config.
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -26,16 +26,13 @@ export async function createFirebaseProvider(): Promise<AnalyticsProvider | null
     import('firebase/analytics'),
   ])
 
-  // Blocked by an extension, an unsupported browser, or a device with cookies
-  // disabled. All are ordinary, none should surface to the respondent.
+  // Blocked by an extension, an unsupported browser, or cookies disabled.
   if (!(await analyticsModule.isSupported())) return null
 
   const app = getApps()[0] ?? initializeApp(config)
   const analytics = analyticsModule.getAnalytics(app)
 
-  // No setUserId and no setUserProperties anywhere in this file, on purpose:
-  // the survey is anonymous, so nothing may associate events with a person
-  // beyond the pseudonymous client id Firebase manages itself.
+  // No setUserId and no setUserProperties anywhere in this file, on purpose.
   return {
     track(name, params) {
       analyticsModule.logEvent(analytics, name, params)

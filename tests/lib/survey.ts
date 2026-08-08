@@ -2,12 +2,8 @@ import type { Page } from '@playwright/test'
 
 import { BACKEND_URL, EDITION, openDb } from './backend'
 
-/**
- * Driving helpers shared by the browser specs.
- *
- * Every suite fills the form the same way, so a schema change that alters how a
- * type is answered gets fixed in one place.
- */
+// Shared by the browser specs, so a schema change that alters how a type is
+// answered gets fixed in one place.
 
 export interface Question {
   key: string
@@ -51,15 +47,12 @@ export function selectionCount(q: Question): number {
   return Math.min(want, q.options?.length ?? 0)
 }
 
-/** The form. `/` is the landing page that leads to it. */
 export const SURVEY_PATH = '/survey'
 
 /**
- * Opens the survey and waits until it has actually rendered.
- *
- * The schema is fetched after load, and `fillSection` uses `count()` to detect
- * conditional questions — which does not auto-wait. Without this the fill runs
- * against an empty page and silently skips every question.
+ * Waits until the form has rendered. The schema is fetched after load and
+ * `fillSection` uses `count()`, which does not auto-wait, so without this the
+ * fill runs against an empty page and silently skips every question.
  */
 export async function gotoSurvey(page: Page, schema: Schema) {
   await page.goto(SURVEY_PATH)
@@ -68,19 +61,14 @@ export async function gotoSurvey(page: Page, schema: Schema) {
     .waitFor({ state: 'visible', timeout: 15_000 })
 }
 
-/**
- * The message under a question that failed validation. Scoped by id, not
- * matched by text: a failed step prints the same sentence in the summary too.
- */
+/** Scoped by id: a failed step prints the same sentence in the summary too. */
 export function questionError(page: Page, key: string) {
   return page.locator(`#${key}-error`)
 }
 
 /**
- * The summary at the top of a failed step. Matched on both forms of its
- * heading: it says "One answer needs attention" for a single problem and
- * "N answers need attention" for more, and matching only the singular meant
- * the helper silently stopped finding it the first time a step had two.
+ * Matched on both forms of the heading: "One answer needs attention" for a
+ * single problem, "N answers need attention" for more.
  */
 export function errorSummary(page: Page) {
   return page.getByRole('alert').filter({ hasText: /needs? attention/ })
@@ -97,10 +85,9 @@ export async function fillSection(page: Page, section: Section, opts: FillOption
 
   for (const q of section.questions) {
     const scope = page.locator(`#q-${q.key}`)
-    // A conditional question only exists once its trigger is answered. They
-    // always follow their trigger, so filling in order reveals them — but the
-    // render is a round trip behind and count() does not auto-wait, so one
-    // gate revealing several questions would otherwise skip them all.
+    // Conditional questions always follow their trigger, so filling in order
+    // reveals them. The render is a round trip behind and count() does not
+    // auto-wait, hence the re-read each pass.
     if (q.showWhen) await scope.waitFor({ state: 'attached', timeout: 2000 }).catch(() => {})
     if ((await scope.count()) === 0) continue
 
@@ -110,7 +97,6 @@ export async function fillSection(page: Page, section: Section, opts: FillOption
       const want = selectionCount(q)
       for (let i = 0; i < want; i++) await scope.getByRole('checkbox').nth(i).check()
     }
-    // A scale is a radio group, not a row of toggle buttons.
     else if (q.type === 'scale') await scope.getByRole('radio').first().check()
     else if (q.type === 'matrix') {
       for (const row of q.rows ?? []) {
@@ -122,9 +108,7 @@ export async function fillSection(page: Page, section: Section, opts: FillOption
 }
 
 /**
- * Clicks Next, or Submit on the final step.
- *
- * Waits for the step counter to move rather than for a fixed delay, so a step
+ * Waits for the step counter to move rather than a fixed delay, so a step
  * blocked by validation fails here instead of somewhere further along.
  */
 export async function advance(

@@ -4,8 +4,8 @@ import { isVisible, pruneHidden, validateQuestion, validateSection } from './ans
 import { otherAnswerKey } from './survey-schema'
 import type { EditionSchema, Question, Section } from './survey-schema'
 
-// The rules here are the client half of a pair — backend/pb_hooks/lib/survey.js
-// is the other. These tests pin the behaviour that has to match.
+// The client half of a pair with backend/pb_hooks/lib/survey.js. These pin the
+// behaviour that has to match.
 
 const q = (over: Partial<Question> & Pick<Question, 'key' | 'type'>): Question => ({
   title: over.key,
@@ -43,7 +43,7 @@ describe('required vs optional', () => {
   })
 
   it('rejects blank consent regardless of the required flag', () => {
-    // Enforced by role so a stray schema edit cannot switch the gate off.
+    // By role, so a stray schema edit cannot switch the gate off.
     const consent = q({ key: 'consent', type: 'boolean', role: 'consent', required: false })
     expect(validateQuestion(consent, undefined)).toMatch(/consent/i)
     expect(validateQuestion(consent, false)).toMatch(/consent/i)
@@ -142,8 +142,7 @@ describe('other value types', () => {
   })
 
   it('defers a question type this build cannot render', () => {
-    // The schema is fetched at runtime and can name a newer type; blocking on
-    // it would trap the respondent on a question with no control.
+    // Blocking on a type with no control would trap the respondent.
     const future = { ...q({ key: 'ranked', type: 'ranking' as never }), required: true }
     expect(validateQuestion(future, undefined)).toBeNull()
   })
@@ -182,9 +181,7 @@ describe('visibility', () => {
   })
 
   it('shows a notEquals question until the gate rules it out', () => {
-    // The asymmetry is the point: an unanswered gate hides an `equals` branch
-    // and shows a `notEquals` one, so withdrawing a question from the few it
-    // cannot apply to does not also withdraw it from everyone who skipped.
+    // An unanswered gate hides an `equals` branch and shows a `notEquals` one.
     const unless = q({
       key: 'job_satisfaction',
       type: 'scale',
@@ -228,8 +225,7 @@ describe('pruneHidden', () => {
   } as EditionSchema
 
   it('drops answers to questions that stopped applying', () => {
-    // The server rejects answers to questions it did not ask, so a stale
-    // follow-up has to be removed rather than sent.
+    // The server rejects answers to questions it did not ask.
     const out = pruneHidden(schema, { pwa_built: 'no', pwa_features: ['manifest'] })
     expect(out).toEqual({ pwa_built: 'no' })
   })

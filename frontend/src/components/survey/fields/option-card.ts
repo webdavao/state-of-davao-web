@@ -1,13 +1,5 @@
-/**
- * The selectable-option surface, shared by every field that has options.
- *
- * One definition rather than four copies of the same class string: these sit
- * next to each other on the same step, so a difference between them reads as a
- * different kind of control rather than as a styling slip.
- *
- * Selection doubles the border with a ring instead of thickening it, which
- * would reflow the label by a pixel on every click.
- */
+// Selection rings rather than thickens the border, which would reflow the
+// label by a pixel on every click.
 const BASE =
   'flex items-start gap-3 rounded-md border border-input bg-card p-3 font-normal transition-colors'
 
@@ -19,5 +11,5 @@ export const OPTION_CARD = `${BASE} ${SELECTABLE} has-[[data-state=checked]]:bor
 /** The matrix, which uses real radios so the whole cell can be the target. */
 export const OPTION_CARD_NATIVE = `${BASE} ${SELECTABLE} has-[:checked]:border-primary has-[:checked]:bg-accent has-[:checked]:ring-1 has-[:checked]:ring-primary`
 
-/** Past a `maxSelect` cap: still legible, visibly not clickable. */
+/** Past a `maxSelect` cap. */
 export const OPTION_CARD_DISABLED = `${BASE} cursor-not-allowed opacity-50`

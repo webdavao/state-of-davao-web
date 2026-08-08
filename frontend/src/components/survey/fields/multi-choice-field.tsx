@@ -9,7 +9,7 @@ import { shouldColumnise } from './option-layout'
 import { presentedOptions } from './option-order'
 import type { FieldProps } from './types'
 
-/** "3 of 3 selected" style hint, or null when the question has no bounds. */
+/** Null when the question has no bounds. */
 function selectionHint(min: number | undefined, max: number | undefined, count: number) {
   if (min && max && min === max) return `Choose exactly ${max}. ${count} selected.`
   if (max) return `${count} of ${max} selected.`
@@ -37,7 +37,7 @@ export function MultiChoiceField({
   const toggle = (key: string, checked: boolean) => {
     const next = checked ? [...selected, key] : selected.filter((k) => k !== key)
     onChange(next.length ? next : undefined)
-    // Unticking "Other" drops its text, so a stale value cannot be submitted.
+    // A stale write-in must not be submitted against a different choice.
     if (key === OTHER_OPTION_KEY && !checked) onOtherChange?.(undefined)
   }
 
@@ -48,8 +48,8 @@ export function MultiChoiceField({
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
     >
-      {/* Live: at the cap this is the only explanation for why the remaining
-          options stopped responding. */}
+      {/* Live: at the cap this is the only explanation for why the rest
+          stopped responding. */}
       {hint && (
         <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
           {hint}
@@ -59,8 +59,6 @@ export function MultiChoiceField({
       <div className={cn('grid gap-2', columns && 'sm:grid-cols-2')}>
         {options.map((option) => {
           const checked = selected.includes(option.key)
-          // Blocking further ticks communicates the cap better than rejecting the
-          // whole step after the fact.
           const disabled = !checked && atLimit
           return (
             <Label

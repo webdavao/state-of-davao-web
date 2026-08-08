@@ -1,13 +1,7 @@
-// Mirrors backend/schema/<edition>.json. The backend serves this verbatim, so
-// these types are the contract between the two.
+// Mirrors backend/schema/<edition>.json, which the backend serves verbatim.
 
-/**
- * Every question type this build understands.
- *
- * The union is derived from the array so the field registry and the validator
- * cannot drift apart, and so a type can be checked at runtime — the schema is
- * data fetched from the server and may name a type added after this build.
- */
+// Derived from the array rather than declared, so a type served by a newer
+// backend can be checked at runtime.
 export const QUESTION_TYPES = [
   'single_choice',
   'multi_choice',
@@ -32,13 +26,7 @@ export type EditionStatus = 'draft' | 'open' | 'closed'
 export interface Option {
   key: string
   label: string
-  /**
-   * Holds this option at the end of a shuffled list.
-   *
-   * For escapes — "none of these", "I am not currently working". Shuffled into
-   * the middle they read as ordinary options, and a respondent scanning for
-   * their answer trips over the way out. No effect without `shuffle`.
-   */
+  /** Holds this option at the end of a shuffled list. No effect without `shuffle`. */
   pin?: boolean
 }
 
@@ -53,22 +41,14 @@ export interface Scale {
   max: number
   minLabel?: string
   maxLabel?: string
-  /**
-   * One label per point, in order. Fully labelled scales measure better than
-   * endpoint-labelled ones, because otherwise every respondent invents their
-   * own meaning for the middle. `minLabel`/`maxLabel` remain the fallback for
-   * a client that predates this field.
-   */
+  /** One label per point, in order. `minLabel`/`maxLabel` are the fallback. */
   labels?: string[]
 }
 
 /**
- * When a question is asked. Set `equals` or `notEquals`, not both.
- *
- * The two differ on an unanswered gate: `equals` hides (nothing has matched
- * yet), `notEquals` shows (nothing has ruled it out). So gate an add-on branch
- * with `equals`, and use `notEquals` to withdraw a question from the few people
- * it cannot apply to without also withdrawing it from everyone who skipped.
+ * Set `equals` or `notEquals`, not both. They differ on an unanswered gate:
+ * `equals` hides (nothing has matched yet), `notEquals` shows (nothing has
+ * ruled it out).
  */
 export interface ShowWhen {
   question: string
@@ -78,20 +58,12 @@ export interface ShowWhen {
   notEquals?: string | string[]
 }
 
-/**
- * Reserved option key for a write-in answer.
- *
- * A question with `allowOther` accepts this key alongside its real options, and
- * the text the respondent typed travels as a sibling payload entry — see
- * `otherAnswerKey`. No schema may define an option with this key.
- */
+/** Reserved: no schema may define an option with this key. */
 export const OTHER_OPTION_KEY = 'other'
 
 /**
- * Payload key carrying the write-in text, e.g. `languages__other`.
- *
- * Joined with `__` rather than `.` because react-hook-form reads a dot as a
- * nested path — `languages.other` written onto an array answer is dropped.
+ * Payload key carrying the write-in text, e.g. `languages__other`. Joined with
+ * `__` rather than `.`, which react-hook-form reads as a nested path.
  */
 export function otherAnswerKey(questionKey: string): string {
   return `${questionKey}__${OTHER_OPTION_KEY}`
@@ -118,12 +90,8 @@ export interface Question {
   /** Label for the write-in option. Defaults to "Other". */
   otherLabel?: string
   /**
-   * Presents the options (or, on a matrix, the rows) in a per-respondent random
-   * order, holding `pin`ned options and the write-in at the end.
-   *
-   * Only ever set on an unordered list. Shuffling salary bands, experience or a
-   * frequency scale destroys the ordering that makes them readable, and matrix
-   * *columns* are such a scale — they are never shuffled.
+   * Per-respondent random order for the options, or a matrix's rows, holding
+   * `pin`ned options and the write-in at the end. Unordered lists only.
    */
   shuffle?: boolean
   showWhen?: ShowWhen

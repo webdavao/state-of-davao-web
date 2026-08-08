@@ -15,13 +15,7 @@ type SubmitOutcome = 'accepts' | 'rejects' | 'fails'
 /** Whether the browser already holds a part-finished response. */
 type DraftState = 'none' | 'saved'
 
-/**
- * Answers the submit call so the whole flow runs with no backend.
- *
- * Stubbing fetch keeps this dependency-free; the PocketBase SDK goes through
- * fetch for every request, so intercepting it covers the client without the
- * story knowing anything about the SDK.
- */
+/** The PocketBase SDK goes through fetch, so stubbing it covers the client. */
 function useStubbedSubmit(outcome: SubmitOutcome) {
   useEffect(() => {
     const real = window.fetch
@@ -37,8 +31,8 @@ function useStubbedSubmit(outcome: SubmitOutcome) {
           JSON.stringify({
             status: 400,
             message: 'The submission did not validate.',
-            // Deliberately a step-one question: the form should jump back to
-            // the section that owns it rather than reporting it where you are.
+            // A step-one question, so the form has to jump back to the section
+            // that owns it.
             data: { consent: { code: 'validation_consent_required', message: 'Consent is required.' } },
           }),
           { status: 400, headers: { 'Content-Type': 'application/json' } },
@@ -68,7 +62,7 @@ interface HarnessProps {
 /**
  * Storybook shares one origin across stories, so a draft written by one would
  * greet the next with a resume prompt. The useState initialiser runs in the
- * parent's render — the last moment before SurveyForm reads storage.
+ * parent's render, the last moment before SurveyForm reads storage.
  */
 function useSeededDraft(schema: EditionSchema, state: DraftState) {
   useState(() => {
@@ -91,10 +85,7 @@ interface CapturedEvent {
   params: Record<string, unknown>
 }
 
-/**
- * Swaps in a provider that records instead of sending, so the funnel is visible
- * while working on the form. Nothing reaches Firebase from Storybook.
- */
+/** Records instead of sending: nothing reaches Firebase from Storybook. */
 function useCapturedAnalytics() {
   const [events, setEvents] = useState<CapturedEvent[]>([])
 
@@ -112,12 +103,10 @@ function Harness({ schema, outcome, initialStep, draft }: HarnessProps) {
   useSeededDraft(schema, draft)
   useStubbedSubmit(outcome)
   const events = useCapturedAnalytics()
-  // The real app keeps this in the URL; a story holds it locally so the
-  // Storybook frame is not navigating.
+  // The real app keeps this in the URL; a story holds it locally.
   const [step, setStep] = useState(initialStep)
 
-  // The header is where the progress indicator lives, so a story without it
-  // would be missing half of what it is showing.
+  // The header is where the progress indicator lives.
   return (
     <SurveyChromeProvider>
       <div className="-mx-6 -mt-6 mb-6">
@@ -172,11 +161,8 @@ export const Default: Story = {}
 export const LastStep: Story = { args: { initialStep: 2 } }
 
 /**
- * The server rejects a question from step one.
- *
- * The form maps per-question errors back to the section that owns them and
- * jumps there, rather than showing the problem on whichever step you happened
- * to submit from.
+ * The server rejects a question from step one. The form maps per-question
+ * errors back to the section that owns them and jumps there.
  */
 export const ServerRejects: Story = { args: { outcome: 'rejects', initialStep: 2 } }
 

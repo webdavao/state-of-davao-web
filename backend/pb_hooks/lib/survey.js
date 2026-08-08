@@ -1,20 +1,13 @@
 /// <reference path="../../pb_data/types.d.ts" />
 
-// Shared survey logic.
+// A PocketBase route handler runs in its own isolated runtime and cannot close
+// over the hook file's scope, so shared code lives here and is require()d
+// *inside* each handler. See CLAUDE.md.
 //
-// PocketBase runs each route handler in its own isolated JS runtime, so a
-// handler cannot close over anything defined at the top of the hook file. All
-// shared code therefore lives here and is pulled in with require() *inside*
-// each handler. require() caches per runtime, so this module is parsed once per
-// pooled VM rather than once per request. See CLAUDE.md.
-//
-// The schema files are not cached with it: loadEdition reads from disk on every
-// call, so an edit goes live without a restart. Hence the revision snapshot is
-// taken on submit rather than at boot.
+// loadEdition reads from disk on every call, so a schema edit goes live without
+// a restart. Hence the revision snapshot is taken on submit rather than at boot.
 
 const SCHEMA_DIR = `${__hooks}/../schema`;
-
-// --- schema loading -------------------------------------------------------
 
 function loadEdition(code) {
   if (!/^[A-Za-z0-9._-]+$/.test(code || '')) return null; // no path traversal
@@ -50,11 +43,7 @@ function allQuestions(edition) {
   return out;
 }
 
-// --- revisions ------------------------------------------------------------
-
-// JSON with object keys sorted, so the hash tracks what the file says rather
-// than how it is laid out: reordering keys or reindenting is not a new
-// revision, and any change to a question, option, row or word is.
+// Object keys sorted, so reindenting or reordering is not a new revision.
 function canonicalJson(value) {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
@@ -63,17 +52,14 @@ function canonicalJson(value) {
 }
 
 /**
- * Identifies the instrument a respondent actually saw.
- *
- * `version` in the schema file cannot: it is hand-typed, and 2026 ran one
- * `version` across question and option changes. Returns { hash, json } — json
- * is exactly what was hashed, which is what makes a snapshot verifiable.
+ * Identifies the instrument a respondent actually saw, which `version` cannot:
+ * it is hand-typed. Returns { hash, json }, json being exactly what was hashed.
  */
 function revisionOf(edition) {
   const instrument = {};
   for (const key of Object.keys(edition)) {
-    // `status` is deployment state, not the instrument: draft -> open -> closed
-    // must not read as three revisions.
+    // Deployment state, not the instrument: draft -> open -> closed is not
+    // three revisions.
     if (key !== 'status') instrument[key] = edition[key];
   }
   const json = canonicalJson(instrument);
@@ -92,8 +78,6 @@ function findSnapshot(code, hash) {
   }
 }
 
-// Archives the instrument the first time a response is recorded against it, so
-// every schema_hash on a response resolves to the questions it was asked from.
 // Written before the response rather than with it: a lost race here is
 // recoverable, a lost response is not.
 function ensureSnapshot(edition, revision) {
@@ -107,25 +91,18 @@ function ensureSnapshot(edition, revision) {
   try {
     $app.save(record);
   } catch (err) {
-    // Two first-submits of a revision race on the unique index. Whichever loses
-    // only needs the row to exist, not to have written it.
+    // Lost a race on the unique index; the row existing is all that matters.
     if (!findSnapshot(edition.edition, revision.hash)) throw err;
   }
 }
-
-// --- validation -----------------------------------------------------------
 
 function matchesGate(value, target) {
   const targets = Array.isArray(target) ? target : [target];
   return typeof value === 'string' && targets.indexOf(value) !== -1;
 }
 
-// A question is asked only when its showWhen condition holds. Skipped questions
-// are never required and must not carry an answer.
-//
-// `equals` and `notEquals` differ on an unanswered gate: equals hides (nothing
-// has matched), notEquals shows (nothing has ruled it out). Mirrors
-// frontend/src/lib/answers.ts.
+// Asymmetric on an unanswered gate: equals hides (nothing has matched),
+// notEquals shows (nothing has ruled it out). Mirrors frontend/src/lib/answers.ts.
 function isVisible(question, answers) {
   const when = question.showWhen;
   if (!when) return true;
@@ -137,25 +114,17 @@ function isVisible(question, answers) {
 
 const isBlank = (v) => v === undefined || v === null || v === '';
 
-// Collected as plain objects and only turned into ValidationError instances at
-// throw time: PocketBase rewrites anything else in an error's data payload into
-// a generic "Invalid value.", which would hide the per-question reason.
+// Only turned into ValidationError instances at throw time: PocketBase rewrites
+// anything else in an error's data payload into a generic "Invalid value.".
 const problem = (code, message) => ({ code: code, message: message });
 
-// Reserved option key for a write-in answer. A schema must not define an option
-// with this key; the guard in buildRows enforces that.
+// Reserved: a schema must not define an option with this key.
 const OTHER_KEY = 'other';
-// Joined with "__" rather than "." because react-hook-form reads a dot as a
-// nested path: "languages.other" onto an array answer is silently dropped.
+// "__" rather than ".", which react-hook-form reads as a nested path.
 const OTHER_SUFFIX = '__other';
 const OTHER_MAX = 200;
 
-/**
- * Validates the free text that accompanies a selected "other".
- *
- * Returns { text } when acceptable, or { error } describing what is wrong.
- * Shared by single_choice and multi_choice so the two cannot drift.
- */
+/** Returns { text } when acceptable, or { error }. */
 function readOtherText(question, answers, selected) {
   const raw = answers[question.key + OTHER_SUFFIX];
   const text = typeof raw === 'string' ? raw.trim() : '';
@@ -182,17 +151,15 @@ function readOtherText(question, answers, selected) {
   return { text: text };
 }
 
-// Turns a payload into flat answer rows, or throws BadRequestError listing the
-// per-question problems. Pure: no database work happens here.
+// Pure: no database work happens here.
 function buildRows(edition, answers) {
   const rows = [];
   const errors = {};
   let email = null;
 
   const questions = allQuestions(edition);
-  // A question with allowOther accepts a second payload entry, "<key>__other",
-  // carrying what the respondent typed. It is a sibling rather than part of the
-  // answer itself so a multi-select stays a plain array of option keys.
+  // The write-in text is a sibling entry rather than part of the answer, so a
+  // multi-select stays a plain array of option keys.
   const known = {};
   for (const q of questions) {
     known[q.key] = true;
@@ -214,10 +181,8 @@ function buildRows(edition, answers) {
     }
 
     if (isBlank(value) || (Array.isArray(value) && value.length === 0)) {
-      // Consent is a gate, not an ordinary question. Enforced by role rather
-      // than by the required flag, so that making the rest of the survey
-      // optional — or a later edit to this edition — cannot switch it off by
-      // accident and let unconsented responses through.
+      // By role, not by the required flag: a stray edit to that flag must not
+      // be able to let an unconsented response through.
       if (question.role === 'consent') {
         errors[key] = problem('validation_consent_required', 'consent is required');
       } else if (question.required) {
@@ -247,7 +212,6 @@ function buildRows(edition, answers) {
           errors[key] = problem('validation_invalid_type', 'expected a boolean');
           break;
         }
-        // Consent must be affirmative, not merely present.
         if (question.role === 'consent' && value !== true) {
           errors[key] = problem('validation_consent_required', 'consent is required');
           break;
@@ -271,8 +235,6 @@ function buildRows(edition, answers) {
           errors[key] = other.error;
           break;
         }
-        // Stored as value_key "other" with the text alongside, so counting by
-        // option still works and the write-ins are readable in one query.
         add(chose ? { value_key: OTHER_KEY, value_text: other.text } : { value_key: value });
         break;
       }
@@ -305,8 +267,7 @@ function buildRows(edition, answers) {
           );
           break;
         }
-        // Only checked when the question was answered at all — the question
-        // itself stays skippable, but a partial answer is not a valid one.
+        // Only once answered: the question itself stays skippable.
         if (question.minSelect && value.length < question.minSelect) {
           errors[key] = problem(
             'validation_too_few_options',
@@ -415,9 +376,7 @@ function buildRows(edition, answers) {
           break;
         }
         const address = value.trim().toLowerCase();
-        // role decides where it lands. The report address is diverted away from
-        // the response entirely (see submitResponse); any other email question
-        // is stored like normal text.
+        // Diverted away from the response entirely; see submitResponse.
         if (question.role === 'report_email') email = address;
         else add({ value_text: address });
         break;
@@ -436,8 +395,6 @@ function buildRows(edition, answers) {
   }
   return { rows: rows, email: email };
 }
-
-// --- persistence ----------------------------------------------------------
 
 function submitResponse(edition, rows, email, source) {
   let responseId = '';
@@ -473,9 +430,8 @@ function submitResponse(edition, rows, email, source) {
     try {
       addSubscriber(edition.edition, email);
     } catch (err) {
-      // The response is already stored. A mailing-list address is worth less
-      // than an answer set, so it is dropped rather than failing the submit.
-      // Logged without the address, since the request log is readable.
+      // The response is already stored, so the address is dropped rather than
+      // failing the submit. Logged without it: the request log is readable.
       $app.logger().error('failed to record a report subscriber', 'edition', edition.edition);
     }
   }
@@ -484,17 +440,12 @@ function submitResponse(edition, rows, email, source) {
 }
 
 /**
- * Records an address for the report mailing list.
- *
- * Written after the response transaction has closed, and with no timestamp of
- * its own: committed as a pair, response and address land milliseconds apart
- * and a nearest-match join re-identifies every subscriber.
- *
- * Row order still follows response order, so this collection must stay out of
- * any export. See backend/README.md.
+ * Written after the response transaction closes and with no timestamp: as a
+ * pair the two rows land milliseconds apart and a nearest-match join
+ * re-identifies every subscriber. Row order still follows response order, so
+ * this collection stays out of any export. See backend/README.md.
  */
 function addSubscriber(code, email) {
-  // Re-submitting a known address is a no-op rather than an error.
   try {
     $app.findFirstRecordByFilter(
       'report_subscribers',

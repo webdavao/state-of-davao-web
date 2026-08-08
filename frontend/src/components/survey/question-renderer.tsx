@@ -23,12 +23,9 @@ interface QuestionRendererProps {
 }
 
 /**
- * The chrome every question shares — position, label, help, answered state,
- * error — plus whichever control its type maps to. A field component only
- * implements the input.
- *
- * The `lead` block is not rendered here: it marks a sub-topic boundary, so
- * `QuestionGroup` renders it once for the run of questions it opens.
+ * The chrome every question shares, plus whichever control its type maps to.
+ * `lead` is not rendered here: `QuestionGroup` renders it once for the run of
+ * questions it opens.
  */
 export function QuestionRenderer({
   question,
@@ -46,12 +43,11 @@ export function QuestionRenderer({
   const helpId = question.help ? `${question.key}-help` : undefined
   const describedBy = [errorId, helpId].filter(Boolean).join(' ') || undefined
   const answered = !isBlank(value)
-  // "1 / 1" is noise: on a one-question step the position is not in doubt.
   const showNumber = number !== undefined && (total ?? 0) > 1
 
   return (
-    // scroll-mt clears the sticky progress bar, which a question jumped to
-    // from the error summary would otherwise land under.
+    // scroll-mt clears the sticky progress bar, under which a question jumped
+    // to from the error summary would otherwise land.
     <div className="grid scroll-mt-28 gap-3" id={`q-${question.key}`}>
       {(showNumber || answered) && (
         <div className="flex items-center justify-between gap-3">
@@ -76,7 +72,7 @@ export function QuestionRenderer({
 
       {!renderer?.ownLabel && (
         <div className="grid gap-1.5">
-          {/* shadcn's Label is a flex row, so the title and its asterisk have to
+          {/* shadcn's Label is a flex row, so the title and its asterisk must
               be one flex item or the asterisk is pushed away on wrapped text. */}
           <Label htmlFor={question.key} className="text-base leading-snug font-medium">
             <span>
@@ -108,7 +104,7 @@ export function QuestionRenderer({
         />
       ) : (
         // The schema is served at runtime and can name a type this build does
-        // not know. Say so plainly rather than crashing the whole step.
+        // not know.
         <Alert variant="destructive">
           <AlertDescription>
             This question can’t be shown in your browser yet. Please refresh, or skip ahead and let

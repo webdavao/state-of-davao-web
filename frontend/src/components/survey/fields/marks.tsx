@@ -2,26 +2,17 @@ import { Checkbox as CheckboxPrimitive, RadioGroup as RadioGroupPrimitive } from
 
 import { cn } from '@/lib/utils'
 
-/**
- * Selection markers, drawn from the brand's own atom: a circle crossed by a
- * bar. It is the globe inside the durian, the barred `b`, and the `o` in
- * Davao, so a ticked answer is the same shape as the logo rather than a
- * generic check.
- *
- * Round for one-of, square for many-of. The atom does not get to override
- * that — the shape is how a respondent knows whether picking a second option
- * will replace the first.
- */
+// The brand atom, a circle crossed by a bar. Round for one-of, square for
+// many-of: shape is how a respondent knows whether a second pick replaces the
+// first, so the motif never overrides it.
 
 const BASE =
   'relative flex shrink-0 items-center justify-center border-2 border-input bg-card transition-colors outline-none ' +
-  // The hit area is the whole option card, but the control still has to take
-  // focus visibly on its own.
+  // The hit area is the whole option card, but the control still takes focus.
   'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ' +
   'disabled:cursor-not-allowed disabled:opacity-50 ' +
   'aria-checked:border-primary aria-checked:bg-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary'
 
-/** Equator and meridian, knocked out of the filled disc. */
 function Globe() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" className="size-full text-primary-foreground">
@@ -36,7 +27,6 @@ function Globe() {
   )
 }
 
-/** The bar alone, for the square control. */
 function Bar() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" className="size-full text-primary-foreground">
@@ -65,10 +55,7 @@ export function BarCheckbox({ className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/**
- * The same disc for the matrix and its native radios, which have to stay real
- * inputs so the whole table cell can be the target.
- */
+/** For the matrix, whose radios stay native so the whole cell is the target. */
 export function nativeGlobeClass(): string {
   return cn(
     'size-[18px] shrink-0 appearance-none rounded-full border-2 border-input bg-card transition-colors',

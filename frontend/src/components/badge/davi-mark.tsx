@@ -1,9 +1,6 @@
 /**
- * The Davi wordmark, single colour so it inherits `currentColor`.
- *
  * Traced from `@davi/ui`'s `DaviLogo` `current` variant. Copied rather than
- * imported: this app does not depend on Davi's package, and a reward link is
- * the only thing the two share.
+ * imported: this app does not depend on Davi's package.
  */
 export function DaviMark({ className }: { className?: string }) {
   return (

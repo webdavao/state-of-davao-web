@@ -17,8 +17,7 @@ const LABELS: Record<Theme, string> = {
   system: 'System',
 }
 
-/** Cycles light -> dark -> system. A menu would be more chrome than one
- *  control in the corner of a survey deserves. */
+/** Cycles light -> dark -> system. */
 export function ThemeToggle({ onDark = false }: { onDark?: boolean }) {
   const { theme, setTheme } = useTheme()
   const Icon = ICONS[theme]

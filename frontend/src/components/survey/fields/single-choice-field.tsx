@@ -31,8 +31,7 @@ export function SingleChoiceField({
         value={selected}
         onValueChange={(next) => {
           onChange(next)
-          // Moving off "Other" drops the text, so a stale value cannot be
-          // submitted alongside a different choice.
+          // A stale write-in must not be submitted against a different choice.
           if (next !== OTHER_OPTION_KEY) onOtherChange?.(undefined)
         }}
         aria-describedby={describedBy}
@@ -55,8 +54,8 @@ export function SingleChoiceField({
         ))}
       </RadioGroup>
 
-      {/* After the list, not nested under its option: in the two-column layout
-          a write-in confined to one cell is half a text box. */}
+      {/* After the list, not under its option: in the two-column layout a
+          write-in confined to one cell is half a text box. */}
       {choseOther && (
         <OtherInput
           id={`${question.key}-other-text`}

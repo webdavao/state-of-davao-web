@@ -14,7 +14,6 @@ function fakeStorage(initial: Record<string, string> = {}) {
   }
 }
 
-/** Every write path a browser can take when storage is unavailable. */
 const throwingStorage: StorageLike = {
   getItem() {
     throw new Error('blocked')

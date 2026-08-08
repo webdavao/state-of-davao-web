@@ -1,5 +1,5 @@
-// Light / dark / system, persisted per device. Storage access fails soft
-// throughout — a theme is not worth breaking the survey over.
+// Storage access fails soft throughout: a theme is not worth breaking the
+// survey over.
 
 export const THEMES = ['light', 'dark', 'system'] as const
 
@@ -39,7 +39,7 @@ export function resolveTheme(theme: Theme): 'light' | 'dark' {
 /**
  * The class goes on `<html>`: the variant is `&:is(.dark *)`, so it has to sit
  * on an ancestor of everything. `index.html` runs the same two lines inline
- * before first paint — keep the two in step.
+ * before first paint; keep them in step.
  */
 export function applyTheme(theme: Theme): 'light' | 'dark' {
   const resolved = resolveTheme(theme)

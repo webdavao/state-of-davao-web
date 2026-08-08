@@ -41,7 +41,7 @@ export const Resume: StoryObj = {
   ),
 }
 
-/** Singular wording, so one problem does not read as generated. */
+/** Singular wording. */
 export const OneError: StoryObj = {
   render: () => (
     <ErrorSummary

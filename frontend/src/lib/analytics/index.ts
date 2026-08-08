@@ -3,10 +3,8 @@ import { toParams } from './events'
 
 export type { AnalyticsEvent, AnalyticsProvider } from './events'
 
-// Analytics for the survey app.
-//
-// Off unless a provider is configured, so the app runs — and every test and
-// Storybook story runs — with no network calls and nothing to opt out of.
+// Off unless a provider is configured, so tests and stories make no network
+// calls.
 
 let provider: AnalyticsProvider | null = null
 let ready = false
@@ -14,11 +12,8 @@ let ready = false
 const pending: AnalyticsEvent[] = []
 
 /**
- * Params may only carry survey structure: keys, counts, durations.
- *
- * Answer content is prose — it has spaces, punctuation and length. Requiring
- * every string to be a short identifier makes leaking an answer fail loudly in
- * development instead of quietly shipping it to a third party.
+ * Answer content is prose: it has spaces, punctuation and length. Requiring
+ * every string param to be a short identifier makes a leak fail loudly in dev.
  */
 const IDENTIFIER = /^[A-Za-z0-9_.:-]{1,64}$/
 
@@ -43,12 +38,7 @@ function doNotTrack(): boolean {
   return dnt === '1' || dnt === 'yes'
 }
 
-/**
- * Installs a provider directly, bypassing env configuration.
- *
- * Used by Storybook to show events in the UI and by the browser tests to assert
- * on the event stream. Pass null to disable.
- */
+/** Bypasses env configuration, for Storybook and the browser tests. */
 export function setAnalyticsProvider(next: AnalyticsProvider | null): void {
   provider = next
   ready = true
@@ -71,8 +61,6 @@ function send(event: AnalyticsEvent): void {
 
   const offender = offendingParam(params)
   if (offender) {
-    // Fail closed: drop it rather than risk shipping answer content, and make
-    // it impossible to miss while developing.
     if (import.meta.env.DEV) {
       throw new Error(
         `Analytics event "${event.name}" carries non-identifier data (${offender}). ` +
@@ -98,12 +86,7 @@ export function track(event: AnalyticsEvent): void {
   send(event)
 }
 
-/**
- * Loads the configured provider, if there is one.
- *
- * Firebase is imported dynamically so its ~100kB stays out of the main bundle
- * and out of builds that never configure it.
- */
+/** Firebase is imported dynamically to keep it out of unconfigured builds. */
 export async function initAnalytics(): Promise<void> {
   if (ready) return
 

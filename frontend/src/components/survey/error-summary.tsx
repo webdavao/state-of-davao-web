@@ -9,10 +9,8 @@ export interface SummarisedError {
 }
 
 /**
- * What needs attention, at the top of the step, with a link to each problem.
- *
- * `attempt` counts rejected submissions, and is the only thing that moves focus
- * here: keying on `errors` fires on every keystroke, since a failed step
+ * `attempt` counts rejected submissions and is the only thing that moves focus
+ * here: keying on `errors` would fire on every keystroke, since a failed step
  * revalidates on change.
  */
 export function ErrorSummary({
@@ -26,7 +24,7 @@ export function ErrorSummary({
   const announced = useRef(attempt)
 
   // Guarded on the counter rather than keyed on it: the errors can land a
-  // render later, when there is still nothing to focus.
+  // render later.
   useEffect(() => {
     if (!errors.length || announced.current === attempt) return
     announced.current = attempt
@@ -56,8 +54,8 @@ export function ErrorSummary({
               href={`#q-${error.key}`}
               className="font-medium text-destructive underline underline-offset-4"
               onClick={(event) => {
-                // A real anchor so it survives without JS, but the default jump
-                // lands the question under the sticky progress bar.
+                // A real anchor so it survives without JS, but the default
+                // jump lands the question under the sticky progress bar.
                 event.preventDefault()
                 const target = document.getElementById(`q-${error.key}`)
                 if (!target) return
