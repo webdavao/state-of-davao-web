@@ -71,6 +71,22 @@ export function prepareBackend(): void {
   const schema = JSON.parse(readFileSync(schemaPath, 'utf8'))
   schema.status = 'open'
   writeFileSync(schemaPath, JSON.stringify(schema, null, 2))
+
+  // The shipped migration still runs; this only relaxes the result. Every
+  // request arrives from one address and the suite submits past the hourly cap,
+  // so left on, whichever tests ran last fail with a 429 that reads as a
+  // regression.
+  writeFileSync(
+    join(WORK_BACKEND, 'pb_migrations', '1999999999_test_no_rate_limit.js'),
+    [
+      'migrate((app) => {',
+      '  const settings = app.settings();',
+      '  settings.rateLimits.enabled = false;',
+      '  app.save(settings);',
+      '});',
+      '',
+    ].join('\n'),
+  )
 }
 
 /** Read-only handle on the PocketBase database, for asserting what was stored. */

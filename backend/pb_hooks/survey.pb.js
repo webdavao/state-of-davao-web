@@ -21,6 +21,14 @@ routerAdd('POST', '/api/survey/submit', (e) => {
   const survey = require(`${__hooks}/lib/survey.js`);
 
   const body = e.requestInfo().body || {};
+
+  // Checked first, so a rejection says nothing about the edition.
+  // See frontend/src/components/survey/honeypot.tsx.
+  if (body.hp && String(body.hp).trim() !== '') {
+    $app.logger().warn('rejected a submission that filled the honeypot');
+    throw new BadRequestError('The submission could not be accepted.');
+  }
+
   const edition = survey.loadEdition(body.edition);
   if (!edition) throw new NotFoundError('Unknown edition.');
   if (edition.status !== 'open') {

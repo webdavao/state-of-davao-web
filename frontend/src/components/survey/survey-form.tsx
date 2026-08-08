@@ -3,6 +3,7 @@ import { Controller, useForm } from 'react-hook-form'
 
 import { Prose } from '@/components/prose'
 import { ErrorSummary, type SummarisedError } from '@/components/survey/error-summary'
+import { Honeypot } from '@/components/survey/honeypot'
 import { QuestionGroup } from '@/components/survey/question-group'
 import { QuestionRenderer } from '@/components/survey/question-renderer'
 import { ResumePrompt } from '@/components/survey/resume-prompt'
@@ -40,6 +41,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const track = useAnalytics()
   const startedAt = useRef(Date.now())
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const honeypotRef = useRef<HTMLInputElement>(null)
   // Suppresses the focus move on arrival, which would skip the header.
   const mounted = useRef(false)
 
@@ -132,7 +134,11 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     }
 
     submit.mutate(
-      { edition: schema.edition, answers: pruneHidden(schema, values) },
+      {
+        edition: schema.edition,
+        answers: pruneHidden(schema, values),
+        hp: honeypotRef.current?.value ?? '',
+      },
       {
         onSuccess: (result) => {
           clearDraft(schema.edition)
@@ -189,6 +195,8 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
 
   return (
     <form onSubmit={form.handleSubmit(onValid, onInvalid)} noValidate className="grid gap-6">
+      <Honeypot inputRef={honeypotRef} />
+
       <header className="grid gap-3">
         <h1
           ref={headingRef}

@@ -326,6 +326,7 @@ needs no mapping layer:
 {
   "edition": "2026",
   "source": "web",
+  "hp": "",                                             // honeypot; see below
   "answers": {
     "consent": true,                                    // boolean
     "experience_years": "3_5",                          // single_choice
@@ -359,6 +360,46 @@ only askable when `pwa_built` is `yes`.
 Only `consent` and `heard_about` are required. `consent` is enforced by its
 `role` rather than by the `required` flag, so a stray schema edit cannot let an
 unconsented response through.
+
+## Abuse controls
+
+Two, both in `pb_migrations/1786147200_rate_limit_submissions.js` and
+`pb_hooks/survey.pb.js`.
+
+**Rate limiting**, 30 submits per hour per IP. The number is loose on purpose:
+carrier CGNAT and a single meetup's wifi put many genuine respondents behind one
+address, and blocking them is invisible and biased towards exactly the people
+the survey wants. Counters live in memory and no address is written, so this
+does not weaken the anonymity rules above.
+
+It only works with `trustedProxy.headers`, which the same migration sets to
+`CF-Connecting-IP`. Without it every request carries Cloudflare's address, one
+bucket holds all traffic, and 30/hour throttles the whole survey. Traffic
+reaching the origin directly — the Railway-generated domain, bypassing
+Cloudflare — has no such header and falls back to the connecting address, so
+that hostname is one shared bucket. Keep it out of circulation.
+
+Three PocketBase behaviours are worth knowing before changing the rules:
+
+- **One rule applies per request**, the first that matches, so a burst window
+  and an hourly window cannot both cover a path.
+- **Only labels ending in `/` are prefix rules**, and they are tried in list
+  order rather than by specificity. Exact labels are matched first regardless of
+  position, which is why the submit rule carries no trailing slash.
+- **Superusers skip the limiter entirely.** Testing from a browser logged into
+  `/_/` shows no limiting and reads as broken config.
+
+**A honeypot**, sent as `hp` beside `answers`. Anything non-empty is rejected
+with a 400 before the edition is even loaded, and logged without request data.
+It is not a schema question, because a schema question would be rendered,
+counted towards progress and stored. The field is off-screen, `aria-hidden` and
+out of the tab order, so a respondent cannot fill it by hand, by keyboard or by
+screen reader.
+
+Neither stops a determined actor, and duplicate detection is not available at
+all: any per-person token is an identifier. Detection at analysis time is the
+control that survives — `responses.created` makes an arrival burst visible, but
+only before `tools/export.mjs` strips the timestamps.
 
 ## Running it
 
@@ -424,7 +465,6 @@ that it happened; the freeze rule in CLAUDE.md covers when it is a good idea.
   pre-aggregated counts would be the next step, and should serve counts only —
   never raw rows, which are re-identifiable in combination. The small-cell rule
   in `tools/lib/aggregate.mjs` is what it would need to enforce.
-- **Abuse controls.** There is no rate limiting or duplicate-submission
-  detection. Anonymity rules out the usual per-user checks, so this is a real
-  trade-off to decide deliberately: PocketBase's built-in rate limiter keyed on
-  IP is the least-identifying option, since it never stores the address.
+- **A burst check over `responses.created`**, run before an export destroys the
+  timestamps. Rate limiting and the honeypot are speed bumps; on an anonymous
+  open endpoint, detection after the fact is what actually holds.

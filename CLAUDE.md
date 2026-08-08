@@ -75,6 +75,12 @@ union in `frontend/src/lib/analytics/events.ts` is closed for that reason, and
 dev). Firebase itself still receives an IP and sets a client id; the trade-off
 is written up in `frontend/README.md`.
 
+**The honeypot is not a question, and must never become one.** It travels as
+`hp` beside `answers`, because anything in the schema is rendered, counted
+towards progress and stored as an answer. Rate limiting is its other half:
+both are in `backend/README.md`, along with the PocketBase rule-matching traps
+and why the limiter is useless without `trustedProxy.headers`.
+
 **The schema is hand-authored.** Nothing generates `backend/schema/*.json`, so
 edit it directly and keep it readable. Prose fields (`description`, `note`,
 `help`, `lead.body`, `closing.body`) are markdown. The two special questions are

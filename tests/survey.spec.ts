@@ -40,6 +40,23 @@ test('renders the edition and its first step', async ({ page }) => {
   await expect(page.getByText(`Step 1 of ${schema.sections.length}`)).toBeVisible()
 })
 
+test('the honeypot is in the DOM and reachable by no respondent', async ({ page }) => {
+  await page.goto(SURVEY_PATH)
+  await expect(page.getByRole('heading', { name: schema.sections[0].title }).first()).toBeVisible()
+
+  const honeypot = page.locator('#hp-website')
+  await expect(honeypot).toHaveCount(1)
+  await expect(honeypot).toHaveAttribute('tabindex', '-1')
+  await expect(page.getByRole('textbox', { name: 'Website' })).toHaveCount(0)
+
+  // Rendered, so a filler reading the DOM still finds it, but off the page.
+  // `toBeVisible` cannot say this: it means a non-empty box, which an
+  // off-screen element still has.
+  const box = await honeypot.boundingBox()
+  expect(box).not.toBeNull()
+  expect(box!.x + box!.width).toBeLessThan(0)
+})
+
 test('will not advance past consent unanswered', async ({ page }) => {
   await page.goto(SURVEY_PATH)
   await page.getByRole('button', { name: 'Next' }).click()

@@ -149,6 +149,8 @@ export type Answers = Record<string, AnswerValue>
 export interface SubmitPayload {
   edition: string
   source?: string
+  /** The honeypot. Always sent, and empty for anyone who filled the form. */
+  hp?: string
   answers: Answers
 }
 
