@@ -1,14 +1,6 @@
 /// <reference path="../pb_data/types.d.ts" />
 
-// Public survey API.
-//
-//   GET  /api/survey/editions          list editions and their status
-//   GET  /api/survey/schema/{edition}  the questions, for rendering the form
-//   POST /api/survey/submit            validate and store one response
-//
-// Editions are JSON files under backend/schema/ (mounted at /pb/schema in the
-// image), never rows in the database. The collections themselves are
-// superuser-only over REST, so this is the only public write path.
+// The only public write path; the collections are superuser-only over REST.
 //
 // Each handler runs in its own isolated runtime and cannot see anything
 // declared in this file's scope, hence the require() inside every handler.

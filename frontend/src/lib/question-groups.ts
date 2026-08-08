@@ -7,10 +7,7 @@ export interface QuestionGroup {
   questions: Question[]
 }
 
-/**
- * Folds a section's questions into the sub-groups its `lead` blocks mark out.
- * Questions before the first lead form an untitled opening group.
- */
+/** Questions before the first `lead` form an untitled opening group. */
 export function groupByLead(questions: Question[]): QuestionGroup[] {
   const groups: QuestionGroup[] = []
 

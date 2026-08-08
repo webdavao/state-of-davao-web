@@ -3,11 +3,8 @@ import { History } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 /**
- * Offered on return when a part-finished response is in the browser.
- *
- * Asked rather than restored: someone coming back to start fresh, or on a
- * shared machine, should not find the form pre-filled with answers that may not
- * be theirs.
+ * Asked rather than restored: on a shared machine the form must not come back
+ * pre-filled with answers that may not be the reader's.
  */
 export function ResumePrompt({
   answers,
@@ -52,7 +49,6 @@ export function ResumePrompt({
   )
 }
 
-/** Coarse on purpose — the signal is "recent" versus "a while ago". */
 function relativeTime(savedAt: number): string {
   const minutes = Math.round((Date.now() - savedAt) / 60_000)
   if (minutes < 2) return 'a moment ago'

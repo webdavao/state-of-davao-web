@@ -6,16 +6,9 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { useSurveyChrome } from '@/lib/survey-chrome'
 
 /**
- * The form's own chrome: where you are, and the way back out.
- *
- * Only the survey has this. The landing page's hero owns its top edge, where a
- * site nav would be a link to the page you are already on above a title the h1
- * repeats two lines later.
- *
- * The progress block sits inside the bar rather than in a second band under it
- * — two stacked bars cost most of a phone's viewport before a question
- * appears — but it keeps the content width, so it lines up with the questions
- * instead of stretching past them.
+ * The form's own chrome. The progress block sits inside the bar rather than in
+ * a second band under it, but keeps the content width so it lines up with the
+ * questions.
  */
 export function SurveyHeader() {
   const chrome = useSurveyChrome()

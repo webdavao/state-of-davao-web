@@ -34,8 +34,7 @@ const DRAFT_DEBOUNCE_MS = 600
 
 export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const [imageFailed, setImageFailed] = useState(false)
-  // Rejected submissions, client-side and from the server. What the error
-  // summary takes focus on.
+  // Rejected submissions, client-side and from the server.
   const [attempt, setAttempt] = useState(0)
   const submit = useSubmitSurvey()
   const track = useAnalytics()
@@ -49,8 +48,8 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   const section = sections[index]
   const isLast = index === sections.length - 1
 
-  // One form for the whole survey: earlier answers must survive going Back,
-  // and the payload is the union of every step.
+  // One form for the whole survey: answers must survive going Back, and the
+  // payload is the union of every step.
   const form = useForm<Answers>({
     defaultValues: useMemo(() => emptyAnswers(schema), [schema]),
     resolver: useMemo(() => createSectionResolver(section), [section]),
@@ -72,8 +71,6 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     submitted: submit.isSuccess,
   })
 
-  // The header owns the progress indicator, so the form hands it the position
-  // rather than drawing a second band under it.
   usePublishSurveyChrome(
     submit.isSuccess || draft
       ? null
@@ -87,8 +84,8 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
     index,
   })
 
-  // Scrolling says nothing to a screen reader; moving focus is what announces
-  // that the step changed.
+  // Scrolling says nothing to a screen reader; moving focus announces the step
+  // changed.
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true
@@ -193,7 +190,6 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   return (
     <form onSubmit={form.handleSubmit(onValid, onInvalid)} noValidate className="grid gap-6">
       <header className="grid gap-3">
-        {/* The step is the page, so the section title is the h1. */}
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -208,7 +204,6 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
             alt=""
             className="w-full rounded-lg border object-cover"
             loading="lazy"
-            // Rather than a broken-image box in the middle of the consent copy.
             onError={() => setImageFailed(true)}
           />
         )}
@@ -221,7 +216,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
           </Alert>
         )}
 
-        {/* Once for the step, rather than tagging thirty-nine questions. */}
+        {/* Once for the step, rather than tagging every question. */}
         {questions.length > 1 && required === 0 && (
           <p className="text-sm text-muted-foreground">
             Every question here is optional. Skip anything you would rather not answer.
@@ -246,8 +241,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
                   total={questions.length}
                   onChange={(value) => {
                     field.onChange(value)
-                    // Dropping "Other" must drop its text: the server rejects
-                    // text with no choice behind it.
+                    // The server rejects write-in text with no choice behind it.
                     if (!question.allowOther) return
                     const keeps = Array.isArray(value)
                       ? value.includes('other')
@@ -278,8 +272,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
         </Alert>
       )}
 
-      {/* Pinned, so Next is not thirteen questions away on a phone. Opaque for
-          the same reason the progress bar is. */}
+      {/* Pinned, so Next is not thirteen questions away on a phone. */}
       <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-border/60 bg-background px-4 py-3">
         <Button
           type="button"
@@ -298,7 +291,7 @@ export function SurveyForm({ schema, step, onStepChange }: SurveyFormProps) {
   )
 }
 
-/** Field errors as the summary renders them: in question order, not key order. */
+/** In question order, not key order. */
 function summarise(
   questions: Question[],
   errors: Record<string, { message?: string } | undefined>,
@@ -312,10 +305,7 @@ function summarise(
     }))
 }
 
-/**
- * Keeps the stored draft in step with the form, and offers it back on return.
- * Read once on mount, so the prompt cannot appear mid-visit.
- */
+/** Read once on mount, so the prompt cannot appear mid-visit. */
 function useDraft({
   schema,
   answers,
@@ -365,8 +355,8 @@ function useDraft({
       answers: countAnswers(draft.answers),
       step: draft.step,
     })
-    // reset() rather than setValue per field: it also clears leftover dirty
-    // and error state.
+    // reset() rather than setValue per field: it also clears dirty and error
+    // state.
     form.reset({ ...form.getValues(), ...draft.answers })
     onStepChange(draft.step)
     setDraft(null)

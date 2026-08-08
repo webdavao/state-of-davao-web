@@ -13,11 +13,7 @@ const CONTACT_MARKS: Record<ContactId, ComponentType<{ className?: string }>> = 
   email: Mail,
 }
 
-/**
- * Carries the anonymity assurance on every screen, including every step of the
- * form — it is doing work for the salary, age and gender answers, which is
- * where it needs to be visible rather than only on the consent page.
- */
+/** Carries the anonymity assurance on every screen, form steps included. */
 export function SiteFooter() {
   return (
     <footer className="mt-12 border-t border-border/60">

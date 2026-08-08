@@ -15,28 +15,14 @@ import { forbiddenQueries, mulberry32, openSource, readEdition, shuffled } from 
 import { renderReport } from './lib/report.mjs'
 import { buildCodebook, buildInstrument, shapeResponses } from './lib/shape.mjs'
 
-/**
- * Builds an analysable extract of one edition, and refuses to build an unsafe
- * one.
- *
- * Three tiers, because three different rules apply:
- *
- *   internal/   every answer, undamaged, open text linked to its record. The
- *               report is written from here — `public/` holds one-way counts
- *               and suppressed cells, and cannot produce a single cross-tab.
- *               Safe to take off the server, not safe to publish.
- *   review/     open text, detached. Needs a human before any of it is quoted.
- *   public/     what ships with the report.
- *
- * All three are CSV. An internal *database* was the obvious shape and the
- * wrong one: in the stored one-row-per-answer form it pivots straight back to
- * a wide record, so it could not be made publishable, and in wide form it was
- * the CSV beside it with extra steps.
- *
- * The live database is opened read-only and `report_subscribers` is never
- * queried — asserted against the statement log, not merely intended. See
- * backend/README.md for why that collection cannot be exported at all.
- */
+// Builds an analysable extract of one edition, in three tiers:
+//
+//   internal/   every answer undamaged, open text linked to its record
+//   review/     open text, detached, needs a human before it is quoted
+//   public/     what ships with the report
+//
+// The live database is opened read-only and `report_subscribers` is never
+// queried, asserted against the statement log. See backend/README.md.
 
 const USAGE = `Usage: node tools/export.mjs [options]
 
@@ -95,8 +81,8 @@ function main(argv) {
 
   const random = mulberry32(seed)
 
-  // Shuffled first, then re-identified: surrogate ids are assigned in the new
-  // order, so neither the order nor the id carries arrival position.
+  // Shuffled before ids are assigned, so neither order nor id carries arrival
+  // position.
   const order = shuffled(source.responses, random)
   const renamed = order.map((response, index) => ({
     ...response,
@@ -112,9 +98,8 @@ function main(argv) {
   const codebook = buildCodebook(source.snapshots)
   const { records, freeText } = shapeResponses(shuffledSource, instrument)
 
-  // Dropped from the record-level table only. A thirteen-way multi-select is
-  // near-unique per respondent and k-anonymity over the declared identifiers
-  // never sees it; the counts it supports are safe, the row it sits on is not.
+  // Record-level table only: a wide multi-select is near-unique per respondent
+  // and k-anonymity over the declared identifiers never sees it.
   const dropped = new Set(values.drop ? values.drop.split(',').map((s) => s.trim()) : [])
   const published = records.map((record) => {
     const out = {}
@@ -128,8 +113,8 @@ function main(argv) {
   const anonymised = anonymise(published, { k, quasiIdentifiers })
   const risk = residualRisk(anonymised.records, { quasiIdentifiers: anonymised.quasiIdentifiers, k })
 
-  // Detached and independently shuffled: a respondent's three open answers
-  // read together are as identifying as a name, so they do not stay together.
+  // Independently shuffled, so one respondent's open answers do not stay
+  // together.
   const linkedText = freeText
   const detachedText = shuffled(
     freeText.map(({ id: _id, ...rest }) => rest),
@@ -138,16 +123,13 @@ function main(argv) {
   const freeTextFlags = scanFreeText(detachedText)
   const straightlining = findStraightlining(anonymised.records, instrument.columns)
 
-  // Marginals are safe where a record-level table is not, so they are computed
-  // from the full detail and published whatever happens to the wide table.
+  // Computed from the full detail and published whatever happens to the wide
+  // table.
   const aggregates = frequencies(records, instrument.columns, { k })
   writeCsv(outPath(publicDir, 'aggregates.csv'), AGGREGATE_COLUMNS, aggregates)
 
-  // The undamaged copy, in the same columns as the published one so the two
-  // can be diffed to see exactly what anonymising cost. Every cross-tab in the
-  // report comes from here; `public/` holds one-way counts and cannot produce
-  // one. It carries no timestamp, no arrival order and no address, which is
-  // what makes it safe to have on a laptop rather than only on the server.
+  // Same columns as the published copy, so the two can be diffed to see what
+  // anonymising cost.
   const internalDir = ensureDir(outPath(outDir, 'internal'))
   const internalColumns = ['id', 'schema_hash', ...instrument.columns.map((c) => c.name)]
   writeCsv(
@@ -155,8 +137,7 @@ function main(argv) {
     internalColumns,
     records.map(({ _source_id: id, ...rest }) => ({ id, ...rest })),
   )
-  // Linked, unlike the review copy: attributing a quote needs the role and
-  // experience of whoever wrote it, and that is precisely why it is internal.
+  // Linked, unlike the review copy.
   writeCsv(
     outPath(internalDir, 'freetext.csv'),
     ['id', 'question_key', 'text'],
@@ -164,8 +145,6 @@ function main(argv) {
   )
   writeText(outPath(internalDir, 'README.md'), internalReadme(edition))
 
-  // Open text always needs a human before any of it is published, so it never
-  // lands in the directory named for things that are ready to publish.
   const reviewDir = ensureDir(outPath(outDir, 'review'))
   writeCsv(outPath(reviewDir, 'freetext.csv'), ['question_key', 'text'], detachedText, {
     bom: true,
@@ -184,21 +163,14 @@ function main(argv) {
       multi_choice: 'semicolon-separated option keys, sorted',
       matrix: 'one column per row, named question.row',
     },
-    // Enough to build a dtype map without parsing the questions. `sentinels`
-    // is what actually occurs in this file, not what could: a `scale` column
-    // is the only numeric one, and it only reads as a number if nothing put a
-    // word in it. Computed rather than declared, because "could in principle"
-    // would mark every column and tell a reader nothing.
+    // `sentinels` is what actually occurs in this file, not what could.
     columns: describeColumns(instrument.columns, anonymised.records),
     questions: codebook,
   })
   writeText(outPath(publicDir, 'README.md'), publicReadme(edition, k))
 
-  // Two kinds of finding, and conflating them is what makes a safety tool get
-  // switched off. A blocking check is something the tool can be sure about and
-  // can fix by holding a file back. A warning is a judgement the tool cannot
-  // make: it always has something to say, so gating on it would train whoever
-  // runs this to reach for --allow-unsafe every time and stop reading.
+  // A failing check holds a file back; a `warn` is a judgement the tool cannot
+  // make and so gates nothing.
   const emailHits = findEmails(anonymised.records)
   const textEmailHits = findEmails(detachedText)
   // The handle is closed; the statement log it kept is not.
@@ -228,9 +200,7 @@ function main(argv) {
     },
     {
       name: `every equivalence class has at least k=${k} members`,
-      // `classes > 0` matters: once every record has been stripped there are no
-      // classes left to be below k, and the check would otherwise pass vacuously
-      // on the emptiest possible table.
+      // `classes > 0` or a fully stripped table passes vacuously.
       ok: risk.classesBelowK === 0 && risk.classes > 0,
       detail: risk.classes
         ? `${risk.classes} classes, ${risk.classesBelowK} below k, smallest ${risk.smallestClass}`
@@ -238,9 +208,8 @@ function main(argv) {
       recordLevel: true,
     },
     {
-      // Without this, a sample too sparse to anonymise passes every other check
-      // by having had every quasi-identifier blanked, and the empty table looks
-      // like a clean bill of health.
+      // A sample too sparse to anonymise otherwise passes every other check by
+      // having had every quasi-identifier blanked.
       name: 'local suppression stayed within budget',
       ok: anonymised.locallySuppressed <= anonymised.budget,
       detail: `${anonymised.locallySuppressed} of ${anonymised.records.length} records stripped, budget ${anonymised.budget}`,
@@ -252,10 +221,8 @@ function main(argv) {
       detail: `${source.snapshots.filter((s) => s.verified).length}/${source.snapshots.length} verified`,
     },
     {
-      // Not a gate. Over twenty-odd categorical columns almost every respondent
-      // is unique, on real data as much as here, so gating would mean the tool
-      // never passes. It is the number to look at before deciding how much of
-      // the record-level table to publish, and it belongs in the report.
+      // Not a gate: over twenty-odd categorical columns almost every respondent
+      // is unique, so gating would mean the tool never passes.
       name: 'records unique across every column (warning)',
       ok: risk.uniqueRecords === 0,
       detail: `${risk.uniqueRecords} of ${anonymised.records.length} — an intruder who knows a target's full answer set can find them`,
@@ -269,9 +236,6 @@ function main(argv) {
     },
   ]
 
-  // Where the wide table lands is the finding, not a footnote about it. A
-  // record-level table that failed its checks must not sit in the directory
-  // whose name says it is ready to go out.
   const recordsSafe = checks.every((check) => check.ok || !check.recordLevel || check.warn)
   const recordsDir = recordsSafe ? publicDir : ensureDir(outPath(outDir, 'unsafe'))
   const columns = ['schema_hash', ...instrument.columns.map((column) => column.name)].filter(

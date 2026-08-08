@@ -1,12 +1,7 @@
 import { Input } from '@/components/ui/input'
 import { OTHER_MAX_LENGTH } from '@/lib/survey-schema'
 
-/**
- * The text box revealed when a respondent picks "Other".
- *
- * Shared by the single- and multi-select fields so the two behave identically:
- * same placeholder, same cap, same auto-focus on reveal.
- */
+/** Shared by the single- and multi-select fields, so the two cannot drift. */
 export function OtherInput({
   id,
   value,

@@ -2,8 +2,8 @@ import { isBlank } from './answers'
 import { OTHER_OPTION_KEY } from './survey-schema'
 import type { Answers } from './survey-schema'
 
-// A part-finished response, kept in the browser. It never leaves the device and
-// is deleted once a response is accepted.
+// Device only. Never leaves the browser, and is deleted once a response is
+// accepted.
 
 export interface Draft {
   /** Schema version the answers were given against. */
@@ -22,11 +22,8 @@ export function draftKey(edition: string): string {
 /** The slice of Storage this needs — and the seam the tests use. */
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
-/**
- * Storage can throw on read as well as write — site data blocked, or Safari's
- * private mode. Every path here degrades to no-persistence rather than taking
- * the form down over a draft.
- */
+// Storage throws on read as well as write when site data is blocked, so every
+// path here degrades to no-persistence rather than taking the form down.
 function defaultStorage(): StorageLike | null {
   try {
     if (typeof window === 'undefined') return null
@@ -65,11 +62,8 @@ function isDraft(value: unknown): value is Draft {
 }
 
 /**
- * The stored draft, or null when there is nothing usable.
- *
  * A draft from another schema version is dropped: wording that moved under a
- * key it kept would mix two different questions, which is the contamination the
- * freeze-the-wording rule exists to prevent.
+ * key it kept would mix two different questions.
  */
 export function readDraft(
   edition: string,
@@ -104,8 +98,8 @@ export function readDraft(
 }
 
 /**
- * Saves a draft, or clears it when nothing is answered — otherwise the resume
- * prompt greets someone who only ever looked at step one.
+ * Clears rather than saves when nothing is answered, or the resume prompt
+ * greets someone who only ever looked at step one.
  */
 export function writeDraft(
   edition: string,

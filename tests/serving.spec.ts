@@ -2,17 +2,9 @@ import { expect, test } from '@playwright/test'
 
 import { BACKEND_URL } from './lib/backend'
 
-/**
- * How the backend serves the app.
- *
- * These go straight at PocketBase rather than through the Vite dev server the
- * browser suites use: `pb_hooks/spa.pb.js` is what runs in production, and Vite
- * has its own fallback that would answer everything with a 200 and hide the
- * behaviour under test.
- *
- * The built app is not in the test copy, so index.html itself is absent — hence
- * the assertions on status and content type rather than on any markup.
- */
+// Straight at PocketBase, not through Vite, whose own fallback would answer
+// everything with a 200 and hide the behaviour under test. The built app is not
+// in the test copy, hence assertions on status and content type, not markup.
 
 test('an unknown page is a 404, not another copy of the landing page', async () => {
   const res = await fetch(`${BACKEND_URL}/definitely-not-a-page`)

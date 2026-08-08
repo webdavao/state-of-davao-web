@@ -4,7 +4,7 @@ import { BarCheckbox } from './marks'
 import { OPTION_CARD } from './option-card'
 import type { FieldProps } from './types'
 
-/** Renders the question title beside the box, so the registry marks it ownLabel. */
+/** Renders the title beside the box, hence `ownLabel` in the registry. */
 export function BooleanField({ question, value, onChange, describedBy, invalid }: FieldProps) {
   return (
     <Label

@@ -12,11 +12,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /**
- * Every element the schema's markdown fields are allowed to produce.
- *
- * Prose deliberately styles a small, fixed set rather than pulling in a
- * typography plugin, so anything added to the schema copy should be checked
- * here first — an unstyled element is easy to miss inside a long form.
+ * Every element the schema's markdown fields are allowed to produce. Prose
+ * styles a small fixed set, so check anything new here first.
  */
 export const AllElements: Story = {
   args: {
@@ -46,5 +43,5 @@ export const Paragraphs: Story = {
   },
 }
 
-/** Renders nothing rather than an empty box, so absent schema fields collapse. */
+/** Renders nothing rather than an empty box. */
 export const Empty: Story = { args: { children: undefined } }

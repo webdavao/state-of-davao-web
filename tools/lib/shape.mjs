@@ -1,11 +1,6 @@
-/**
- * Turning stored answer rows into one analysable record per respondent.
- *
- * The database stores one row per atomic answer, which is the right shape for
- * counting and the wrong shape for everything else. This flattens it, decoding
- * each response against the revision of the instrument that respondent
- * actually saw rather than against whatever the schema file says today.
- */
+// Flattens the stored one-row-per-answer form into one record per respondent,
+// decoding each against the revision that respondent saw rather than against
+// the current schema file.
 
 /** The question was not in this respondent's revision. Not a skip. */
 export const NOT_ASKED = 'NOT_ASKED'
@@ -21,7 +16,6 @@ const FREE_TEXT_TYPES = new Set(['text', 'long_text', 'email'])
 const questionsOf = (schema) =>
   (schema?.sections ?? []).flatMap((section) => section.questions ?? [])
 
-/** question key -> question, for one revision of the instrument. */
 function indexRevision(schema) {
   const index = new Map()
   for (const question of questionsOf(schema)) index.set(question.key, question)
@@ -29,11 +23,9 @@ function indexRevision(schema) {
 }
 
 /**
- * One index per `schema_hash`, plus the column list.
- *
- * Columns come from the revision with the most responses behind it, so the
- * common case reads in the order the survey asked, and anything only present
- * in another revision is appended rather than dropped.
+ * One index per `schema_hash`, plus the column list. Column order comes from
+ * the revision with the most responses behind it; anything only present in
+ * another revision is appended rather than dropped.
  */
 export function buildInstrument({ snapshots, responses }) {
   const byHash = new Map()
@@ -76,10 +68,8 @@ function columnsFor(key, question) {
 }
 
 /**
- * Every option label the edition ever used, keyed by question and revision.
- *
- * Merged across revisions on purpose: an option retired mid-edition still has
- * to decode, and the per-revision list records where it applied.
+ * Every option label the edition ever used, merged across revisions so an
+ * option retired mid-edition still decodes.
  */
 export function buildCodebook(snapshots) {
   const book = {}
@@ -111,12 +101,8 @@ export function buildCodebook(snapshots) {
 }
 
 /**
- * One flat record per respondent, plus their open text held separately.
- *
- * Free text never travels in the record. "As the only backend dev at a Davao
- * agritech startup" identifies its author to anyone in the scene, and beside a
- * salary band it identifies them with one. Write-in answers are free text for
- * the same reason: a language nobody else here writes is a name.
+ * One flat record per respondent, plus their open text held separately. Free
+ * text never travels in the record; write-ins count as free text.
  */
 export function shapeResponses(source, instrument) {
   const records = []
@@ -154,9 +140,8 @@ export function shapeResponses(source, instrument) {
       if (!text) continue
       const isWriteIn = row.value_key === 'other'
       if (!isWriteIn && !FREE_TEXT_TYPES.has(question?.type ?? '')) continue
-      // Carries its record id. The internal copy keeps it so a quote can be
-      // attributed to a role and an experience level; the published copy
-      // strips it, which is what detaching means.
+      // Keeps its record id; the published copy strips it, which is what
+      // detaching means.
       freeText.push({
         id: response.id,
         question_key: isWriteIn ? `${row.question_key}__other` : row.question_key,
@@ -183,8 +168,7 @@ function cellFor(column, question, rows) {
       return value === null || value === undefined ? '' : String(value)
     }
     case 'multi_choice': {
-      // Sorted, so the order a respondent ticked in does not survive: it tracks
-      // the order they were shown the list, and the list is shuffled per person.
+      // Sorted: tick order tracks the per-respondent shuffled order they saw.
       const keys = rows.map((row) => row.value_key).filter(Boolean).sort()
       return keys.join(';')
     }

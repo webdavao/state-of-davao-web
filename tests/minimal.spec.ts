@@ -4,12 +4,8 @@ import { answersFor } from './lib/backend'
 import { advance, allQuestions, fetchSchema, gotoSurvey, latestResponseId, watchErrors } from './lib/survey'
 import type { Schema } from './lib/survey'
 
-/**
- * The path optionality creates: skip everything the survey allows you to skip.
- *
- * Worth its own suite because it is the journey most likely to break silently
- * when a `required` flag is added without thinking.
- */
+// Skip everything the survey allows: the journey most likely to break silently
+// when a `required` flag is added.
 
 let schema: Schema
 

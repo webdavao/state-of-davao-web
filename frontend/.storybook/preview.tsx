@@ -1,14 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Decorator, Preview } from '@storybook/tanstack-react'
 
-// Tailwind and the shadcn theme variables. Without this every story renders
-// unstyled.
+// Tailwind and the shadcn theme variables; without it stories render unstyled.
 import '../src/index.css'
 
-/**
- * A fresh client per story, so a mutation left in an error state in one story
- * does not leak into the next.
- */
+/** Fresh per story, so an errored mutation does not leak into the next. */
 const withQueryClient: Decorator = (Story) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -45,8 +41,7 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    // The theme decorator paints the page, so Storybook's own backdrop would
-    // only fight it.
+    // The theme decorator paints the page.
     backgrounds: { disable: true },
     layout: 'fullscreen',
   },

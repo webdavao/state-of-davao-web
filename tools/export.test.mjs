@@ -150,8 +150,7 @@ describe('reading', () => {
     const source = readEdition(db, '2026')
     db.close()
 
-    // Asserted against what actually ran, not against intent: this is the
-    // check that survives someone adding a query without reading the rules.
+    // Asserted against what actually ran, not against intent.
     assert.deepEqual(forbiddenQueries(db), [])
 
     for (const response of source.responses) {
@@ -275,20 +274,18 @@ describe('disclosure control', () => {
 
     assert.equal(out.locallySuppressed, 1)
     assert.equal(out.records.filter((r) => r.gender_identity === SUPPRESSED).length, 1)
-    // The cohort keeps its detail: protecting one person must not cost the
-    // other twenty their industry, age and role.
+    // The cohort keeps its detail.
     assert.ok(out.records.filter((r) => r.industry === 'it_software').length === 20)
 
-    // The rest of the outlier's answers survive; only the identifying keys go,
-    // and a row with no quasi-identifiers left is not a class below k.
+    // Only the identifying keys go, and a row with none left is not a class
+    // below k.
     assert.equal(out.residualClassesBelowK, 0)
     const risk = residualRisk(out.records, { quasiIdentifiers: out.quasiIdentifiers, k: 5 })
     assert.equal(risk.classesBelowK, 0)
   })
 
   it('does not generalise a column that cannot help', () => {
-    // Rare on gender alone. Bucketing industry or employer location changes
-    // nothing, so neither should be touched.
+    // Rare on gender alone, so bucketing anything else changes nothing.
     const records = [
       ...Array.from({ length: 20 }, () => ({ ...base })),
       ...Array.from({ length: 3 }, () => ({ ...base, gender_identity: 'nonbinary' })),
@@ -299,8 +296,8 @@ describe('disclosure control', () => {
   })
 
   it('counts unique records across every column, not just the declared keys', () => {
-    // Identical on every quasi-identifier, unique on a multi-select. This is
-    // the exposure k-anonymity does not see.
+    // Identical on every quasi-identifier, unique on a multi-select: the
+    // exposure k-anonymity does not see.
     const records = Array.from({ length: 6 }, (_, i) => ({ ...base, languages: `lang${i}` }))
     const out = anonymise(records, { k: 5 })
     const risk = residualRisk(out.records, { quasiIdentifiers: out.quasiIdentifiers, k: 5 })
@@ -378,8 +375,7 @@ describe('end to end', () => {
     assert.ok(!csv.includes('Elixir'))
     assert.ok(csv.includes('frontend_frameworks.react'))
 
-    // Open text is never in public/: it is the one part that can only be
-    // cleared by reading it.
+    // Open text is never in public/.
     assert.ok(!existsSync(join(out, 'public', 'freetext.csv')))
     const freetext = readFileSync(join(out, 'review', 'freetext.csv'), 'utf8')
     assert.ok(freetext.includes('Hiring seniors'))
@@ -391,9 +387,8 @@ describe('end to end', () => {
     // A question only half the sample was asked keeps its own denominator.
     assert.ok(aggregates.includes('ai_used,,yes,15,false,15,15'))
 
-    // Every cell of `count` parses as a number or is empty. A word here types
-    // the column as text, and pandas then concatenates on .sum() rather than
-    // raising — a wrong total with no error is the worst outcome available.
+    // A word here types the column as text, and pandas then concatenates on
+    // .sum() rather than raising.
     const [header, ...lines] = aggregates.trim().split('\n')
     const countAt = header.split(',').indexOf('count')
     for (const line of lines) {
@@ -434,8 +429,8 @@ describe('end to end', () => {
     assert.match(run.stderr, /not publishable/)
     assert.ok(existsSync(join(out, 'unsafe', 'responses.csv')))
     assert.ok(!existsSync(join(out, 'public', 'responses.csv')))
-    // The safe half is still produced: a failed run must leave something
-    // usable, or the next person reaches for --allow-unsafe.
+    // A failed run still leaves the safe half, or the next person reaches for
+    // --allow-unsafe.
     assert.ok(existsSync(join(out, 'public', 'aggregates.csv')))
   })
 

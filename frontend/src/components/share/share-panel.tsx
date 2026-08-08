@@ -20,22 +20,18 @@ interface ShareTarget {
   id: string
   label: string
   Mark: ComponentType<{ className?: string }>
-  /** The destination's own hex, on the mark alone. A second value where the
-      published one goes too dark to read on the dark theme; X inverts instead. */
+  /** The destination's own hex. A second value where the published one goes
+      too dark to read on the dark theme; X inverts instead. */
   tint: string
   medium: string
-  /** Where a post is found by them later. A message app is not one of those. */
+  /** Only where a post is searchable by them. */
   hashtags?: true
   href: (url: string, text: string, title: string) => string
 }
 
-// Messaging first: on a link passed between two people it is the likeliest
-// destination, and it is where this survey travels here.
-//
-// Facebook, LinkedIn and Reddit ignore any prefilled message — Facebook and
+// Facebook, LinkedIn and Reddit ignore any prefilled message: Facebook and
 // LinkedIn dropped their `quote` and `summary` parameters and compose from the
-// page's Open Graph tags, and Reddit takes only a title — so on those the
-// unfurl in index.html is most of the post.
+// Open Graph tags, and Reddit takes only a title.
 const TARGETS: ShareTarget[] = [
   {
     id: 'facebook',
@@ -115,10 +111,7 @@ function siteUrl(): string {
   return typeof window === 'undefined' ? '' : `${window.location.origin}/`
 }
 
-/**
- * The link, tagged with where it was handed over. GA4 reads `utm_*` off the
- * landing URL by itself, so no event carries this and nothing needs wiring up.
- */
+/** GA4 reads `utm_*` off the landing URL itself, so no event carries this. */
 function taggedUrl(base: string, surface: ShareSurface, via: string, medium: string): string {
   if (!base) return base
   try {
@@ -138,10 +131,8 @@ function displayUrl(url: string): string {
 }
 
 /**
- * Every way to hand the survey to somebody else, in one block.
- *
- * Carries no heading: `ShareDialog` and the closing screen each name it in
- * their own voice. `surface` picks the pre-filled wording and tags the links.
+ * Carries no heading: `ShareDialog` and the closing screen each name it
+ * themselves. `surface` picks the pre-filled wording and tags the links.
  */
 export function SharePanel({
   surface,
@@ -215,8 +206,7 @@ export function SharePanel({
         </Button>
       </div>
 
-      {/* Icons alone: eight labelled buttons is three wrapped rows, and these
-          are marks people recognise faster than the words anyway. */}
+      {/* Icons alone: eight labelled buttons is three wrapped rows. */}
       <div className="grid gap-2">
         <span className="text-sm text-muted-foreground">{SHARE.targetsLead}</span>
         <div className="flex flex-wrap gap-2">

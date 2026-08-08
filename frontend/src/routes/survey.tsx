@@ -29,8 +29,7 @@ function SurveyPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const { data: schema, isPending, isFetching, error, refetch } = useSurveySchema(EDITION)
 
-  // One event describing how the page resolved: loaded, failed, or not open.
-  // Keyed on the outcome so a refetch does not re-report it.
+  // Keyed on the outcome, so a refetch does not re-report it.
   const outcome = isPending ? 'pending' : error || !schema ? 'failed' : schema.status
   useTrackOnce(
     `${EDITION}:${outcome}`,
@@ -48,8 +47,7 @@ function SurveyPage() {
           : { name: 'survey_unavailable', edition: EDITION, status: outcome },
   )
 
-  // The form publishes its position and the header consumes it, so the two
-  // share a provider scoped to this route rather than to the whole app.
+  // The form publishes its position and the header consumes it.
   return (
     <SurveyChromeProvider>
       <SurveyHeader />

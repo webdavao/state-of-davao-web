@@ -38,8 +38,7 @@ export function useSubmitSurvey(): UseMutationResult<
 > {
   return useMutation<SubmitResult, SurveySubmitError, SubmitPayload>({
     mutationFn: submitSurvey,
-    // A rejected submission is a validation problem, not a transient fault;
-    // retrying would just fail the same way.
+    // A rejection is a validation problem, not a transient fault.
     retry: false,
   })
 }

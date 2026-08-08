@@ -1,12 +1,7 @@
-// Copy that is not a question, so the schema stays a pure question definition
-// and this stays editable without a backend deploy. Counts, section names and
-// status all come from the schema at runtime. Nothing here is derived data.
+// Copy that is not a question, so this is editable without a backend deploy.
+// Counts, section names and status all come from the schema at runtime.
 
-/**
- * Stated length. Must agree with what the consent section says: two different
- * numbers give a respondent reason to trust neither, and the schema's wording
- * is the frozen side. Re-time it when the question count moves.
- */
+/** Must agree with the consent section, which is the frozen side. */
 export const ESTIMATED_TIME = '15 minutes'
 
 export const TAGLINE = "Davao's web scene, in its own numbers."
@@ -15,10 +10,7 @@ export const LANDING = {
   intro:
     "Davao's tech talent pool, especially those who work on the web, is increasing and is becoming more developed every year. As the industry matures, we want to know more about the languages and tools they build with, the features they actually ship, how a career here gets made and what it pays, and what the community still needs.",
 
-  /**
-   * The answer to `intro`, so it has to keep an explicit hook back to it: read
-   * cold, "This is a community-run survey" has nothing to point at.
-   */
+  /** The answer to `intro`, so it keeps an explicit hook back to it. */
   why: [
     "That's what this survey is for. It's community-run and open to everyone building for the web in Davao City and the wider region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.",
   ],
@@ -50,7 +42,6 @@ export const LANDING = {
 
 export const CREDIT = {
   lead: 'Run by',
-  /** Same destination the closing copy links to. */
   url: 'https://webdavao.org',
   about:
     'We are a hub for web developers, designers and enthusiasts in Davao City and the wider Davao region. You will find us running meetups, workshops and anything else fun and awesome about the web. Part of [PWA Pilipinas](https://pwapilipinas.org).',
@@ -65,18 +56,13 @@ export const CREDIT = {
 export const CLOSING = {
   next:
     'After the survey ends, we will publish a report along with the anonymised dataset compiled from your answers. Both are free for anyone to read, quote and re-analyse.',
-  /** The card's own call to action: where the report will actually turn up. */
   follow: 'Follow webDavao for updates',
   shareLead:
     'One more thing that genuinely helps: pass it on. Who answers is the biggest limit on what this survey can say, and the fastest fix is the person sitting next to you.',
 }
 
-/**
- * The badge offered on the closing screen.
- *
- * One claim link serves everyone and anyone holding it can redeem it, so this
- * copy must not say the badge attests that its holder answered.
- */
+// One claim link serves everyone and anyone holding it can redeem it, so this
+// copy must not say the badge attests that its holder answered.
 export const BADGE = {
   trigger: 'Claim your badge',
   title: 'Your badge',
@@ -87,10 +73,8 @@ export const BADGE = {
   alt: 'Badge for taking part in the State of Davao Web survey',
 }
 
-/**
- * Where a share panel is being shown. The pre-filled text is first person, so
- * only somebody who reached the end can say they answered it.
- */
+// The pre-filled text is first person, so only somebody who reached the end
+// can say they answered it.
 export type ShareSurface = 'landing' | 'complete'
 
 export const SHARE = {
@@ -103,12 +87,11 @@ export const SHARE = {
   } as Record<ShareSurface, string>,
   targetsLead: 'Or share it through',
   copyLabel: 'Copy link to the survey',
-  /** Appended only where a post is searchable by them. In a message or an
-      email they are noise, which is why they are not part of `shareText`. */
+  /** Appended only where a post is searchable by them, hence not in `shareText`. */
   hashtags: '#StateOfDavaoWeb2026 #webDavao',
 }
 
-/** Pre-filled when sharing. Short enough to survive a repost. */
+/** Short enough to survive a repost. */
 export function shareText(title: string, surface: ShareSurface = 'complete'): string {
   if (surface === 'landing') {
     return `${title} is open: an anonymous survey of everyone building for the web in Davao and the region. Takes about ${ESTIMATED_TIME}.`

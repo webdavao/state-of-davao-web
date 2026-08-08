@@ -8,11 +8,6 @@ import { OPTION_CARD_NATIVE } from './option-card'
 import { presentedRows } from './option-order'
 import type { FieldProps } from './types'
 
-/**
- * One choice per row, out of a shared set of columns. The most straightlined
- * widget in the survey, so the layout is aimed at keeping a row easy to hold
- * on to across five columns.
- */
 export function MatrixField({ question, value, onChange, describedBy, invalid }: FieldProps) {
   const picked = (value ?? {}) as Record<string, string | string[]>
   const rows = presentedRows(question)
@@ -33,15 +28,14 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
     >
-      {/* Only once a row is answered: shown at zero it reads as a quota on a
-          question that is optional. */}
+      {/* Only once a row is answered: at zero it reads as a quota. */}
       {rows.length > 1 && answered > 0 && (
         <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
           {answered} of {rows.length} rows answered
         </p>
       )}
 
-      {/* Wide screens: a real grid, so columns can be compared down the page. */}
+      {/* Wide screens: a real grid, so columns compare down the page. */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-sm">
           <thead>
@@ -74,7 +68,7 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
                 {columns.map((column) => (
                   <td key={column.key} className="p-0 text-center">
                     {/* The label fills the cell, so the target is the cell and
-                        not a 16px radio — below the 24px WCAG 2.5.8 minimum. */}
+                        not a 16px radio, below the WCAG 2.5.8 minimum. */}
                     <Label
                       className={cn(
                         'flex h-11 cursor-pointer items-center justify-center rounded-sm font-normal transition-colors',
@@ -98,7 +92,7 @@ export function MatrixField({ question, value, onChange, describedBy, invalid }:
         </table>
       </div>
 
-      {/* Narrow screens: one labelled group per row — a 6x5 grid is unusable. */}
+      {/* Narrow screens: one labelled group per row. */}
       <div className="grid gap-5 md:hidden">
         {rows.map((row) => (
           <fieldset key={row.key} className="grid gap-2">

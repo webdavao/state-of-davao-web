@@ -2,12 +2,8 @@ import { expect, test } from '@playwright/test'
 
 import { STORYBOOK_URL } from './lib/backend'
 
-/**
- * Storybook, with no backend running — which is the point of the stories.
- *
- * Checks that every story renders rather than asserting on their contents:
- * a story that throws is the failure mode worth catching automatically.
- */
+// No backend, which is the point of the stories. Checks that every story
+// renders rather than asserting on their contents.
 
 interface IndexEntry {
   id: string
@@ -32,8 +28,8 @@ test('every story renders without a page error', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(`${story.id}: ${e}`))
     await page.goto(`/iframe.html?id=${story.id}&viewMode=story`, { waitUntil: 'networkidle' })
-    // Text or elements: a loading skeleton has nothing to read, so the failure
-    // worth catching is "produced no DOM at all".
+    // Text or elements: a loading skeleton has nothing to read, so what is
+    // caught here is "produced no DOM at all".
     const rendered = await page
       .locator('#storybook-root')
       .evaluate((el) => Boolean(el.innerText.trim() || el.querySelector('*')))
@@ -51,8 +47,7 @@ test('Tailwind is applied, not just imported', async ({ page }) => {
     waitUntil: 'networkidle',
   })
   const styled = await page.evaluate(() => {
-    // The first label is the question title, which has no border; the option
-    // labels are the ones carrying the utilities.
+    // [1]: the first label is the question title, which has no border.
     const el = document.querySelectorAll('#storybook-root [id^="q-"] label')[1]
     if (!el) return null
     const cs = getComputedStyle(el)

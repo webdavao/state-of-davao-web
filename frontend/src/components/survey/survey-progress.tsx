@@ -11,20 +11,9 @@ interface SurveyProgressProps {
 }
 
 /**
- * The deck's section rail, laid horizontally: a node per section on a track
- * that fills as you answer.
- *
- * The node is the brand's atom — a circle crossed by a bar — so the indicator
- * is made of the same shape as the wordmark and the durian's globe. The track
- * between nodes is what keeps a thirteen-question step from freezing: nodes
- * mark the sections, the fill marks progress inside the one you are on.
- *
- * It shows no counts and no section names. Progress feedback helps when it
- * encourages and hurts
- * when it quantifies what is outstanding — and on an instrument where nearly
- * every question is optional, "0 of 12 answered" reads as a debt and
- * contradicts the line above it saying you may skip anything. The fill still
- * moves as answers land; only the number is gone.
+ * A node per section on a track that fills as you answer. No counts: on an
+ * instrument where nearly everything is optional, "0 of 12 answered" reads as
+ * a quota. Motion, not numbers.
  */
 export function SurveyProgress({ sections, index, answered, total }: SurveyProgressProps) {
   const { percent, fills } = stepProgress({
@@ -37,10 +26,8 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
 
   return (
     <div className="grid gap-2">
-      {/* No section name here: the step's h1 is directly below it, so this
-          would print the title twice — and a long one would then have to
-          truncate in a bar it does not fit. The tests wait on this string to
-          know a step actually changed. */}
+      {/* No section name: the step's h1 is directly below. The tests wait on
+          this string to know a step changed. */}
       <p className="text-sm font-heading font-bold tabular-nums">
         Step {index + 1} of {sections.length}
       </p>
@@ -53,8 +40,7 @@ export function SurveyProgress({ sections, index, answered, total }: SurveyProgr
         aria-label={`Survey progress: step ${index + 1} of ${sections.length}`}
         className="relative flex items-center py-1"
       >
-        {/* Insets by a node radius so the track starts and ends at the centres
-            rather than sticking out past the first and last nodes. */}
+        {/* Inset by a node radius, so the track ends at the node centres. */}
         <span className="absolute inset-x-2 h-0.5 bg-banner-foreground/20" aria-hidden="true" />
         <span
           aria-hidden="true"
@@ -97,7 +83,7 @@ function Node({ state }: { state: 'done' | 'current' | 'todo' }) {
   )
 }
 
-/** How far along the whole rail the fill reaches, 0-1. */
+/** 0-1 along the whole rail. */
 function trackFill(fills: number[], currentIndex: number): number {
   if (fills.length < 2) return fills[0] ?? 0
   const gap = 1 / (fills.length - 1)

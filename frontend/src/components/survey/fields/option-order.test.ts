@@ -36,8 +36,7 @@ describe('presentedOptions', () => {
   })
 
   it('holds pinned options and the write-in at the end', () => {
-    // An escape shuffled into the middle reads as an ordinary option, and a
-    // respondent scanning for the way out trips over it.
+    // An escape shuffled into the middle reads as an ordinary option.
     const shuffled = keys(q({ shuffle: true, allowOther: true }))
     expect(shuffled.slice(-2)).toEqual(['none', 'other'])
   })
@@ -85,7 +84,7 @@ describe('presentedRows', () => {
     const rows = presentedRows(shuffled).map((r) => r.key)
     expect([...rows].sort()).toEqual(['angular', 'react', 'svelte', 'vue'])
     expect(rows).not.toEqual(['react', 'vue', 'angular', 'svelte'])
-    // Columns are an ordered sentiment scale; shuffling one destroys it.
+    // Columns are an ordered scale.
     expect(shuffled.columns?.map((c) => c.key)).toEqual(['use_again', 'never_heard'])
   })
 })

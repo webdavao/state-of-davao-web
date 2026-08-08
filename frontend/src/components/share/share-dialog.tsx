@@ -11,11 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { SHARE, type ShareSurface } from '@/content/site'
 
-/**
- * `SharePanel` behind a trigger, for pages that should offer sharing without
- * spending a block of the page on it. The child is the trigger, so the caller
- * decides how loud it is.
- */
+/** `SharePanel` behind a trigger. The child is the trigger. */
 export function ShareDialog({
   title,
   surface = 'landing',

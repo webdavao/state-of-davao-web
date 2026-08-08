@@ -1,11 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 /**
- * Where the respondent is, published by the form and consumed by the header.
- *
- * The progress indicator lives in the navbar rather than under it, so the two
- * have to share state across a route boundary. A context is the smallest way to
- * do that; the alternative is threading step state up through the router.
+ * Published by the form, consumed by the header. The progress indicator lives
+ * in the navbar, so the two share state across a route boundary.
  */
 export interface SurveyChrome {
   sections: { key: string; title: string }[]
@@ -39,7 +36,7 @@ export function usePublishSurveyChrome(chrome: SurveyChrome | null): void {
   const setChrome = useContext(SetChromeContext)
   const { sections, index, answered, total } = chrome ?? {}
 
-  // Depends on the values rather than the object, which is rebuilt every render.
+  // Keyed on the values, not the object, which is rebuilt every render.
   const value = useMemo(
     () => (sections ? { sections, index: index ?? 0, answered: answered ?? 0, total: total ?? 0 } : null),
     [sections, index, answered, total],

@@ -14,8 +14,7 @@ export function useTheme(): {
 
   useEffect(() => {
     setResolved(applyTheme(theme))
-    // On `system`, keep following the OS: a machine that flips to dark at
-    // sunset should not need a reload mid-survey.
+    // On `system`, keep following the OS without a reload.
     if (theme !== 'system') return
 
     const media = window.matchMedia('(prefers-color-scheme: dark)')
