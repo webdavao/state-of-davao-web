@@ -9,7 +9,7 @@
  */
 export const ESTIMATED_TIME = '15 minutes'
 
-export const TAGLINE = 'Our scene, in our own numbers.'
+export const TAGLINE = "Davao's web scene, in its own numbers."
 
 export const LANDING = {
   intro:
