@@ -9,15 +9,18 @@
  */
 export const ESTIMATED_TIME = '15 minutes'
 
-export const TAGLINE = 'Our scene, in our own numbers.'
+export const TAGLINE = "Davao's web scene, in its own numbers."
 
 export const LANDING = {
   intro:
-    'This is a community-run survey of everyone building for the web in Davao City and the wider region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.',
+    "Davao's tech talent pool, especially those who work on the web, is increasing and is becoming more developed every year. As the industry matures, we want to know more about the languages and tools they build with, the features they actually ship, how a career here gets made and what it pays, and what the community still needs.",
 
-  /** Why answering is worth the time. See the framing rule in CLAUDE.md. */
+  /**
+   * The answer to `intro`, so it has to keep an explicit hook back to it: read
+   * cold, "This is a community-run survey" has nothing to point at.
+   */
   why: [
-    'Everyone has a hunch about what we build with, what the work pays, how people got in, and what keeps getting in the way. Nobody has the number. This is where it starts.',
+    "That's what this survey is for. It's community-run and open to everyone building for the web in Davao City and the wider region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.",
   ],
 
   /** Keyed by section key; a section with no entry shows only its title. */
