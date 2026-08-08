@@ -180,6 +180,37 @@ test.describe('submit', () => {
     })
     expect(res.status()).toBe(404)
   })
+
+  test('stores nothing when the honeypot is filled', async ({ request }) => {
+    const db = openDb()
+    const before = db.one<{ n: number }>('select count(*) as n from responses').n
+    db.close()
+
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: valid(), hp: 'https://spam.example' },
+    })
+    expect(res.status()).toBe(400)
+
+    const after = openDb()
+    expect(after.one<{ n: number }>('select count(*) as n from responses').n).toBe(before)
+    after.close()
+  })
+
+  test('checks the honeypot before the edition, so a rejection gives nothing away', async ({
+    request,
+  }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: '1999', answers: {}, hp: 'x' },
+    })
+    expect(res.status()).toBe(400)
+  })
+
+  test('accepts the empty honeypot the form actually sends', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/submit`, {
+      data: { edition: EDITION, answers: valid(), hp: '' },
+    })
+    expect(res.status()).toBe(200)
+  })
 })
 
 test.describe('revision provenance', () => {
