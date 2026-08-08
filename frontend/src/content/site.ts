@@ -8,7 +8,7 @@ export const TAGLINE = "Davao's web scene, in its own numbers."
 
 export const LANDING = {
   intro:
-    "Davao's tech talent pool, especially those who work on the web, is increasing and is becoming more developed every year. As the industry matures, we want to know more about the languages and tools they build with, the features they actually ship, how a career here gets made and what it pays, and what the community still needs.",
+    "Davao's tech talent pool, especially the people building for the web, keeps growing. As the industry matures, we want to know more about the languages and tools they build with, the features they actually ship, how a career here gets made and what it pays, and what the community still needs.",
 
   /** The answer to `intro`, so it keeps an explicit hook back to it. */
   why: [
