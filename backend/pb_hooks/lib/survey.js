@@ -2,7 +2,7 @@
 
 // A PocketBase route handler runs in its own isolated runtime and cannot close
 // over the hook file's scope, so shared code lives here and is require()d
-// *inside* each handler. See the project docs.
+// *inside* each handler.
 //
 // loadEdition reads from disk on every call, so a schema edit goes live without
 // a restart. Hence the revision snapshot is taken on submit rather than at boot.

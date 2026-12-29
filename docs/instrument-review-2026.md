@@ -12,7 +12,7 @@ move the numbers the report will print.
 ## Verdict
 
 The instrument is well above the standard of the developer surveys it is
-modelled on. Every rule in the project docs' "Writing survey questions" section is
+modelled on. Every survey-writing rule the project follows is
 one the literature actually supports, and the schema keeps almost all of them.
 Against the SIGSOFT essential attributes it passes on instrument design,
 optionality, missing-data handling and questionnaire disclosure; the gaps that
@@ -24,7 +24,7 @@ The problems that are left fall into three groups:
 1. **One structural flaw**: `heard_about` is required and last, so the only
    variable that can diagnose self-selection is observed only for people who did
    not break off. This is the most consequential finding in the review.
-2. **Response-option list order.** the project docs mandates randomising unordered
+2. **Response-option list order.** The survey-writing rules mandate randomising unordered
    lists. Nothing in the codebase implements it. Alphabetical community lists
    plus a three-pick cap means some headline percentages are partly an artefact
    of list order.
@@ -47,7 +47,7 @@ inline where it would go stale.
 ### The freeze constraint, and why it was overridden
 
 `"status": "open"` — the edition was live (commit `30fefc5`) when these changes
-landed. the project docs and `README.md` both say to stop rewording once responses
+landed. The survey-writing rules and `README.md` both say to stop rewording once responses
 exist, and they are right to: a reworded stem produces movement
 indistinguishable from real change, and keys preserve linkage but not
 comparability.
@@ -121,7 +121,7 @@ frequently stop reading before the end. Capping selections makes it worse: with
 "pick up to 3", a satisficing respondent stops at three and the three they stop
 at are the three nearest the top.
 
-**What the schema does.** the project docs line 191 says "Randomise unordered lists
+**What the schema does.** The survey-writing rules say "Randomise unordered lists
 only." `grep -ri randomi` across the repository returns exactly that line. There
 is no `shuffle` flag in `survey-schema.ts`, and neither choice field component
 reorders anything. Every list renders in authored order.
@@ -144,7 +144,7 @@ only where the list is genuinely unordered — the three above, plus
 `learned_to_code`, `platform_features`, `ai_purposes`, `ai_tools`. Never on
 `years_coding_total`, `experience_years`, `monthly_salary_php`, `company_size`,
 `event_attendance`, `age_range`, or either `scale`: shuffling an ordered scale
-destroys the signal, exactly as the project docs says.
+destroys the signal, exactly as the survey-writing rules say.
 
 Two implementation notes. Pin any "none of these" / "prefer not to say" / write-in
 option to the bottom rather than letting it float — a shuffled escape hatch reads
@@ -158,7 +158,7 @@ drawn from the same instrument.
 
 ## 3. Missing escapes, against the project's own rule
 
-the project docs: "Every non-trivial list needs an escape … A list with no way out
+The survey-writing rules: "Every non-trivial list needs an escape … A list with no way out
 produces a false answer, not a blank." Ten lists honour it. Seven do not:
 
 | Question | Escape | Who has no home |
@@ -187,7 +187,7 @@ Separately, add **HTML/CSS** and **SQL** to the `languages` options for 2027.
 Their absence in a *web* survey aimed partly at students and WordPress
 practitioners is the most likely source of confused write-ins; check the `other`
 column before finalising the 2027 list, which is exactly what
-the project docs says write-ins are for.
+the survey-writing rules say write-ins are for.
 
 ## 4. "I am not currently working" is offered inconsistently
 
@@ -300,7 +300,7 @@ Davao City today?" and "What would make you stay in Davao, or what would make yo
 leave?" are the questions most likely to produce quotable material for the
 report, and they are placed where respondents have the least left.
 
-the project docs says "sections carrying the findings you care about should not be
+The survey-writing rules say "sections carrying the findings you care about should not be
 last." Sixth of eight, with three free-text items, is close enough to last to
 count.
 
@@ -399,12 +399,12 @@ The concerns from the grid literature —
 on straightlining, [Liu & Cernat 2018](https://journals.sagepub.com/doi/10.1177/0894439316674459)
 on item nonresponse being higher for matrices than item-by-item, especially on
 mobile — are addressed as far as a matrix can be. It is optional, there is
-exactly one of them, six rows is short, and the project docs' 44px whole-cell tap
+exactly one of them, six rows is short, and the survey-writing rules' 44px whole-cell tap
 target handles the WCAG 2.2 SC 2.5.8 problem that makes mobile grids worst.
 
 Two notes rather than findings:
 
-- **Check for non-differentiation before trusting it.** the project docs already says
+- **Check for non-differentiation before trusting it.** The survey-writing rules already say
   this. Concretely: flag any response where all six rows share a column, and
   report how many there were. On a six-row grid a straight column is cheap and
   common, and a report that quietly includes them overstates whatever column
@@ -424,7 +424,7 @@ Two notes rather than findings:
   invisible in the data). This one asks "How often do you use AI tools in your
   development work?" with no anchor. The frequency options carry it, so the
   damage is small. 2027: "In the past year, how often…".
-- **Authoring scaffolding in labels.** the project docs bans it in titles; a few
+- **Authoring scaffolding in labels.** The survey-writing rules ban it in titles; a few
   option labels carry it: "The technologies I'll be working with (Tech Stack)",
   "1-10 employees (Startup / Small Business)", "1,001+ employees (Large
   Enterprise)". The parentheticals restate the label. 2027.
@@ -432,7 +432,7 @@ Two notes rather than findings:
   `event_barriers` end their options with full stops; nothing else does. Cosmetic,
   2027.
 - **Em-dash rule is kept.** The only `—` in the schema are in `employer_location`
-  labels, where the project docs explicitly exempts them as separators.
+  labels, where the survey-writing rules explicitly exempt them as separators.
 - **Open-text answer boxes.** [Smyth, Dillman, Christian & McBride
   2009](https://academic.oup.com/poq/article-abstract/73/2/325/1938934) found
   larger answer boxes improved response quality substantially among late
@@ -455,7 +455,7 @@ Two notes rather than findings:
 ## 12. What the schema cannot fix: the open dataset
 
 `CLOSING.next` promises "the anonymised dataset compiled from your answers",
-published openly. the project docs covers the collection-level risks thoroughly —
+published openly. `backend/README.md` covers the collection-level risks thoroughly —
 no IP, no timestamps on `report_subscribers`, no joins, no export of that
 collection. It does not cover **record-level re-identification in the released
 microdata**, which is a different problem with a different literature.
@@ -509,7 +509,7 @@ published" rule and this is the same family of constraint.
 correct: bracketed ranges plus an explicit refusal are the standard mitigation
 for income nonresponse, and the help text on `monthly_salary_php` ("pay is the
 one figure nobody here can look up anywhere") is a good, short justification of
-exactly the kind the project docs reserves for questions that need one. Equally
+exactly the kind the survey-writing rules reserve for questions that need one. Equally
 correct is the absence of "don't know" from non-sensitive questions —
 [Krosnick et al. 2002](https://academic.oup.com/poq/article/66/3/371/1836194)
 found no-opinion options invite satisficing without reducing non-attitudes, and
@@ -589,7 +589,7 @@ specifically for:
 **Forced answering and anonymity**
 
 - Sischka, Décieux, Mergener, Neufang & Schmidt (2022), *The Impact of Forced Answering and Reactance on Answering Behavior in Online Surveys*, SSCR — [SAGE](https://journals.sagepub.com/doi/abs/10.1177/0894439320907067); [Sischka et al. 2017 preprint](https://orbilu.uni.lu/bitstream/10993/30228/1/Sischka%20et%20al.%20(2017)%20-%20The%20influence%20of%20Forced%20Answering%20on%20response%20behavior%20in%20Online%20Surveys.pdf)
-- Lelkes, Krosnick, Marx, Judd & Park (2012), *Complete anonymity compromises the accuracy of self-reports*, JESP — [Stanford PDF](https://web.stanford.edu/dept/communication/faculty/krosnick/docs/2012/Anonymity%20JESP%20FINAL%20June%202012.pdf). A genuine counterweight to the assumption in the project docs that anonymity is unambiguously good for data quality: it does raise reporting of socially undesirable attributes, but it also raised non-differentiation, an indicator of satisficing, and did not improve factual accuracy. It does not change the ethical case for anonymity here, and it does not change the disclosure argument for salary. It does mean the straightlining check in finding 10 is not optional
+- Lelkes, Krosnick, Marx, Judd & Park (2012), *Complete anonymity compromises the accuracy of self-reports*, JESP — [Stanford PDF](https://web.stanford.edu/dept/communication/faculty/krosnick/docs/2012/Anonymity%20JESP%20FINAL%20June%202012.pdf). A genuine counterweight to the assumption that anonymity is unambiguously good for data quality: it does raise reporting of socially undesirable attributes, but it also raised non-differentiation, an indicator of satisficing, and did not improve factual accuracy. It does not change the ethical case for anonymity here, and it does not change the disclosure argument for salary. It does mean the straightlining check in finding 10 is not optional
 
 **Disclosure control**
 

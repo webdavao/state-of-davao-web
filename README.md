@@ -14,8 +14,7 @@ docs/       instrument review — the 2026 questions against the literature
 The questions are **files, not database rows**:
 `backend/schema/<edition>.json` is the source of truth, the API serves it, and
 the frontend renders whatever it gets. Adding or rewording a question is a JSON
-edit and a redeploy — no migration, no frontend change. See the project docs for the
-rules that keep that working.
+edit and a redeploy — no migration, no frontend change.
 
 ## Requirements
 

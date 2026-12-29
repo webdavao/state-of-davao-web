@@ -443,7 +443,7 @@ Both editions are then served side by side, and every answer already carries its
 
 Schema files are read from disk on every request, so an edit is live without a
 restart, including on an edition that is already open. `schema_hash` records
-that it happened; the freeze rule in the project docs covers when it is a good idea.
+that it happened; the freeze rule in `README.md` covers when it is a good idea.
 
 ## Before launch
 

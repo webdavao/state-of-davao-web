@@ -1,5 +1,6 @@
 // Each section is worth a fixed share of the bar and answering fills that
-// share. See the progress rule in the project docs for why.
+// share. The rail shows motion, not counts, so optional questions never read
+// as a quota.
 
 export interface StepProgress {
   /** 0-100, for the bar and for aria-valuenow. */
