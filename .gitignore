@@ -10,3 +10,6 @@
 .env
 .env.*
 !.env.example
+
+# Local snapshot from `railway config migrate cutover`; contains environment ids.
+.railway/.cac-migration.json
