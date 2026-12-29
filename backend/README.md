@@ -375,9 +375,9 @@ does not weaken the anonymity rules above.
 It only works with `trustedProxy.headers`, which the same migration sets to
 `CF-Connecting-IP`. Without it every request carries Cloudflare's address, one
 bucket holds all traffic, and 30/hour throttles the whole survey. Traffic
-reaching the origin directly — the Railway-generated domain, bypassing
-Cloudflare — has no such header and falls back to the connecting address, so
-that hostname is one shared bucket. Keep it out of circulation.
+reaching the origin directly, bypassing Cloudflare, has no such header and
+falls back to the connecting address, so that hostname is one shared bucket.
+Keep direct origin hostnames out of circulation.
 
 Three PocketBase behaviours are worth knowing before changing the rules:
 
@@ -451,12 +451,7 @@ that it happened; the freeze rule in the project docs covers when it is a good i
   CDN, which is going away with the account, so the dead URL was removed from the
   schema rather than left to 404 in every respondent's browser. The frontend
   still renders `sections[].image` when present (and hides it if it fails to
-  load), so re-adding the field once the asset is rehosted is all it takes. The
-  original was:
-
-  ```
-  https://images.fillout.com/orgid-437398/flowpublicid-u5BUBFnZ8ius/widgetid-5zBJ/72Njv1kNASnXNc5wj1pGbH/Twitter-post---6.png?a=1BVouc4LNAHmRKPv8D6Edm
-  ```
+  load), so re-adding the field once the asset is rehosted is all it takes.
 
 ## Not built yet
 
