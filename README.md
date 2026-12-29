@@ -143,3 +143,7 @@ the schema are not on their own enough to release data.
 Analytics is off unless Firebase is configured. Before turning it on, read the
 anonymity trade-off in `frontend/README.md` — the consent copy promises no IP is
 collected, and Firebase collects one.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
