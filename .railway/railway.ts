@@ -16,7 +16,7 @@ export default defineRailway(() => {
   });
 
   const stateOfDavaoWeb = service("state-of-davao-web", {
-    source: github("nedpals/state-of-davao-web", {
+    source: github("webdavao/state-of-davao-web", {
       branch: "master",
       checkSuites: false,
     }),
