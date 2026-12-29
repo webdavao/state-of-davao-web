@@ -6,3 +6,9 @@
 # Extracts built by tools/export.mjs. Two of the three outputs must never be
 # published, and none of them belongs in git.
 /export/
+
+# OS metadata and local environment files. Only the example is tracked.
+.DS_Store
+.env
+.env.*
+!.env.example
