@@ -1,0 +1,8 @@
+{
+  "name": "state-of-davao-web",
+  "private": true,
+  "license": "MIT",
+  "devDependencies": {
+    "railway": "^3.26.0"
+  }
+}
