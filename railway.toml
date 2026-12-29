@@ -1,5 +1,0 @@
-[build]
-dockerfilePath = "backend/Dockerfile"
-
-[service]
-port = 8090
