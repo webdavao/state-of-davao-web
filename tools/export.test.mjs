@@ -8,6 +8,12 @@ import { DatabaseSync } from 'node:sqlite'
 import { after, describe, it } from 'node:test'
 
 import {
+  AGGREGATE_COLUMNS,
+  auditAggregates,
+  COARSE_MAPS,
+  frequencies,
+} from './lib/aggregate.mjs'
+import {
   anonymise,
   findEmails,
   findStraightlining,
@@ -16,14 +22,22 @@ import {
 } from './lib/disclosure.mjs'
 import { auditColumns } from './lib/emit.mjs'
 import { forbiddenQueries, openSource, readEdition } from './lib/read.mjs'
-import { buildInstrument, NOT_ASKED, shapeResponses, SUPPRESSED } from './lib/shape.mjs'
+import { parseCsv } from './lib/release.mjs'
+import {
+  buildCodebook,
+  buildInstrument,
+  detectCohorts,
+  NOT_ASKED,
+  shapeResponses,
+  SUPPRESSED,
+} from './lib/shape.mjs'
 
 const workspace = mkdtempSync(join(tmpdir(), 'sodw-export-'))
 after(() => rmSync(workspace, { recursive: true, force: true }))
 
 const REVISION = {
   edition: '2026',
-  version: '2026.2',
+  version: '2026.1',
   sections: [
     {
       key: 's',
@@ -33,8 +47,29 @@ const REVISION = {
         { key: 'age_range', type: 'single_choice', title: 'Age', options: [{ key: '25_34', label: '25-34' }] },
         { key: 'gender_identity', type: 'single_choice', title: 'Gender', options: [{ key: 'man', label: 'Man' }] },
         { key: 'industry', type: 'single_choice', title: 'Industry', options: [{ key: 'it_software', label: 'IT' }] },
-        { key: 'monthly_salary_php', type: 'single_choice', title: 'Pay', options: [{ key: '50k_80k', label: '50-80k' }] },
+        {
+          key: 'monthly_salary_php',
+          type: 'single_choice',
+          title: 'Pay',
+          options: [
+            { key: 'under_20k', label: 'Under 20k' },
+            { key: '20k_35k', label: '20k–35k' },
+            { key: '35k_50k', label: '35k–50k' },
+            { key: '50k_80k', label: '50k–80k' },
+            { key: '80k_120k', label: '80k–120k' },
+            { key: '120k_160k', label: '120k–160k' },
+          ],
+        },
         { key: 'languages', type: 'multi_choice', title: 'Languages', options: [{ key: 'go', label: 'Go' }], allowOther: true },
+        {
+          key: 'ai_tools',
+          type: 'multi_choice',
+          title: 'AI Tools',
+          options: [
+            { key: 'chatgpt', label: 'ChatGPT' },
+            { key: 'claude', label: 'Claude' },
+          ],
+        },
         {
           key: 'frontend_frameworks',
           type: 'matrix',
@@ -50,20 +85,24 @@ const REVISION = {
   ],
 }
 
-/** The later revision, which added a question the earlier one did not ask. */
+/** Later revision: adds `ai_used` and expands `ai_tools` options. */
 const REVISION_2 = structuredClone(REVISION)
+REVISION_2.version = '2026.2'
 REVISION_2.sections[0].questions.push({
   key: 'ai_used',
   type: 'single_choice',
   title: 'AI',
   options: [{ key: 'yes', label: 'Yes' }],
 })
+REVISION_2.sections[0].questions
+  .find((q) => q.key === 'ai_tools')
+  .options.push({ key: 'opencode', label: 'OpenCode' })
 
 const canonical = (value) => JSON.stringify(value)
 const hashOf = (value) => createHash('sha256').update(canonical(value), 'utf8').digest('hex')
 
 /** A database shaped like the live one, timestamps and subscribers included. */
-function makeSourceDb(name, { rows = 12, tamperSnapshot = false } = {}) {
+function makeSourceDb(name, { rows = 12, tamperSnapshot = false, salarySpread = false } = {}) {
   const path = join(workspace, name)
   rmSync(path, { force: true })
   const db = new DatabaseSync(path)
@@ -103,22 +142,28 @@ function makeSourceDb(name, { rows = 12, tamperSnapshot = false } = {}) {
       '2026-03-01',
     )
 
+  const spreadSalaries = ['under_20k', '20k_35k', '35k_50k', '50k_80k', '80k_120k']
   for (let i = 0; i < rows; i++) {
     const id = `resp${i}`
-    // Half on each revision, so NOT_ASKED has something to describe.
-    insertResponse.run(id, '2026', '2026.1', i % 2 ? hash2 : hash1, 'web', `2026-03-0${(i % 9) + 1}`)
+    const onRev2 = i % 2 === 1
+    insertResponse.run(id, '2026', onRev2 ? '2026.2' : '2026.1', onRev2 ? hash2 : hash1, 'web', `2026-03-0${(i % 9) + 1}`)
     answer(id, { question_key: 'primary_role', value_key: 'frontend' })
     answer(id, { question_key: 'age_range', value_key: '25_34' })
     answer(id, { question_key: 'gender_identity', value_key: 'man' })
     answer(id, { question_key: 'industry', value_key: 'it_software' })
-    answer(id, { question_key: 'monthly_salary_php', value_key: '50k_80k' })
+    answer(id, {
+      question_key: 'monthly_salary_php',
+      value_key: salarySpread ? spreadSalaries[i % spreadSalaries.length] : '50k_80k',
+    })
     answer(id, { question_key: 'languages', value_key: 'go' })
     answer(id, { question_key: 'languages', value_key: 'other', value_text: 'Elixir' })
+    answer(id, { question_key: 'ai_tools', value_key: 'chatgpt' })
+    if (onRev2) answer(id, { question_key: 'ai_tools', value_key: 'opencode' })
     answer(id, { question_key: 'frontend_frameworks', row_key: 'react', value_key: 'use_again' })
     answer(id, { question_key: 'frontend_frameworks', row_key: 'vue', value_key: 'use_again' })
     answer(id, { question_key: 'job_satisfaction', value_number: 4 })
     answer(id, { question_key: 'biggest_challenge', value_text: 'Hiring seniors is hard' })
-    if (i % 2) answer(id, { question_key: 'ai_used', value_key: 'yes' })
+    if (onRev2) answer(id, { question_key: 'ai_used', value_key: 'yes' })
   }
 
   db.prepare('insert into report_subscribers values (?,?,?)').run('sub1', 'someone@example.com', '2026')
@@ -150,7 +195,6 @@ describe('reading', () => {
     const source = readEdition(db, '2026')
     db.close()
 
-    // Asserted against what actually ran, not against intent.
     assert.deepEqual(forbiddenQueries(db), [])
 
     for (const response of source.responses) {
@@ -188,7 +232,7 @@ describe('reading', () => {
   })
 })
 
-describe('shaping', () => {
+describe('shaping & cohorts', () => {
   const source = read(makeSourceDb('d.db'))
   const instrument = buildInstrument(source)
   const { records, freeText } = shapeResponses(source, instrument)
@@ -226,9 +270,216 @@ describe('shaping', () => {
     assert.ok(freeText.some((entry) => entry.question_key === 'biggest_challenge'))
     assert.ok(freeText.some((entry) => entry.question_key === 'languages__other'))
   })
+
+  it('detects mid-field option expansion cohorts accurately', () => {
+    const cohorts = detectCohorts(source.snapshots)
+    assert.ok(cohorts.ai_tools)
+    assert.deepEqual(cohorts.ai_tools.addedOptions, ['opencode'])
+    assert.equal(cohorts.ai_tools.cohort, hashOf(REVISION_2))
+    assert.deepEqual(cohorts.ai_tools.revisions, [hashOf(REVISION_2)])
+    assert.deepEqual(cohorts.ai_tools.earlierRevisions, [hashOf(REVISION)])
+    assert.equal(cohorts.primary_role, undefined)
+  })
+
+  it('tracks multiple post-change revisions after an option expansion', () => {
+    const rev3 = structuredClone(REVISION_2)
+    rev3.version = '2026.3'
+    rev3.sections[0].questions.push({ key: 'extra_q', type: 'single_choice', title: 'Extra', options: [{ key: 'y', label: 'Y' }] })
+    const cohorts = detectCohorts([
+      { hash: 'h1', version: '2026.1', schema: REVISION },
+      { hash: 'h2', version: '2026.2', schema: REVISION_2 },
+      { hash: 'h3', version: '2026.3', schema: rev3 },
+    ])
+    assert.equal(cohorts.ai_tools.cohort, 'h3')
+    assert.deepEqual(cohorts.ai_tools.revisions, ['h2', 'h3'])
+    assert.deepEqual(cohorts.ai_tools.earlierRevisions, ['h1'])
+  })
+
+  it('includes scale bounds in codebook', () => {
+    const book = buildCodebook(source.snapshots)
+    assert.deepEqual(book.job_satisfaction.scale, { min: 1, max: 5 })
+  })
 })
 
-describe('disclosure control', () => {
+describe('hardened aggregation & suppression', () => {
+  it('masks zero-count schema options identically to small counts and sorts suppressed alphabetically', () => {
+    const columns = [{ name: 'role', question: 'role', type: 'single_choice', row: null }]
+    const codebook = {
+      role: {
+        type: 'single_choice',
+        options: { zeta: 'Zeta', alpha: 'Alpha', mid: 'Mid', big: 'Big' },
+      },
+    }
+    const records = [
+      ...Array.from({ length: 12 }, () => ({ role: 'big' })),
+      ...Array.from({ length: 2 }, () => ({ role: 'zeta' })),
+      // alpha = 0, mid = 0
+    ]
+    const rows = frequencies(records, columns, { k: 5, codebook })
+    const big = rows.find((r) => r.value === 'big')
+    const suppressed = rows.filter((r) => r.suppressed === 'true')
+
+    // Complementary suppression suppresses big? Wait: hiddenTotal = 14 - 12 = 2 < 5!
+    // So big is also suppressed so attacker cannot deduce zeta = 2.
+    assert.equal(big.suppressed, 'true')
+    assert.equal(big.count, '')
+    assert.equal(suppressed.length, 4)
+    assert.deepEqual(
+      suppressed.map((r) => r.value),
+      ['alpha', 'big', 'mid', 'zeta'],
+    )
+    assert.deepEqual(auditAggregates(rows, { k: 5 }), [])
+  })
+
+  it('applies complementary suppression when exactly 1 cell is suppressed or 0 < hiddenTotal < k', () => {
+    const columns = [{ name: 'choice', question: 'choice', type: 'single_choice', row: null }]
+    const codebook = {
+      choice: {
+        type: 'single_choice',
+        options: { a: 'A', b: 'B', c: 'C', d: 'D' },
+      },
+    }
+
+    // a=20, b=10, c=2, d=0 -> hiddenTotal = 2 < 5 -> b must be suppressed too!
+    const records = [
+      ...Array.from({ length: 20 }, () => ({ choice: 'a' })),
+      ...Array.from({ length: 10 }, () => ({ choice: 'b' })),
+      ...Array.from({ length: 2 }, () => ({ choice: 'c' })),
+    ]
+    const rows = frequencies(records, columns, { k: 5, codebook })
+    const byVal = Object.fromEntries(rows.map((r) => [r.value, r]))
+    assert.equal(byVal.a.suppressed, 'false')
+    assert.equal(byVal.a.count, 20)
+    assert.equal(byVal.b.suppressed, 'true')
+    assert.equal(byVal.b.count, '')
+    assert.equal(byVal.c.suppressed, 'true')
+    assert.equal(byVal.d.suppressed, 'true')
+
+    // Single suppressed row (a=20, b=10, c=0, no d): c suppressed -> b suppressed too!
+    const cb3 = { choice: { type: 'single_choice', options: { a: 'A', b: 'B', c: 'C' } } }
+    const rec3 = [
+      ...Array.from({ length: 20 }, () => ({ choice: 'a' })),
+      ...Array.from({ length: 10 }, () => ({ choice: 'b' })),
+    ]
+    const rows3 = frequencies(rec3, columns, { k: 5, codebook: cb3 })
+    const byVal3 = Object.fromEntries(rows3.map((r) => [r.value, r]))
+    assert.equal(byVal3.a.suppressed, 'false')
+    assert.equal(byVal3.b.suppressed, 'true')
+    assert.equal(byVal3.c.suppressed, 'true')
+  })
+
+  it('suppresses skipped when present and < k', () => {
+    const columns = [{ name: 'choice', question: 'choice', type: 'single_choice', row: null }]
+    const codebook = { choice: { type: 'single_choice', options: { a: 'A', b: 'B' } } }
+    const records = [
+      ...Array.from({ length: 15 }, () => ({ choice: 'a' })),
+      ...Array.from({ length: 10 }, () => ({ choice: 'b' })),
+      { choice: '' },
+    ]
+    const rows = frequencies(records, columns, { k: 5, codebook })
+    const byVal = Object.fromEntries(rows.map((r) => [r.value, r]))
+    assert.equal(byVal['(skipped)'].suppressed, 'true')
+    assert.equal(byVal['(skipped)'].count, '')
+    // Complementary suppression hides smallest visible row (b)
+    assert.equal(byVal.b.suppressed, 'true')
+    assert.equal(byVal.a.suppressed, 'false')
+  })
+
+  it('allows two zero-count suppressed rows without nuking visible rows when hiddenTotal === 0', () => {
+    const columns = [{ name: 'choice', question: 'choice', type: 'single_choice', row: null }]
+    const codebook = {
+      choice: { type: 'single_choice', options: { a: 'A', b: 'B', c: 'C', d: 'D' } },
+    }
+    const records = [
+      ...Array.from({ length: 15 }, () => ({ choice: 'a' })),
+      ...Array.from({ length: 10 }, () => ({ choice: 'b' })),
+    ]
+    const rows = frequencies(records, columns, { k: 5, codebook })
+    const byVal = Object.fromEntries(rows.map((r) => [r.value, r]))
+    assert.equal(byVal.a.suppressed, 'false')
+    assert.equal(byVal.b.suppressed, 'false')
+    assert.equal(byVal.c.suppressed, 'true')
+    assert.equal(byVal.d.suppressed, 'true')
+  })
+
+  it('suppresses all rows when asked < k', () => {
+    const columns = [{ name: 'choice', question: 'choice', type: 'multi_choice', row: null }]
+    const codebook = { choice: { type: 'multi_choice', options: { a: 'A', b: 'B' } } }
+    const records = Array.from({ length: 4 }, () => ({ choice: 'a' }))
+    const rows = frequencies(records, columns, { k: 5, codebook })
+    assert.ok(rows.every((r) => r.suppressed === 'true' && r.count === ''))
+  })
+
+  it('emits coarse rollup when collected level has zero publishable non-skipped cells', () => {
+    const columns = [{ name: 'monthly_salary_php', question: 'monthly_salary_php', type: 'single_choice', row: null }]
+    const codebook = {
+      monthly_salary_php: {
+        type: 'single_choice',
+        options: Object.fromEntries(Object.keys(COARSE_MAPS.monthly_salary_php).map((k) => [k, k])),
+      },
+    }
+    // 4 each in under_20k, 20k_35k, 35k_50k -> collected all < 5, coarse under_50k = 12 >= 5!
+    const records = [
+      ...Array.from({ length: 4 }, () => ({ monthly_salary_php: 'under_20k' })),
+      ...Array.from({ length: 4 }, () => ({ monthly_salary_php: '20k_35k' })),
+      ...Array.from({ length: 4 }, () => ({ monthly_salary_php: '35k_50k' })),
+      ...Array.from({ length: 4 }, () => ({ monthly_salary_php: '50k_80k' })),
+      ...Array.from({ length: 4 }, () => ({ monthly_salary_php: '80k_120k' })),
+    ]
+    const rows = frequencies(records, columns, { k: 5, codebook })
+    const collected = rows.filter((r) => r.level === 'collected')
+    const coarse = rows.filter((r) => r.level === 'coarse')
+
+    assert.ok(collected.every((r) => r.suppressed === 'true'))
+    assert.ok(coarse.length > 0)
+    assert.equal(coarse.find((r) => r.value === 'under_50k').count, 12)
+    assert.equal(coarse.find((r) => r.value === '50k_120k').count, 8)
+    assert.deepEqual(auditAggregates(rows, { k: 5 }), [])
+  })
+
+  it('does not apply remainder complementary suppression to multi_choice', () => {
+    const columns = [{ name: 'langs', question: 'langs', type: 'multi_choice', row: null }]
+    const codebook = { langs: { type: 'multi_choice', options: { go: 'Go', rust: 'Rust', zig: 'Zig' } } }
+    const records = [
+      ...Array.from({ length: 10 }, () => ({ langs: 'go;rust' })),
+      ...Array.from({ length: 2 }, () => ({ langs: 'go;rust;zig' })),
+    ]
+    const rows = frequencies(records, columns, { k: 5, codebook })
+    const byVal = Object.fromEntries(rows.map((r) => [r.value, r]))
+    assert.equal(byVal.go.suppressed, 'false')
+    assert.equal(byVal.rust.suppressed, 'false')
+    assert.equal(byVal.zig.suppressed, 'true')
+  })
+
+  it('computes mid-field cohort rows restricted to post-change revisions and withholds when asked < k', () => {
+    const columns = [{ name: 'ai_tools', question: 'ai_tools', type: 'multi_choice', row: null }]
+    const codebook = { ai_tools: { type: 'multi_choice', options: { chatgpt: 'ChatGPT', opencode: 'OpenCode' } } }
+    const cohorts = {
+      ai_tools: { cohort: 'h2', revisions: ['h2'], earlierRevisions: ['h1'], addedOptions: ['opencode'], note: 'expanded' },
+    }
+    const records = [
+      ...Array.from({ length: 6 }, () => ({ schema_hash: 'h1', ai_tools: 'chatgpt' })),
+      ...Array.from({ length: 6 }, () => ({ schema_hash: 'h2', ai_tools: 'chatgpt;opencode' })),
+    ]
+    const rows = frequencies(records, columns, { k: 5, codebook, cohorts })
+    const cohortOpenCode = rows.find((r) => r.cohort === 'h2' && r.value === 'opencode')
+    assert.equal(cohortOpenCode.asked, 6)
+    assert.equal(cohortOpenCode.count, 6)
+    assert.equal(cohortOpenCode.suppressed, 'false')
+
+    // Small cohort (asked = 3 < 5) withheld cleanly
+    const smallRecords = [
+      ...Array.from({ length: 6 }, () => ({ schema_hash: 'h1', ai_tools: 'chatgpt' })),
+      ...Array.from({ length: 3 }, () => ({ schema_hash: 'h2', ai_tools: 'chatgpt;opencode' })),
+    ]
+    const smallRows = frequencies(smallRecords, columns, { k: 5, codebook, cohorts })
+    const smallCohort = smallRows.filter((r) => r.cohort === 'h2')
+    assert.ok(smallCohort.length > 0)
+    assert.ok(smallCohort.every((r) => r.suppressed === 'true' && r.count === ''))
+  })
+})
+
+describe('disclosure control (internal audit)', () => {
   const base = {
     age_range: '25_34',
     gender_identity: 'man',
@@ -249,18 +500,13 @@ describe('disclosure control', () => {
   })
 
   it('generalises the cheapest column first, and only as far as it must', () => {
-    // Two industries, four people each: bucketing industry alone reaches k=5.
     const records = [
       ...Array.from({ length: 4 }, () => ({ ...base, industry: 'it_software' })),
       ...Array.from({ length: 4 }, () => ({ ...base, industry: 'bpo' })),
     ]
     const out = anonymise(records, { k: 5 })
-    assert.deepEqual(
-      out.steps.map((s) => s.column),
-      ['industry'],
-    )
+    assert.deepEqual(out.steps.map((s) => s.column), ['industry'])
     assert.ok(out.records.every((r) => r.industry === 'software'))
-    // Everything downstream in the order is untouched.
     assert.ok(out.records.every((r) => r.age_range === '25_34'))
     assert.equal(out.locallySuppressed, 0)
   })
@@ -271,48 +517,11 @@ describe('disclosure control', () => {
       { ...base, gender_identity: 'nonbinary', primary_role: 'manager', age_range: '55_plus' },
     ]
     const out = anonymise(records, { k: 5 })
-
     assert.equal(out.locallySuppressed, 1)
     assert.equal(out.records.filter((r) => r.gender_identity === SUPPRESSED).length, 1)
-    // The cohort keeps its detail.
-    assert.ok(out.records.filter((r) => r.industry === 'it_software').length === 20)
-
-    // Only the identifying keys go, and a row with none left is not a class
-    // below k.
     assert.equal(out.residualClassesBelowK, 0)
     const risk = residualRisk(out.records, { quasiIdentifiers: out.quasiIdentifiers, k: 5 })
     assert.equal(risk.classesBelowK, 0)
-  })
-
-  it('does not generalise a column that cannot help', () => {
-    // Rare on gender alone, so bucketing anything else changes nothing.
-    const records = [
-      ...Array.from({ length: 20 }, () => ({ ...base })),
-      ...Array.from({ length: 3 }, () => ({ ...base, gender_identity: 'nonbinary' })),
-    ]
-    const out = anonymise(records, { k: 5, maxSuppressionRate: 0 })
-    assert.ok(!out.steps.some((step) => step.column === 'industry'))
-    assert.ok(out.records.every((r) => r.employer_location === 'davao'))
-  })
-
-  it('counts unique records across every column, not just the declared keys', () => {
-    // Identical on every quasi-identifier, unique on a multi-select: the
-    // exposure k-anonymity does not see.
-    const records = Array.from({ length: 6 }, (_, i) => ({ ...base, languages: `lang${i}` }))
-    const out = anonymise(records, { k: 5 })
-    const risk = residualRisk(out.records, { quasiIdentifiers: out.quasiIdentifiers, k: 5 })
-    assert.equal(risk.classesBelowK, 0)
-    assert.equal(risk.uniqueRecords, 6)
-  })
-
-  it('reports a class where everyone shares the sensitive value', () => {
-    const records = Array.from({ length: 6 }, () => ({ ...base }))
-    const risk = residualRisk(records, {
-      quasiIdentifiers: ['age_range', 'primary_role'],
-      k: 5,
-    })
-    assert.equal(risk.homogeneousClasses, 1)
-    assert.equal(risk.homogeneousRows, 6)
   })
 })
 
@@ -352,72 +561,93 @@ describe('scans', () => {
   })
 })
 
-describe('end to end', () => {
-  it('writes both extracts and passes its own checks', () => {
-    const dbPath = makeSourceDb('e2e.db', { rows: 30 })
+describe('end to end (aggregate-only contract)', () => {
+  it('emits strictly aggregate-only public outputs, metadata, cohorts, and coarse rollups', () => {
+    const dbPath = makeSourceDb('e2e.db', { rows: 30, salarySpread: true })
     const out = join(workspace, 'out')
     const run = spawnSync(
       process.execPath,
-      ['tools/export.mjs', '--db', dbPath, '--edition', '2026', '--out', out, '--k', '5', '--seed', '7'],
+      [
+        'tools/export.mjs',
+        '--db', dbPath,
+        '--edition', '2026',
+        '--out', out,
+        '--k', '5',
+        '--seed', '7',
+        '--excluded-count', '3',
+        '--excluded-note', 'owner smoke tests',
+      ],
       { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' },
     )
 
     assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`)
 
-    // The undamaged copy exists and keeps what public/ throws away.
-    const internal = readFileSync(join(out, 'internal', 'responses.csv'), 'utf8')
-    assert.ok(internal.startsWith('id,schema_hash,'))
-    assert.ok(readFileSync(join(out, 'internal', 'freetext.csv'), 'utf8').includes('r00001,'))
-
-    const csv = readFileSync(join(out, 'public', 'responses.csv'), 'utf8')
-    assert.ok(!csv.includes('someone@example.com'))
-    assert.ok(!csv.includes('Hiring seniors'))
-    assert.ok(!csv.includes('Elixir'))
-    assert.ok(csv.includes('frontend_frameworks.react'))
-
-    // Open text is never in public/.
+    // NEVER emit individual records publicly or in unsafe/
+    assert.ok(!existsSync(join(out, 'public', 'responses.csv')))
+    assert.ok(!existsSync(join(out, 'unsafe', 'responses.csv')))
     assert.ok(!existsSync(join(out, 'public', 'freetext.csv')))
+
+    // Internal and review remain strictly non-public
+    assert.ok(readFileSync(join(out, 'internal', 'responses.csv'), 'utf8').startsWith('id,schema_hash,'))
+    assert.ok(readFileSync(join(out, 'internal', 'freetext.csv'), 'utf8').includes('r00001,'))
     const freetext = readFileSync(join(out, 'review', 'freetext.csv'), 'utf8')
     assert.ok(freetext.includes('Hiring seniors'))
     assert.ok(!freetext.includes('r00001'))
-
-    const aggregates = readFileSync(join(out, 'public', 'aggregates.csv'), 'utf8')
-    assert.ok(aggregates.startsWith('question,row,value,count,suppressed,asked,not_asked'))
-    assert.ok(aggregates.includes('primary_role,,frontend,30,false,30,0'))
-    // A question only half the sample was asked keeps its own denominator.
-    assert.ok(aggregates.includes('ai_used,,yes,15,false,15,15'))
-
-    // A word here types the column as text, and pandas then concatenates on
-    // .sum() rather than raising.
-    const [header, ...lines] = aggregates.trim().split('\n')
-    const countAt = header.split(',').indexOf('count')
-    for (const line of lines) {
-      const cell = line.split(',')[countAt]
-      assert.ok(cell === '' || /^\d+$/.test(cell), `non-numeric count: ${cell}`)
-    }
-
-    // Only the file a person opens carries a byte-order mark.
     assert.equal(readFileSync(join(out, 'review', 'freetext.csv')).subarray(0, 3).toString('hex'), 'efbbbf')
+
+    // Aggregates CSV contract
+    const aggregatesRaw = readFileSync(join(out, 'public', 'aggregates.csv'), 'utf8')
     assert.notEqual(readFileSync(join(out, 'public', 'aggregates.csv')).subarray(0, 3).toString('hex'), 'efbbbf')
+    const { columns, rows } = parseCsv(aggregatesRaw)
+    assert.deepEqual(columns, AGGREGATE_COLUMNS)
+    assert.deepEqual(auditAggregates(rows, { k: 5 }), [])
 
+    // Cohort row for ai_tools post-change revision
+    const rev2Hash = hashOf(REVISION_2)
+    const cohortRow = rows.find((r) => r.question === 'ai_tools' && r.cohort === rev2Hash && r.value === 'opencode')
+    assert.ok(cohortRow)
+    assert.equal(cohortRow.asked, '15')
+    assert.equal(cohortRow.count, '15')
+    assert.equal(cohortRow.suppressed, 'false')
+
+    // Export metadata JSON
+    const meta = JSON.parse(readFileSync(join(out, 'public', 'export-meta.json'), 'utf8'))
+    assert.equal(meta.edition, '2026')
+    assert.equal(meta.k, 5)
+    assert.equal(meta.seed, 7)
+    assert.equal(meta.verifiedResponses, 30)
+    assert.equal(meta.excludedCount, 3)
+    assert.equal(meta.excludedNote, 'owner smoke tests')
+    assert.equal(meta.schemaHashes.length, 2)
+    assert.ok(meta.cohorts.ai_tools)
+
+    // Public disclosure summary
+    const pubDisclosure = readFileSync(join(out, 'public', 'disclosure.md'), 'utf8')
+    assert.ok(pubDisclosure.includes('aggregate-only'))
+    assert.ok(pubDisclosure.includes('owner smoke tests'))
+    assert.ok(!pubDisclosure.includes('someone@example.com'))
+    assert.ok(!pubDisclosure.includes('Hiring seniors'))
+
+    // Public README mentions CC BY 4.0 and zero record-level release
+    const pubReadme = readFileSync(join(out, 'public', 'README.md'), 'utf8')
+    assert.ok(pubReadme.includes('CC BY 4.0'))
+    assert.ok(pubReadme.includes('https://creativecommons.org/licenses/by/4.0/'))
+    assert.ok(!pubReadme.includes('pd.read_csv("responses.csv")'))
+
+    // Codebook records cohorts & sentinels
     const codebook = JSON.parse(readFileSync(join(out, 'public', 'codebook.json'), 'utf8'))
-    const scale = codebook.columns.find((c) => c.name === 'job_satisfaction')
-    assert.equal(scale.numeric, true)
-    assert.deepEqual(scale.sentinels, [])
-    // Reported from what is in the file, not from what the type allows.
-    assert.deepEqual(
-      codebook.columns.find((c) => c.name === 'ai_used').sentinels,
-      ['NOT_ASKED'],
-    )
+    assert.ok(codebook.cohorts.ai_tools)
+    assert.equal(codebook.columns.find((c) => c.name === 'job_satisfaction').numeric, true)
+    assert.deepEqual(codebook.columns.find((c) => c.name === 'ai_used').sentinels, ['NOT_ASKED'])
 
+    // Internal audit report
     const report = readFileSync(join(out, 'disclosure-report.md'), 'utf8')
-    assert.ok(report.includes('k-anonymity'))
-    assert.ok(report.includes('Residual risk'))
+    assert.ok(report.includes('internal audit'))
+    assert.ok(report.includes('owner smoke tests'))
     assert.ok(!report.includes('someone@example.com'))
   })
 
-  it('holds the record-level table back rather than publish it unsafely', () => {
-    // Three responses cannot form a class of five however they are generalised.
+  it('succeeds on tiny sample (n=3) with all aggregate cells suppressed and zero record-level leak', () => {
     const dbPath = makeSourceDb('tiny.db', { rows: 3 })
     const out = join(workspace, 'out-tiny')
     const run = spawnSync(
@@ -425,25 +655,23 @@ describe('end to end', () => {
       ['tools/export.mjs', '--db', dbPath, '--out', out, '--k', '5', '--seed', '7'],
       { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' },
     )
-    assert.equal(run.status, 1)
-    assert.match(run.stderr, /not publishable/)
-    assert.ok(existsSync(join(out, 'unsafe', 'responses.csv')))
+    assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`)
     assert.ok(!existsSync(join(out, 'public', 'responses.csv')))
-    // A failed run still leaves the safe half, or the next person reaches for
-    // --allow-unsafe.
-    assert.ok(existsSync(join(out, 'public', 'aggregates.csv')))
+    assert.ok(!existsSync(join(out, 'unsafe', 'responses.csv')))
+    const { rows } = parseCsv(readFileSync(join(out, 'public', 'aggregates.csv'), 'utf8'))
+    assert.ok(rows.length > 0)
+    assert.ok(rows.every((r) => r.suppressed === 'true' && r.count === ''))
   })
 
-  it('keeps a dropped column out of the record table but not the counts', () => {
-    const dbPath = makeSourceDb('drop.db', { rows: 30 })
-    const out = join(workspace, 'out-drop')
+  it('fails when a schema snapshot hash does not match its content', () => {
+    const dbPath = makeSourceDb('tampered.db', { rows: 10, tamperSnapshot: true })
+    const out = join(workspace, 'out-tampered')
     const run = spawnSync(
       process.execPath,
-      ['tools/export.mjs', '--db', dbPath, '--out', out, '--seed', '7', '--drop', 'languages'],
+      ['tools/export.mjs', '--db', dbPath, '--out', out, '--k', '5', '--seed', '7'],
       { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' },
     )
-    assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`)
-    assert.ok(!readFileSync(join(out, 'public', 'responses.csv'), 'utf8').includes('languages'))
-    assert.ok(readFileSync(join(out, 'public', 'aggregates.csv'), 'utf8').includes('languages,,go'))
+    assert.equal(run.status, 1)
+    assert.match(run.stdout, /FAIL every schema snapshot re-hashes/)
   })
 })

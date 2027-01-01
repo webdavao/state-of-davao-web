@@ -5,6 +5,7 @@
   "description": "Builds the analysable and publishable extracts of an edition, with disclosure control.",
   "scripts": {
     "export": "node --no-warnings=ExperimentalWarning export.mjs",
-    "test": "node --no-warnings=ExperimentalWarning --test export.test.mjs"
+    "release": "node release.mjs",
+    "test": "node --no-warnings=ExperimentalWarning --test export.test.mjs release.test.mjs"
   }
 }

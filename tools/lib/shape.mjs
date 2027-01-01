@@ -89,6 +89,7 @@ export function buildCodebook(snapshots) {
       for (const option of question.options ?? []) entry.options[option.key] = option.label
       for (const row of question.rows ?? []) entry.rows[row.key] = row.label
       for (const column of question.columns ?? []) entry.columns[column.key] = column.label
+      if (question.scale) entry.scale = question.scale
       if (question.allowOther) entry.options.other = question.otherLabel ?? 'Other (write-in)'
     }
   }
@@ -98,6 +99,68 @@ export function buildCodebook(snapshots) {
     }
   }
   return book
+}
+
+/**
+ * Detects questions whose option list expanded across schema snapshots (for
+ * example a multi-choice checklist where a later revision added options).
+ *
+ * Returns a map keyed by question key with:
+ *   cohort           — latest snapshot hash carrying the expanded option list
+ *   revisions        — all post-change snapshot hashes (same expanded options)
+ *   earlierRevisions — snapshot hashes prior to the expansion
+ *   addedOptions     — option keys introduced by the expansion
+ *   note             — human-readable explanation
+ */
+export function detectCohorts(snapshots) {
+  const history = new Map()
+  for (const snapshot of snapshots) {
+    if (!snapshot.schema) continue
+    for (const question of questionsOf(snapshot.schema)) {
+      if (question.role === 'report_email') continue
+      if (!question.options || question.options.length === 0) continue
+      const keys = new Set(question.options.map((opt) => opt.key))
+      if (question.allowOther) keys.add('other')
+      const list = history.get(question.key) ?? []
+      list.push({ hash: snapshot.hash, version: snapshot.version, keys })
+      history.set(question.key, list)
+    }
+  }
+
+  const cohorts = {}
+  for (const [questionKey, entries] of history) {
+    if (entries.length < 2) continue
+
+    // Find the last point where new option keys appeared relative to earlier
+    // revisions. Any revision from that point onward shares the expanded list.
+    const seenKeys = new Set(entries[0].keys)
+    let changeIndex = -1
+    let addedAtChange = []
+
+    for (let i = 1; i < entries.length; i++) {
+      const added = [...entries[i].keys].filter((key) => !seenKeys.has(key))
+      if (added.length > 0) {
+        changeIndex = i
+        addedAtChange = added
+      }
+      for (const key of entries[i].keys) seenKeys.add(key)
+    }
+
+    if (changeIndex === -1) continue
+
+    const earlierRevisions = [...new Set(entries.slice(0, changeIndex).map((e) => e.hash))]
+    const postRevisions = [...new Set(entries.slice(changeIndex).map((e) => e.hash))]
+    const latestHash = postRevisions[postRevisions.length - 1]
+
+    cohorts[questionKey] = {
+      cohort: latestHash,
+      revisions: postRevisions,
+      earlierRevisions,
+      addedOptions: addedAtChange.sort(),
+      note: `Option list expanded mid-field (added: ${addedAtChange.sort().join(', ')}); cohort rows cover post-change revision(s) only.`,
+    }
+  }
+  return cohorts
 }
 
 /**
