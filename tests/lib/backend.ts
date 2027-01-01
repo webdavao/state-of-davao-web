@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
@@ -11,51 +11,63 @@ export const WORK = join(TESTS_DIR, '.work')
 export const EDITION = process.env.TEST_EDITION ?? '2026'
 export const PORTS = {
   backend: Number(process.env.TEST_BACKEND_PORT ?? 8390),
-  frontend: Number(process.env.TEST_FRONTEND_PORT ?? 5390),
   storybook: Number(process.env.TEST_STORYBOOK_PORT ?? 6390),
 }
 
 export const BACKEND_URL = `http://127.0.0.1:${PORTS.backend}`
-export const FRONTEND_URL = `http://127.0.0.1:${PORTS.frontend}`
+// One origin: the compiled Go/PBSSR binary serves both the API and SSR routes.
+export const FRONTEND_URL = BACKEND_URL
 export const STORYBOOK_URL = `http://127.0.0.1:${PORTS.storybook}`
 
 export const WORK_BACKEND = join(WORK, 'backend')
 export const WORK_DATA = join(WORK, 'pb_data')
 export const DB_PATH = join(WORK_DATA, 'data.db')
+export const SERVER_BIN = join(WORK, 'bin', process.platform === 'win32' ? 'sodw.exe' : 'sodw')
 
-/** Read from the Dockerfile, so tests exercise what actually ships. */
-export function pinnedPocketBaseVersion(): string {
-  const dockerfile = readFileSync(join(REPO, 'backend/Dockerfile'), 'utf8')
-  const match = dockerfile.match(/ARG PB_VERSION=([\d.]+)/)
-  if (!match) throw new Error('could not read PB_VERSION from backend/Dockerfile')
-  return match[1]
+const SSR_MANIFEST = join(REPO, 'frontend', 'dist', 'server', 'ssr', 'pbssr-manifest.json')
+const FRONTEND_DIR = join(REPO, 'frontend')
+
+function newestMtimeMs(targetPath: string): number {
+  if (!existsSync(targetPath)) return 0
+  const stat = statSync(targetPath)
+  if (!stat.isDirectory()) return stat.mtimeMs
+  let newest = stat.mtimeMs
+  for (const entry of readdirSync(targetPath, { withFileTypes: true })) {
+    const child = newestMtimeMs(join(targetPath, entry.name))
+    if (child > newest) newest = child
+  }
+  return newest
 }
 
-const ARCHES: Record<string, string> = { x64: 'amd64', arm64: 'arm64', arm: 'armv7' }
+function isFrontendDistStale(): boolean {
+  if (!existsSync(SSR_MANIFEST)) return true
+  const manifestMtime = statSync(SSR_MANIFEST).mtimeMs
+  const inputs = ['src', 'public', 'index.html', 'vite.config.ts', 'package.json', 'package-lock.json']
+  return inputs.some((rel) => newestMtimeMs(join(FRONTEND_DIR, rel)) > manifestMtime)
+}
 
-/** Downloads the pinned binary on first run and caches it under .work. */
-export function ensurePocketBase(): string {
-  const version = pinnedPocketBaseVersion()
-  const dir = join(WORK, 'pocketbase', version)
-  const bin = join(dir, 'pocketbase')
-  if (existsSync(bin)) return bin
-
-  const arch = ARCHES[process.arch]
-  if (!arch) throw new Error(`unsupported architecture: ${process.arch}`)
-
-  console.log(`  fetching PocketBase v${version} (${arch}) — first run only`)
-  mkdirSync(dir, { recursive: true })
-  const zip = join(dir, 'pb.zip')
-  execFileSync('curl', [
-    '-sSL',
-    '-o',
-    zip,
-    `https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_linux_${arch}.zip`,
-  ])
-  execFileSync('unzip', ['-q', '-o', zip, 'pocketbase', '-d', dir])
-  execFileSync('chmod', ['+x', bin])
-  rmSync(zip)
-  return bin
+/**
+ * Ensures frontend/dist is built (when missing, stale, or SODW_REBUILD=1) and
+ * compiles the Go/PBSSR binary into .work/bin/sodw. Set SODW_SKIP_BUILD=1 to
+ * reuse an existing binary without invoking npm or go.
+ */
+export function ensureServerBinary(): string {
+  if (!process.env.SODW_SKIP_BUILD) {
+    if (process.env.SODW_REBUILD === '1' || isFrontendDistStale()) {
+      rmSync(join(FRONTEND_DIR, 'dist', 'client'), { recursive: true, force: true })
+      rmSync(join(FRONTEND_DIR, 'dist', 'server'), { recursive: true, force: true })
+      execFileSync('npm', ['run', 'build'], { cwd: FRONTEND_DIR, stdio: 'inherit' })
+    }
+    mkdirSync(dirname(SERVER_BIN), { recursive: true })
+    execFileSync('go', ['build', '-o', SERVER_BIN, './cmd/sodw'], {
+      cwd: REPO,
+      stdio: 'inherit',
+    })
+  }
+  if (!existsSync(SERVER_BIN)) {
+    throw new Error(`server binary not found at ${SERVER_BIN} (unset SODW_SKIP_BUILD to build it)`)
+  }
+  return SERVER_BIN
 }
 
 /**
@@ -65,7 +77,13 @@ export function ensurePocketBase(): string {
 export function prepareBackend(): void {
   rmSync(WORK_BACKEND, { recursive: true, force: true })
   rmSync(WORK_DATA, { recursive: true, force: true })
-  cpSync(join(REPO, 'backend'), WORK_BACKEND, { recursive: true })
+  mkdirSync(WORK_BACKEND, { recursive: true })
+  cpSync(join(REPO, 'backend', 'pb_migrations'), join(WORK_BACKEND, 'pb_migrations'), {
+    recursive: true,
+  })
+  cpSync(join(REPO, 'backend', 'schema'), join(WORK_BACKEND, 'schema'), {
+    recursive: true,
+  })
 
   const schemaPath = join(WORK_BACKEND, 'schema', `${EDITION}.json`)
   const schema = JSON.parse(readFileSync(schemaPath, 'utf8'))
