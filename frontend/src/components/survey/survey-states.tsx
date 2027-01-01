@@ -69,7 +69,7 @@ export function SurveyUnavailable({ title, status }: { title: string; status: Ed
         <h1 className="font-heading text-2xl font-medium tracking-tight">{title}</h1>
         <p className="text-sm text-muted-foreground">
           {closed
-            ? 'This edition has closed. Thank you to everyone who took part. The anonymised dataset and the write-up are being prepared now.'
+            ? 'This edition has closed. Thank you to everyone who took part. The anonymised aggregate data and the write-up are being prepared now.'
             : 'This edition is not open yet. It will be announced in the local developer communities when it is.'}
         </p>
       </div>

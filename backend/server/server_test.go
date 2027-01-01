@@ -47,7 +47,26 @@ globalThis.__PB_SSR__ = {
 	}
 }
 
+func syntheticEditionsFS() fstest.MapFS {
+	return fstest.MapFS{
+		"2026/v1/manifest.json": {Data: []byte(`{
+			"title": "State of Davao Web 2026",
+			"publishedAt": "2026-08-01",
+			"fieldworkLabel": "May–June 2026",
+			"verifiedResponses": 140,
+			"license": { "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/" }
+		}`)},
+		"2026/v1/report.json":    {Data: []byte(`{"version":"v1","highlights":["ok"]}`)},
+		"2026/v1/report.md":      {Data: []byte("# State of Davao Web 2026\n")},
+		"2026/v1/aggregates.csv": {Data: []byte("question,option,count\nlang,js,100\n")},
+	}
+}
+
 func newConfiguredTestServer(t *testing.T, dev bool) (*pocketbase.PocketBase, http.Handler, *atomic.Int64) {
+	return newConfiguredTestServerWithEditions(t, dev, syntheticEditionsFS())
+}
+
+func newConfiguredTestServerWithEditions(t *testing.T, dev bool, editionsFS fstest.MapFS) (*pocketbase.PocketBase, http.Handler, *atomic.Int64) {
 	t.Helper()
 	t.Setenv("APP_ORIGIN", "")
 
@@ -66,6 +85,7 @@ func newConfiguredTestServer(t *testing.T, dev bool) (*pocketbase.PocketBase, ht
 
 	cfg := Config{
 		PublicFS:        syntheticDistFS(),
+		EditionsFS:      editionsFS,
 		SchemaDir:       filepath.Join("..", "schema"),
 		MigrationsDir:   filepath.Join("..", "pb_migrations"),
 		FallbackToShell: true,
@@ -438,10 +458,13 @@ func TestProductionDistSSREndToEnd(t *testing.T) {
 		t.Fatalf("OnServe: %v", err)
 	}
 
-	// GET / returns 200 HTML with real SSR content and caches across repeated requests.
+	// GET / returns 200 HTML with real SSR content, public Cache-Control, and caches across repeated requests.
 	root1 := doJSON(t, mux, http.MethodGet, "/", nil)
 	if root1.Code != http.StatusOK || !strings.Contains(root1.Body.String(), "What it asks about") {
 		t.Fatalf("GET /: status=%d body_len=%d", root1.Code, root1.Body.Len())
+	}
+	if got := root1.Header().Get("Cache-Control"); got != "public, max-age=60" {
+		t.Fatalf("GET /: Cache-Control=%q, want public, max-age=60", got)
 	}
 	if got := ssrSchemaFetches.Load(); got != 1 {
 		t.Fatalf("after first GET /, got %d SSR schema fetches, want 1", got)
@@ -455,23 +478,50 @@ func TestProductionDistSSREndToEnd(t *testing.T) {
 		t.Fatalf("expected second GET / to hit cache (still 1 fetch), got %d", got)
 	}
 
-	// GET /survey returns 200 HTML with real SSR content and stays uncached.
+	// GET /editions, /2026, /2026/data emit public Cache-Control.
+	for _, p := range []string{"/editions", "/2026", "/2026/data"} {
+		res := doJSON(t, mux, http.MethodGet, p, nil)
+		if res.Code != http.StatusOK {
+			t.Fatalf("GET %s: status=%d", p, res.Code)
+		}
+		if got := res.Header().Get("Cache-Control"); got != "public, max-age=60" {
+			t.Fatalf("GET %s: Cache-Control=%q, want public, max-age=60", p, got)
+		}
+	}
+
+	// Dynamic /sitemap.xml is served by Go results routes, not shadowed by static files.
+	sm := doJSON(t, mux, http.MethodGet, "/sitemap.xml", nil)
+	if sm.Code != http.StatusOK || !strings.Contains(sm.Header().Get("Content-Type"), "application/xml") {
+		t.Fatalf("GET /sitemap.xml: status=%d ct=%q", sm.Code, sm.Header().Get("Content-Type"))
+	}
+	if !strings.Contains(sm.Body.String(), "/editions</loc>") {
+		t.Fatalf("GET /sitemap.xml did not include dynamic /editions entry: %s", sm.Body.String())
+	}
+
+	// GET /survey returns 200 HTML with real SSR content, stays uncached and non-public.
+	beforeSurvey := ssrSchemaFetches.Load()
 	survey1 := doJSON(t, mux, http.MethodGet, "/survey", nil)
 	if survey1.Code != http.StatusOK || !strings.Contains(survey1.Body.String(), "Privacy and consent") {
 		t.Fatalf("GET /survey: status=%d body_len=%d", survey1.Code, survey1.Body.Len())
+	}
+	if cc := survey1.Header().Get("Cache-Control"); strings.Contains(cc, "public") {
+		t.Fatalf("GET /survey must not return public Cache-Control, got %q", cc)
 	}
 	survey2 := doJSON(t, mux, http.MethodGet, "/survey", nil)
 	if survey2.Code != http.StatusOK || !strings.Contains(survey2.Body.String(), "Privacy and consent") {
 		t.Fatalf("second GET /survey: status=%d body_len=%d", survey2.Code, survey2.Body.Len())
 	}
-	if got := ssrSchemaFetches.Load(); got != 3 {
-		t.Fatalf("expected /survey to bypass cache (3 total fetches), got %d", got)
+	if got := ssrSchemaFetches.Load() - beforeSurvey; got != 2 {
+		t.Fatalf("expected /survey to bypass cache (2 fetches), got %d", got)
 	}
 
-	// Unknown route returns 404 HTML with not-found page.
+	// Unknown route returns 404 HTML with not-found page and no public Cache-Control.
 	notFound := doJSON(t, mux, http.MethodGet, "/definitely-not-a-page", nil)
 	if notFound.Code != http.StatusNotFound || !strings.Contains(notFound.Body.String(), "There is nothing at this address") {
 		t.Fatalf("GET /definitely-not-a-page: status=%d body=%s", notFound.Code, notFound.Body.String())
+	}
+	if cc := notFound.Header().Get("Cache-Control"); strings.Contains(cc, "public") {
+		t.Fatalf("404 must not return public Cache-Control, got %q", cc)
 	}
 
 	// Private server manifest is never served.
@@ -620,5 +670,152 @@ func TestSubmitRouteEdgeCases(t *testing.T) {
 	}
 	if got, want := rec.GetString("source"), strings.Repeat("ñ", 32); got != want {
 		t.Fatalf("truncated source mismatch: got %d runes (%q), want 32", len([]rune(got)), got)
+	}
+}
+
+func TestNotifyEndpointAndRateLimitMigration(t *testing.T) {
+	app, mux, _ := newConfiguredTestServer(t, false)
+
+	// 1. Rate-limit rule for POST /api/survey/notify sits before /api/ and preserves existing rules.
+	rules := app.Settings().RateLimits.Rules
+	notifyIdx, submitIdx, apiIdx := -1, -1, -1
+	for i, r := range rules {
+		switch r.Label {
+		case "POST /api/survey/notify":
+			notifyIdx = i
+			if r.MaxRequests != 15 || r.Duration != 3600 {
+				t.Fatalf("unexpected notify rule limits: %+v", r)
+			}
+		case "POST /api/survey/submit":
+			submitIdx = i
+		case "/api/":
+			apiIdx = i
+		}
+	}
+	if notifyIdx == -1 || submitIdx == -1 || apiIdx == -1 {
+		t.Fatalf("missing expected rate limit rules: %+v", rules)
+	}
+	if notifyIdx >= apiIdx {
+		t.Fatalf("expected notify rule (%d) before /api/ (%d)", notifyIdx, apiIdx)
+	}
+
+	// 2. Honeypot checked first.
+	w := doJSON(t, mux, http.MethodPost, "/api/survey/notify", map[string]any{
+		"email":   "not-checked",
+		"edition": "bad",
+		"hp":      "bot",
+	})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("honeypot notify: got %d, want 400", w.Code)
+	}
+
+	// 3. Invalid email and edition return 400 with field-level errors.
+	w = doJSON(t, mux, http.MethodPost, "/api/survey/notify", map[string]any{
+		"email":   "not-an-email",
+		"edition": "1999",
+		"hp":      "",
+	})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("invalid notify: got %d, want 400 (body: %s)", w.Code, w.Body.String())
+	}
+	var errResp struct {
+		Data map[string]struct {
+			Code string `json:"code"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &errResp); err != nil {
+		t.Fatalf("unmarshal error: %v", err)
+	}
+	if errResp.Data["email"].Code != "validation_invalid_email" || errResp.Data["edition"].Code != "validation_invalid_edition" {
+		t.Fatalf("unexpected validation errors: %s", w.Body.String())
+	}
+
+	// Too-long email (>254 chars) rejected.
+	longEmail := strings.Repeat("a", 245) + "@example.com"
+	w = doJSON(t, mux, http.MethodPost, "/api/survey/notify", map[string]any{
+		"email":   longEmail,
+		"edition": "2027",
+	})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("overlong email: got %d, want 400", w.Code)
+	}
+
+	// 4. Valid signup is stored lowercase and idempotently.
+	for i := 0; i < 2; i++ {
+		w = doJSON(t, mux, http.MethodPost, "/api/survey/notify", map[string]any{
+			"email":   "Dev@Example.ORG",
+			"edition": "2027",
+			"hp":      "",
+		})
+		if w.Code != http.StatusOK {
+			t.Fatalf("valid notify #%d: got %d %s", i+1, w.Code, w.Body.String())
+		}
+		if !strings.Contains(w.Body.String(), `"ok":true`) || !strings.Contains(w.Body.String(), `"edition":"2027"`) {
+			t.Fatalf("unexpected notify response: %s", w.Body.String())
+		}
+	}
+	subs, err := app.FindRecordsByFilter("report_subscribers", "email = {:email} && edition = {:edition}", "", 10, 0, dbx.Params{
+		"email":   "dev@example.org",
+		"edition": "2027",
+	})
+	if err != nil || len(subs) != 1 {
+		t.Fatalf("expected 1 idempotent subscriber, got %d (err=%v)", len(subs), err)
+	}
+}
+
+func TestResultsRoutesAndCacheAllowlist(t *testing.T) {
+	_, mux, ssrRenders := newConfiguredTestServer(t, false)
+
+	// Published results API routes are mounted with X-Robots-Tag.
+	w := doJSON(t, mux, http.MethodGet, "/api/results/editions", nil)
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"2026"`) {
+		t.Fatalf("GET /api/results/editions: %d %s", w.Code, w.Body.String())
+	}
+	if got := w.Header().Get("X-Robots-Tag"); got != "noindex, nofollow" {
+		t.Fatalf("expected noindex on /api/results/editions, got %q", got)
+	}
+
+	w = doJSON(t, mux, http.MethodGet, "/api/results/2026", nil)
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"latestVersion":"v1"`) {
+		t.Fatalf("GET /api/results/2026: %d %s", w.Code, w.Body.String())
+	}
+
+	// Static companion routes work without noindex.
+	for _, tc := range []struct {
+		path string
+		want string
+	}{
+		{"/data/2026/latest/aggregates.csv", "text/csv; charset=utf-8"},
+		{"/2026/report.md", "text/markdown; charset=utf-8"},
+		{"/llms.txt", "text/plain; charset=utf-8"},
+		{"/sitemap.xml", "application/xml; charset=utf-8"},
+	} {
+		w := doJSON(t, mux, http.MethodGet, tc.path, nil)
+		if w.Code != http.StatusOK || w.Header().Get("Content-Type") != tc.want {
+			t.Fatalf("GET %s: status=%d ct=%q body=%s", tc.path, w.Code, w.Header().Get("Content-Type"), w.Body.String())
+		}
+		if got := w.Header().Get("X-Robots-Tag"); got != "" {
+			t.Fatalf("GET %s: unexpected X-Robots-Tag=%q", tc.path, got)
+		}
+	}
+
+	// /editions, /2026, and /2026/data are cached across repeated requests; /survey is not.
+	for _, p := range []string{"/editions", "/2026", "/2026/data"} {
+		before := ssrRenders.Load()
+		r1 := doJSON(t, mux, http.MethodGet, p, nil)
+		r2 := doJSON(t, mux, http.MethodGet, p, nil)
+		if r1.Code != http.StatusOK || r2.Code != http.StatusOK {
+			t.Fatalf("GET %s: statuses %d, %d", p, r1.Code, r2.Code)
+		}
+		if got := ssrRenders.Load() - before; got != 1 {
+			t.Fatalf("expected %s to render once and hit cache, got %d renders", p, got)
+		}
+	}
+
+	before := ssrRenders.Load()
+	_ = doJSON(t, mux, http.MethodGet, "/survey", nil)
+	_ = doJSON(t, mux, http.MethodGet, "/survey", nil)
+	if got := ssrRenders.Load() - before; got != 2 {
+		t.Fatalf("expected /survey to bypass cache (2 renders), got %d", got)
 	}
 }

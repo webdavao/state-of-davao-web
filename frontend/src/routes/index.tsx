@@ -3,6 +3,8 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, Share2 } from 'lucide-react'
 
 import { WebDavaoLogo, Wordmark } from '@/components/brand/wordmark'
+import { NotifyForm } from '@/components/report/notify-form'
+import { ReportView } from '@/components/report/report-view'
 import { ShareDialog } from '@/components/share/share-dialog'
 import { ThemeToggle } from '@/components/theme-toggle'
 import {
@@ -11,22 +13,74 @@ import {
   SurveyUnavailable,
 } from '@/components/survey/survey-states'
 import { Button } from '@/components/ui/button'
-import { CREDIT, ESTIMATED_TIME, LANDING, SHARE, TAGLINE } from '@/content/site'
+import { CREDIT, ESTIMATED_TIME, LANDING, REPORTS, SHARE, TAGLINE } from '@/content/site'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
+import {
+  editionReleaseQueryOptions,
+  resultsEditionsQueryOptions,
+  resultsKeys,
+  useEditionRelease,
+  useResultsEditions,
+} from '@/hooks/use-results'
 import { surveyKeys, surveySchemaQueryOptions, useSurveySchema } from '@/hooks/use-survey'
 import { EDITION } from '@/lib/edition'
+import type { EditionReleasePayload, EditionReleaseSummary } from '@/lib/results-schema'
+import { buildReportJsonLd, SITE_ORIGIN } from '@/lib/structured-data'
 import { cn } from '@/lib/utils'
 import type { EditionSchema, Section } from '@/lib/survey-schema'
 
-const LANDING_CANONICAL = 'https://state.webdavao.org/'
+const LANDING_CANONICAL = `${SITE_ORIGIN}/`
 
 export const Route = createFileRoute('/')({
   loader: async ({ context }) => {
-    await context.queryClient.prefetchQuery(surveySchemaQueryOptions(EDITION))
-    return context.queryClient.getQueryData<EditionSchema>(surveyKeys.schema(EDITION)) ?? null
+    await Promise.allSettled([
+      context.queryClient.prefetchQuery(surveySchemaQueryOptions(EDITION)),
+      context.queryClient.prefetchQuery(resultsEditionsQueryOptions()),
+    ])
+
+    const schema = context.queryClient.getQueryData<EditionSchema>(surveyKeys.schema(EDITION)) ?? null
+    const editions =
+      context.queryClient.getQueryData<EditionReleaseSummary[]>(resultsKeys.editions()) ?? []
+
+    let release: EditionReleasePayload | null = null
+    const hasCurrentRelease = editions.some((item) => item.edition === EDITION)
+    if (schema?.status === 'closed' && hasCurrentRelease) {
+      await context.queryClient
+        .prefetchQuery(editionReleaseQueryOptions(EDITION))
+        .catch(() => undefined)
+      release =
+        context.queryClient.getQueryData<EditionReleasePayload>(resultsKeys.release(EDITION)) ??
+        null
+    }
+
+    return { schema, editions, release }
   },
   head: ({ loaderData }) => {
-    const title = loaderData?.title ?? 'State of Davao Web 2026'
+    const release = loaderData?.release
+    if (release) {
+      const title = release.report.title
+      const description = release.report.subtitle
+      return {
+        meta: [
+          { title },
+          { name: 'description', content: description },
+          { property: 'og:title', content: title },
+          { property: 'og:description', content: description },
+          { property: 'og:url', content: LANDING_CANONICAL },
+          { name: 'twitter:title', content: title },
+          { name: 'twitter:description', content: description },
+        ],
+        links: [{ rel: 'canonical', href: LANDING_CANONICAL }],
+        scripts: [
+          {
+            type: 'application/ld+json',
+            children: JSON.stringify(buildReportJsonLd(release, LANDING_CANONICAL)),
+          },
+        ],
+      }
+    }
+
+    const title = loaderData?.schema?.title ?? 'State of Davao Web 2026'
     return {
       meta: [
         { title },
@@ -42,6 +96,14 @@ export const Route = createFileRoute('/')({
 
 function LandingPage() {
   const { data: schema, isPending, isFetching, error, refetch } = useSurveySchema(EDITION)
+  const { data: editions = [] } = useResultsEditions()
+
+  const hasCurrentRelease = editions.some((item) => item.edition === EDITION)
+  const shouldLoadRelease = schema?.status === 'closed' && hasCurrentRelease
+  const releaseQuery = useEditionRelease(shouldLoadRelease ? EDITION : '')
+
+  const latestPublished = editions[0] ?? null
+  const nextEdition = String(Number(EDITION) + 1 || 2027)
 
   const outcome = isPending ? 'pending' : error || !schema ? 'failed' : schema.status
   useTrackOnce(
@@ -70,14 +132,39 @@ function LandingPage() {
   }
 
   if (schema.status !== 'open') {
+    if (shouldLoadRelease && releaseQuery.data) {
+      return <ReportView payload={releaseQuery.data} isHome />
+    }
     return (
       <Bare>
-        <SurveyUnavailable title={schema.title} status={schema.status} />
+        <div className="grid gap-10">
+          <SurveyUnavailable title={schema.title} status={schema.status} />
+          <div className="mx-auto grid w-full max-w-xl gap-6">
+            <NotifyForm edition={nextEdition} />
+            <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
+              <Link
+                to="/editions"
+                className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+              >
+                Browse all editions
+              </Link>
+              {latestPublished && latestPublished.edition !== EDITION && (
+                <Link
+                  to="/$edition"
+                  params={{ edition: latestPublished.edition }}
+                  className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                >
+                  Read the {latestPublished.edition} report
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
       </Bare>
     )
   }
 
-  return <OpenEdition schema={schema} />
+  return <OpenEdition schema={schema} latestPublished={latestPublished} />
 }
 
 const RAYS = { width: '165%', x: 35.41, y: 49.84 }
@@ -116,7 +203,13 @@ function questionCount(section: Section): string {
   return total === 1 ? '1 question' : `${total} questions`
 }
 
-function OpenEdition({ schema }: { schema: EditionSchema }) {
+function OpenEdition({
+  schema,
+  latestPublished,
+}: {
+  schema: EditionSchema
+  latestPublished: EditionReleaseSummary | null
+}) {
   const track = useAnalytics()
 
   // Gold, not the deep green primary: the hero is that same green.
@@ -170,6 +263,15 @@ function OpenEdition({ schema }: { schema: EditionSchema }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {start}
             <p className="text-sm text-hero-foreground/90">Takes {ESTIMATED_TIME}.</p>
+            {latestPublished && (
+              <Link
+                to="/$edition"
+                params={{ edition: latestPublished.edition }}
+                className="text-sm font-medium text-hero-foreground underline decoration-hero-foreground/45 underline-offset-4 hover:decoration-hero-foreground"
+              >
+                {REPORTS.readLatest} ({latestPublished.edition})
+              </Link>
+            )}
           </div>
         </div>
       </section>

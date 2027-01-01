@@ -5,6 +5,7 @@ package server
 import (
 	"fmt"
 	"io/fs"
+	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -17,6 +18,7 @@ import (
 	"github.com/pocketbase/pocketbase/plugins/jsvm"
 	"github.com/pocketbase/pocketbase/tools/hook"
 
+	"github.com/webdavao/state-of-davao-web/backend/results"
 	"github.com/webdavao/state-of-davao-web/backend/survey"
 )
 
@@ -33,6 +35,11 @@ type Config struct {
 	PublicFS fs.FS
 	// PublicDir supplies a disk frontend build directory (dev or explicit override).
 	PublicDir string
+	// EditionsFS supplies an embedded published editions archive (production).
+	// When non-nil, EditionsDir is ignored.
+	EditionsFS fs.FS
+	// EditionsDir supplies a disk published editions archive directory (dev or explicit override).
+	EditionsDir string
 	// AllowMissingBuild allows starting before frontend/dist exists.
 	AllowMissingBuild bool
 	// SchemaDir holds edition JSON files (loaded on each request).
@@ -66,6 +73,8 @@ func configureApp(app core.App, cfg Config) error {
 	allowFetch, err := fetch.AllowRoutes(
 		"GET /api/survey/editions",
 		"GET /api/survey/schema/{edition}",
+		"GET /api/results/editions",
+		"GET /api/results/{edition}",
 	)
 	if err != nil {
 		return fmt.Errorf("build fetch allowlist: %w", err)
@@ -73,9 +82,26 @@ func configureApp(app core.App, cfg Config) error {
 
 	var cacheCfg *pbssr.CacheConfig
 	if !cfg.Dev {
-		allowCache, err := pbssr.AllowCacheRoutes("/")
+		baseAllowCache, err := pbssr.AllowCacheRoutes(
+			"/",
+			"/editions",
+			"/{edition}",
+			"/{edition}/data",
+		)
 		if err != nil {
 			return fmt.Errorf("build cache allowlist: %w", err)
+		}
+		allowCache := func(r *http.Request) bool {
+			if !baseAllowCache(r) {
+				return false
+			}
+			p := r.URL.Path
+			if p == "/" || p == "/editions" {
+				return true
+			}
+			trimmed := strings.TrimPrefix(p, "/")
+			trimmed = strings.TrimSuffix(trimmed, "/data")
+			return results.IsValidEditionCode(trimmed)
 		}
 		cacheCfg = &pbssr.CacheConfig{
 			Allow:                allowCache,
@@ -84,7 +110,10 @@ func configureApp(app core.App, cfg Config) error {
 		}
 	}
 
-	// Register middleware and API routes before RegisterSite's catch-all.
+	resultsStore := resolveResultsStore(cfg)
+	explicitOrigin := resolveExplicitOrigin(cfg.Origin)
+
+	// Register middleware, API routes, and immutable results routes before RegisterSite's catch-all.
 	app.OnServe().Bind(&hook.Handler[*core.ServeEvent]{
 		Priority: -1,
 		Func: func(se *core.ServeEvent) error {
@@ -95,7 +124,9 @@ func configureApp(app core.App, cfg Config) error {
 				}
 				return e.Next()
 			})
+			resolvedOrigin := resolveOrigin(explicitOrigin, se.App, cfg.Dev)
 			survey.RegisterRoutes(se, survey.NewDirStore(cfg.SchemaDir))
+			results.RegisterRoutes(se, resultsStore, resolvedOrigin)
 			return se.Next()
 		},
 	})
@@ -117,7 +148,6 @@ func configureApp(app core.App, cfg Config) error {
 		baseSiteCfg.PublicDir = ""
 	}
 
-	explicitOrigin := resolveExplicitOrigin(cfg.Origin)
 	if explicitOrigin != "" || app.IsBootstrapped() {
 		baseSiteCfg.Origin = resolveOrigin(explicitOrigin, app, cfg.Dev)
 		pbadapter.RegisterSite(app, baseSiteCfg)
@@ -137,6 +167,16 @@ func configureApp(app core.App, cfg Config) error {
 	})
 
 	return nil
+}
+
+func resolveResultsStore(cfg Config) *results.Store {
+	if cfg.EditionsFS != nil {
+		return results.NewFSStore(cfg.EditionsFS)
+	}
+	if dir := strings.TrimSpace(cfg.EditionsDir); dir != "" {
+		return results.NewDirStore(dir)
+	}
+	return results.NewFSStore(nil)
 }
 
 func resolveExplicitOrigin(cfgOrigin string) string {

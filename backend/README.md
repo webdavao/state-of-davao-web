@@ -2,7 +2,7 @@
 
 Go + PocketBase + PBSSR backend behind the State of Davao Web survey. The
 executable entrypoint lives at `cmd/sodw/main.go` and embeds `frontend/dist/`
-via root `dist.go`.
+via root `dist.go` and `editions/` via root `editions.go`.
 
 ```
 backend/
@@ -10,6 +10,7 @@ backend/
   entrypoint.sh
   schema/2026.json          the questions — the living survey definition
   pb_migrations/            collections (responses, answers, report_subscribers, schema_snapshots)
+  results/                  immutable published editions store, downloads, llms.txt, sitemap.xml
   server/                   PocketBase wiring, X-Robots-Tag middleware, PBSSR site mount
   survey/                   schema loading, hashing, validation, persistence, HTTP routes
 ```
@@ -298,19 +299,28 @@ Two rules follow, and they belong here rather than in that tool:
 and `github.com/nedpals/pbssr/pocketbase`. In production, `dist.go` embeds
 `frontend/dist/` (`client/` and `server/ssr/`) directly into `/pb/sodw`:
 
-- `/` is server-rendered with full HTML, meta tags, and cached in memory for
-  60s (stale-while-revalidate 5m) outside `--dev`.
+- `/` , `/editions`, `/{edition}`, and `/{edition}/data` (for 4-digit edition
+  years) are server-rendered and cached in memory for 60s
+  (stale-while-revalidate 5m) outside `--dev`.
 - `/survey` is server-rendered on every request (bypassing cache) with fresh
   option-order seeds and preloaded schema data.
 - Unknown paths return HTTP `404` HTML with the not-found page and no
   `rel="canonical"`.
 - Private server bundle paths under `/server/ssr/` always return `404`.
-- SSR subrequests may only call `GET /api/survey/editions` and
-  `GET /api/survey/schema/{edition}` via `fetch.AllowRoutes`.
+- SSR subrequests may only call `GET /api/survey/editions`,
+  `GET /api/survey/schema/{edition}`, `GET /api/results/editions`, and
+  `GET /api/results/{edition}` via `fetch.AllowRoutes`.
 - `/_/` and `/api/` are sent with `X-Robots-Tag: noindex, nofollow`, and
   `frontend/public/robots.txt` disallows both. The header is what does the work:
   the site sits behind Cloudflare, which serves its own managed robots.txt, so
   ours cannot be assumed to reach a crawler.
+
+The published editions archive (`--editions-dir`, defaulting to `editions/` in
+dev or embedded via `editions.go` in production) never touches PocketBase's
+database. It discovers `YYYY/vN/` releases containing valid `manifest.json` and
+`report.json` files and serves only allowlisted artifacts (`aggregates.csv`,
+`codebook.json`, `report.json`, `report.md`, `methodology.md`, `disclosure.md`,
+`manifest.json`, `README.md`).
 
 Legacy JS hooks are explicitly disabled (`HooksDir: ""`,
 `HooksFilesPattern: "a^"`) so a stale `pb_hooks/` directory next to `pb_data`
@@ -323,6 +333,13 @@ can never be loaded.
 | GET | `/api/survey/editions` | editions and their status |
 | GET | `/api/survey/schema/{edition}` | the questions, for rendering the form |
 | POST | `/api/survey/submit` | validate and store one response |
+| POST | `/api/survey/notify` | idempotent future-edition notification signup (honeypot + rate limited 15/hour) |
+| GET | `/api/results/editions` | published immutable edition summaries (`[]` when none exist) |
+| GET | `/api/results/{edition}` | edition `manifest` + `report` (optional `?version=v1`) |
+| GET | `/data/{edition}/{version}/{file}` | allowlisted open-data download (`latest` cached 5m + `Content-Location`; `vN` immutable 1y) |
+| GET | `/{edition}/report.md` | latest release's markdown report |
+| GET | `/llms.txt` | plain-text site and published-edition index |
+| GET | `/sitemap.xml` | XML sitemap for `/`, `/editions`, and published editions |
 
 Submit payload — keyed by question key, so a frontend built from the schema
 needs no mapping layer:
@@ -421,6 +438,17 @@ Locally without Docker, from the repository root:
 
 ```bash
 go run ./cmd/sodw serve --dev   # migrations apply automatically on first boot
+```
+
+To export a standalone static archive of results pages, open-data files,
+`llms.txt`, and `sitemap.xml` without starting PocketBase:
+
+```bash
+go run ./cmd/sodw prerender --out ./dist-static \
+  --origin https://state.webdavao.org \
+  --schema-dir backend/schema \
+  --editions-dir editions \
+  --public-dir frontend/dist
 ```
 
 Create the first superuser at `http://127.0.0.1:8090/_/`.

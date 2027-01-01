@@ -67,7 +67,8 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     queryClient,
     dehydrateOptions: {
       shouldDehydrateQuery: (query) =>
-        query.state.status === 'success' && query.queryKey[0] === 'survey',
+        query.state.status === 'success' &&
+        (query.queryKey[0] === 'survey' || query.queryKey[0] === 'results'),
     },
   })
 

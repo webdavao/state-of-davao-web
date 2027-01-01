@@ -51,7 +51,9 @@ function sha256(text) {
 /** The instrument behind each `schema_hash`. Each snapshot verifies itself. */
 function readSnapshots(db, edition) {
   const rows = db
-    .prepare('select edition, version, hash, schema from schema_snapshots where edition = ?')
+    .prepare(
+      'select edition, version, hash, schema from schema_snapshots where edition = ? order by rowid',
+    )
     .all(edition)
 
   return rows.map((row) => {

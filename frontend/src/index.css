@@ -142,14 +142,63 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
+  }
   html {
-    @apply font-sans;
-    }
+    @apply font-sans scroll-smooth;
+    scroll-padding-top: 5rem;
+    caret-color: var(--primary);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
   h1, h2, h3 {
     @apply font-heading;
+    text-wrap: balance;
+  }
+  ::selection {
+    background-color: color-mix(in oklch, var(--brand) 42%, transparent);
+    color: var(--foreground);
+  }
+  .dark ::selection {
+    background-color: color-mix(in oklch, var(--brand) 38%, var(--background));
+    color: var(--foreground);
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: from-font;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
     }
+  }
+}
+
+/* Subtle palette-matched scrollbars for data tables and sidebar navigation */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--primary) 28%, transparent) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklch, var(--primary) 28%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklch, var(--primary) 45%, transparent);
 }
