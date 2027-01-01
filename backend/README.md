@@ -1,14 +1,17 @@
 # Backend
 
-PocketBase instance behind the State of Davao Web survey.
+Go + PocketBase + PBSSR backend behind the State of Davao Web survey. The
+executable entrypoint lives at `cmd/sodw/main.go` and embeds `frontend/dist/`
+via root `dist.go`.
 
 ```
 backend/
   Dockerfile
+  entrypoint.sh
   schema/2026.json          the questions — the living survey definition
-  pb_migrations/            collections (responses, answers, report_subscribers)
-  pb_hooks/survey.pb.js     route registration
-  pb_hooks/lib/survey.js    schema loading, validation, persistence
+  pb_migrations/            collections (responses, answers, report_subscribers, schema_snapshots)
+  server/                   PocketBase wiring, X-Robots-Tag middleware, PBSSR site mount
+  survey/                   schema loading, hashing, validation, persistence, HTTP routes
 ```
 
 ## The schema file
@@ -291,25 +294,27 @@ Two rules follow, and they belong here rather than in that tool:
 
 ## Serving the app
 
-`pb_hooks/spa.pb.js` serves `pb_public`, in place of PocketBase's own static
-route. The reason is `--indexFallback`: it answers every unmatched path with
-index.html and a **200**, so a typo, a truncated shared link or a crawler probe
-becomes another indexable copy of the landing page. The hook keeps a list of the
-client-side routes instead, and anything else gets index.html with a 404 so the
-app can still render a page.
+`backend/server/server.go` mounts the frontend via `github.com/nedpals/pbssr`
+and `github.com/nedpals/pbssr/pocketbase`. In production, `dist.go` embeds
+`frontend/dist/` (`client/` and `server/ssr/`) directly into `/pb/sodw`:
 
-Two traps, both of which cost a working site if rediscovered the hard way:
+- `/` is server-rendered with full HTML, meta tags, and cached in memory for
+  60s (stale-while-revalidate 5m) outside `--dev`.
+- `/survey` is server-rendered on every request (bypassing cache) with fresh
+  option-order seeds and preloaded schema data.
+- Unknown paths return HTTP `404` HTML with the not-found page and no
+  `rel="canonical"`.
+- Private server bundle paths under `/server/ssr/` always return `404`.
+- SSR subrequests may only call `GET /api/survey/editions` and
+  `GET /api/survey/schema/{edition}` via `fetch.AllowRoutes`.
+- `/_/` and `/api/` are sent with `X-Robots-Tag: noindex, nofollow`, and
+  `frontend/public/robots.txt` disallows both. The header is what does the work:
+  the site sits behind Cloudflare, which serves its own managed robots.txt, so
+  ours cannot be assumed to reach a crawler.
 
-- Registering `/{path...}` **shadows PocketBase's static route entirely**. The
-  hook has to serve the files itself; drop the `$apis.static` call and every
-  asset 404s.
-- The list of client-side routes has to match `frontend/src/routes/`. A route
-  missing from it is a 404 on a page that exists.
-
-`/_/` and `/api/` are sent with `X-Robots-Tag: noindex, nofollow`, and
-`frontend/public/robots.txt` disallows both. The header is what does the work:
-the site sits behind Cloudflare, which serves its own managed robots.txt, so
-ours cannot be assumed to reach a crawler.
+Legacy JS hooks are explicitly disabled (`HooksDir: ""`,
+`HooksFilesPattern: "a^"`) so a stale `pb_hooks/` directory next to `pb_data`
+can never be loaded.
 
 ## API
 
@@ -363,8 +368,8 @@ unconsented response through.
 
 ## Abuse controls
 
-Two, both in `pb_migrations/1786147200_rate_limit_submissions.js` and
-`pb_hooks/survey.pb.js`.
+Two, in `pb_migrations/1786147200_rate_limit_submissions.js` and
+`backend/survey/routes.go`.
 
 **Rate limiting**, 30 submits per hour per IP. The number is loose on purpose:
 carrier CGNAT and a single meetup's wifi put many genuine respondents behind one
@@ -409,21 +414,22 @@ docker build -f backend/Dockerfile -t sodw .
 docker run -p 8090:8090 -v sodw_data:/pb/pb_data sodw
 ```
 
-The image serves the built app from `/pb/pb_public` at `/`, so the API and the
-survey share one origin. See the root README for the full deploy notes.
+The image embeds the built frontend into `/pb/sodw`, so the API, SSR pages, and
+client assets share one origin. See the root README for the full deploy notes.
 
-Locally without Docker, from `backend/`:
+Locally without Docker, from the repository root:
 
 ```bash
-./pocketbase serve            # migrations apply automatically on first boot
+go run ./cmd/sodw serve --dev   # migrations apply automatically on first boot
 ```
 
 Create the first superuser at `http://127.0.0.1:8090/_/`.
 
-The image runs as a non-root user; only `/pb/pb_data` is writable. It also runs
-with `--automigrate=0`, because collections are owned by the files in
-`pb_migrations/`, which are baked into the image. **Change collections in git,
-not in the Dashboard** — Dashboard edits cannot write their migration file back.
+The image runs as a non-root user; only `/pb/pb_data` is writable. It does not
+register `migratecmd` (so automigration file generation is off), because
+collections are owned by the files in `pb_migrations/`, which are baked into
+the image. **Change collections in git, not in the Dashboard** — Dashboard
+edits cannot write their migration file back.
 
 ## Opening the survey
 

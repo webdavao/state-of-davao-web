@@ -1,12 +1,14 @@
 # State of Davao Web
 
-Survey and report for the Davao web development community. A PocketBase backend
-serving a schema-driven React survey.
+Survey and report for the Davao web development community. A single Go binary
+(PocketBase + [PBSSR](https://github.com/nedpals/pbssr)) serving the API and a
+schema-driven, server-rendered React survey from one origin.
 
 ```
-backend/    PocketBase — API, collections, and the survey definition
-frontend/   the survey app (React, Vite, TanStack Router/Query, shadcn/ui)
-tests/      Playwright suites covering the API, the app, and Storybook
+cmd/sodw/   Go binary entrypoint (embeds frontend/dist via dist.go)
+backend/    Go packages (server/, survey/), migrations, and survey schemas
+frontend/   the survey app (React, Vite, TanStack Router/Query, PBSSR, shadcn/ui)
+tests/      Playwright suites covering the API, SSR, the app, and Storybook
 tools/      builds the analysable and publishable extracts of an edition
 docs/       instrument review — the 2026 questions against the literature
 ```
@@ -18,21 +20,14 @@ edit and a redeploy — no migration, no frontend change.
 
 ## Requirements
 
-Node 22+, and Docker if you are deploying. PocketBase itself is downloaded
-automatically by the test harness; for local development you need the binary
-once (below).
+Go 1.27+, Node 24+, and Docker if you are deploying.
 
 ## Running in development
 
-Two processes. **Backend** first:
+Two processes. **Backend** first (from the repo root):
 
 ```bash
-cd backend
-# once: grab the version pinned in backend/Dockerfile
-curl -sSL -o pb.zip https://github.com/pocketbase/pocketbase/releases/download/v0.39.10/pocketbase_0.39.10_linux_amd64.zip
-unzip pb.zip pocketbase && rm pb.zip
-
-./pocketbase serve       # http://127.0.0.1:8090 — migrations apply on first boot
+go run ./cmd/sodw serve --dev   # http://127.0.0.1:8090 — migrations apply on first boot
 ```
 
 Then the **frontend**:
@@ -63,17 +58,22 @@ form to reach the state you care about.
 ## Tests
 
 ```bash
-cd frontend && npm test              # Vitest — validation core, sub-second
-cd tests && npm install && npm test  # Playwright — API + end-to-end
+cd frontend && npm test && npm run lint && npm run build
+go run github.com/nedpals/pbssr/cmd/pbssr-check@v0.1.1 -dir frontend/dist -compile-only
+go test -race -v ./...
+cd tests && npm install && npm test   # Playwright — API, SSR, and end-to-end
 cd tests && npm run test:storybook
 ```
 
-Playwright starts PocketBase and Vite itself; nothing needs to be running first.
+Playwright builds `frontend/` if needed, compiles `./cmd/sodw`, and runs every
+end-to-end suite against that single Go/PBSSR binary; nothing needs to be
+running first.
 
 ## Deploying
 
-The image builds the frontend and serves it from PocketBase, so the API and the
-app share one origin and there is no CORS or separate static host to manage:
+The image builds the frontend, embeds `frontend/dist/` into `/pb/sodw`, and
+serves the API, server-rendered routes, and client assets from one origin so
+there is no CORS or separate static host to manage:
 
 ```bash
 docker build -f backend/Dockerfile -t sodw .
@@ -84,20 +84,23 @@ Build context is the repository root — the image builds `frontend/` itself, so
 there is no "remember to build first" step to forget.
 
 Only `/pb/pb_data` is writable, and it is the volume worth backing up: it holds
-every response. The image runs as a non-root user and with `--automigrate=0`,
-because collections are owned by the files in `backend/pb_migrations/`. **Change
-collections in git, not in the Dashboard** — Dashboard edits cannot write their
-migration file back.
+every response. The image runs as a non-root user and does not register
+`migratecmd` (automigration file generation is off), because collections are
+owned by the files in `backend/pb_migrations/`. **Change collections in git,
+not in the Dashboard** — Dashboard edits cannot write their migration file back.
 
 ### Without Docker
 
 ```bash
-cd frontend && npm run build:pb   # builds, then copies dist/ to backend/pb_public/
-cd ../backend && ./pocketbase serve --http=0.0.0.0:8090
+cd frontend && npm run build
+cd .. && go build -o sodw ./cmd/sodw
+./sodw serve --http=0.0.0.0:8090 \
+  --migrations-dir=backend/pb_migrations --schema-dir=backend/schema
 ```
 
-`pb_public` is served at `/`, and PocketBase's `--indexFallback` resolves
-client-side routes. `backend/pb_public/` is a build artifact and is gitignored.
+`dist.go` embeds `frontend/dist/` (both `client/` and `server/ssr/`) directly
+into the `sodw` binary. `frontend/dist/.gitkeep` stays tracked so `go:embed`
+works on a fresh checkout; the built contents stay gitignored.
 
 ### Going live
 
@@ -134,6 +137,7 @@ the schema are not on their own enough to release data.
 
 | variable | where | purpose |
 |---|---|---|
+| `APP_ORIGIN` | server runtime | canonical public origin for SSR requests (defaults to `Meta.AppURL`, then `https://state.webdavao.org`) |
 | `VITE_POCKETBASE_URL` | frontend build | only when the backend is on another origin |
 | `VITE_SURVEY_EDITION` | frontend build | which edition to collect; defaults to `2026` |
 | `VITE_PROXY_TARGET` | frontend dev | backend to proxy `/api` to |

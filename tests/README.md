@@ -5,9 +5,9 @@ validation logic is unit-tested with Vitest in `frontend/` instead — see below
 
 ```
 tests/
-  playwright.config.ts            API + end-to-end; boots PocketBase and Vite
+  playwright.config.ts            API + SSR + e2e; builds and boots cmd/sodw
   playwright.storybook.config.ts  Storybook only, no backend
-  lib/backend.ts                  paths, PocketBase download, database access
+  lib/backend.ts                  paths, sodw build helper, database access
   lib/survey.ts                   helpers for driving the form
   api.spec.ts                     the submit endpoint
   survey.spec.ts                  the landing page, then fill it in and submit
@@ -15,7 +15,7 @@ tests/
   resume.spec.ts                  the draft: offered, restored, discarded
   writein.spec.ts                 "Other" answers and exact-N selection
   analytics.spec.ts               the funnel, and that no answer leaks into it
-  serving.spec.ts                 404s, the API catch-all, noindex headers
+  serving.spec.ts                 SSR HTML, canonicals, 404s, hydration, no-JS, noindex headers
   storybook.spec.ts               every story renders
 ```
 
@@ -23,21 +23,23 @@ tests/
 
 ```bash
 npm install
-npm test                # API + e2e
+npm test                # API + SSR + e2e against compiled sodw binary
 npm run test:storybook  # Storybook
 npm run report          # last HTML report
 ```
 
-Nothing needs to be running first. Playwright starts PocketBase and Vite itself
-and stops them afterwards. On the first run it downloads the PocketBase version
-pinned in `backend/Dockerfile`, so the tests exercise the binary that actually
-ships, and caches it under `.work/`.
+Nothing needs to be running first. Playwright rebuilds `frontend/` when
+`frontend/dist/server/ssr/pbssr-manifest.json` is missing, older than
+`frontend/` sources, or `SODW_REBUILD=1`, compiles `./cmd/sodw` into
+`.work/bin/sodw`, runs the single Go/PBSSR binary, and stops it afterwards.
 
 | variable | purpose |
 |---|---|
 | `CHROMIUM_PATH` | use a preinstalled browser instead of Playwright's own |
-| `TEST_BACKEND_PORT` / `TEST_FRONTEND_PORT` / `TEST_STORYBOOK_PORT` | move off 8390 / 5390 / 6390 |
+| `TEST_BACKEND_PORT` / `TEST_STORYBOOK_PORT` | move off 8390 / 6390 |
 | `TEST_EDITION` | which edition to exercise; defaults to 2026 |
+| `SODW_REBUILD` | set to `1` to force rebuilding `frontend/dist` before compiling `sodw` |
+| `SODW_SKIP_BUILD` | set to `1` to reuse the existing `.work/bin/sodw` without running `npm` or `go` |
 
 The suites run against a **copy** of `backend/` with the edition forced to
 `"open"`, so the real schema keeps whatever status the repo has it in, and every
@@ -54,7 +56,7 @@ npm run test:watch
 ```
 
 `src/lib/answers.test.ts` and `src/lib/survey-resolver.test.ts` pin the rules
-that `backend/pb_hooks/lib/survey.js` has to match — optionality, consent
+that `backend/survey/validate.go` has to match — optionality, consent
 enforced by role, selection bounds, write-in handling, visibility, and pruning.
 They need no browser and finish in well under a second, which is the point:
 those rules change often enough to want a fast loop.
