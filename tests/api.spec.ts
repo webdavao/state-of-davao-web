@@ -488,3 +488,33 @@ test.describe('served schema', () => {
     expect(JSON.parse(schemaJson).closing?.title).toBeTruthy()
   })
 })
+
+test.describe('2027 notification signup', () => {
+  test('accepts valid 2027 signup and stores it separately', async ({ request }) => {
+    const res = await request.post(`${BACKEND_URL}/api/survey/notify`, {
+      data: { email: 'Notify-Test@Example.ORG', edition: '2027', hp: '' },
+    })
+    expect(res.status()).toBe(200)
+    expect(await res.json()).toEqual({ ok: true, edition: '2027' })
+
+    const db = openDb()
+    const subs = db.all<{ email: string; edition: string }>(
+      "select email, edition from report_subscribers where email = 'notify-test@example.org' and edition = '2027'",
+    )
+    db.close()
+    expect(subs).toHaveLength(1)
+  })
+
+  test('rejects invalid email and filled honeypot', async ({ request }) => {
+    const badEmail = await request.post(`${BACKEND_URL}/api/survey/notify`, {
+      data: { email: 'not-an-email', edition: '2027', hp: '' },
+    })
+    expect(badEmail.status()).toBe(400)
+    expect((await badEmail.json()).data?.email?.code).toBe('validation_invalid_email')
+
+    const bot = await request.post(`${BACKEND_URL}/api/survey/notify`, {
+      data: { email: 'bot@example.com', edition: '2027', hp: 'https://spam.example' },
+    })
+    expect(bot.status()).toBe(400)
+  })
+})

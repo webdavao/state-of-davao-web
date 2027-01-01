@@ -70,6 +70,49 @@ test('private server bundle paths are never served', async () => {
   }
 })
 
+test('results archive and pre-publication edition pages render cleanly', async () => {
+  const editionsRes = await fetch(`${BACKEND_URL}/editions`)
+  expect(editionsRes.status).toBe(200)
+  expect(editionsRes.headers.get('content-type')).toContain('text/html')
+  expect(editionsRes.headers.get('cache-control')).toContain('public')
+  const editionsHtml = await editionsRes.text()
+  expect(editionsHtml).toContain('Survey Editions')
+  expect(editionsHtml).toContain('State of Davao Web 2026')
+
+  for (const path of [`/${EDITION}`, `/${EDITION}/data`]) {
+    const res = await fetch(`${BACKEND_URL}${path}`)
+    expect(res.status, path).toBe(200)
+    expect(res.headers.get('content-type'), path).toContain('text/html')
+    expect(res.headers.get('cache-control'), path).toContain('public')
+    const html = (await res.text()).replace(/<!--.*?-->/g, '')
+    expect(html, path).toContain(`The ${EDITION} report is not published yet`)
+  }
+
+  const missing = await fetch(`${BACKEND_URL}/does-not-exist`)
+  expect(missing.status).toBe(404)
+  expect(missing.headers.get('cache-control') ?? '').not.toContain('public')
+})
+
+test('results discovery endpoints return expected status and content types', async () => {
+  const editionsApi = await fetch(`${BACKEND_URL}/api/results/editions`)
+  expect(editionsApi.status).toBe(200)
+  expect(editionsApi.headers.get('content-type')).toContain('application/json')
+  const editionsJson = await editionsApi.json()
+  expect(Array.isArray(editionsJson.editions)).toBe(true)
+
+  const llms = await fetch(`${BACKEND_URL}/llms.txt`)
+  expect(llms.status).toBe(200)
+  expect(llms.headers.get('content-type')).toContain('text/plain')
+  expect(await llms.text()).toContain('State of Davao Web')
+
+  const sitemap = await fetch(`${BACKEND_URL}/sitemap.xml`)
+  expect(sitemap.status).toBe(200)
+  expect(sitemap.headers.get('content-type')).toContain('application/xml')
+  const sitemapXml = await sitemap.text()
+  expect(sitemapXml).toContain(`<loc>${BACKEND_URL}/</loc>`)
+  expect(sitemapXml).toContain(`<loc>${BACKEND_URL}/editions</loc>`)
+})
+
 test('hydrates / and /survey cleanly with dark theme and existing draft', async ({ page }) => {
   const schema = await fetchSchema()
   const issues: string[] = []
