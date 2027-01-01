@@ -1,4 +1,4 @@
-import PocketBase, { ClientResponseError } from 'pocketbase'
+import PocketBase, { BaseAuthStore, ClientResponseError } from 'pocketbase'
 
 import type {
   EditionSchema,
@@ -12,7 +12,12 @@ import type {
 // when it starts with a slash. Given "" it appends window.location.pathname, so
 // a request from /survey goes to /survey/api/... and the SPA fallback answers
 // with index.html.
-export const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL || '/')
+// On the server (Goja / Node SSR), always use "/" with an in-memory
+// BaseAuthStore so we never touch localStorage or bypass the in-process API.
+export const pb =
+  typeof window === 'undefined'
+    ? new PocketBase('/', new BaseAuthStore())
+    : new PocketBase(import.meta.env.VITE_POCKETBASE_URL || '/')
 
 /**
  * PocketBase nests per-question reasons as `data: { <key>: { code, message } }`.
@@ -48,6 +53,7 @@ function unwrapFieldErrors(error: unknown): FieldErrors {
 export async function fetchEditions(): Promise<EditionSummary[]> {
   const res = await pb.send<{ editions: EditionSummary[] }>('/api/survey/editions', {
     method: 'GET',
+    requestKey: null,
   })
   return res.editions
 }
@@ -55,6 +61,7 @@ export async function fetchEditions(): Promise<EditionSummary[]> {
 export async function fetchSchema(edition: string): Promise<EditionSchema> {
   return pb.send<EditionSchema>(`/api/survey/schema/${encodeURIComponent(edition)}`, {
     method: 'GET',
+    requestKey: null,
   })
 }
 

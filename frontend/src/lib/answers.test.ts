@@ -4,7 +4,7 @@ import { isVisible, pruneHidden, validateQuestion, validateSection } from './ans
 import { otherAnswerKey } from './survey-schema'
 import type { EditionSchema, Question, Section } from './survey-schema'
 
-// The client half of a pair with backend/pb_hooks/lib/survey.js. These pin the
+// The client half of a pair with backend/survey/validate.go. These pin the
 // behaviour that has to match.
 
 const q = (over: Partial<Question> & Pick<Question, 'key' | 'type'>): Question => ({

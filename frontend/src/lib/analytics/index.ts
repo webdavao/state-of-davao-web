@@ -96,6 +96,17 @@ export async function initAnalytics(): Promise<void> {
     return
   }
 
+  // Test seam for browser suites running against the production PBSSR bundle,
+  // where `/src/lib/analytics/index.ts` cannot be dynamically imported.
+  const injected =
+    typeof window !== 'undefined'
+      ? (window as { __SOD_ANALYTICS_PROVIDER__?: AnalyticsProvider }).__SOD_ANALYTICS_PROVIDER__
+      : undefined
+  if (injected) {
+    setAnalyticsProvider(injected)
+    return
+  }
+
   try {
     const { createFirebaseProvider } = await import('./firebase-provider')
     provider = await createFirebaseProvider()

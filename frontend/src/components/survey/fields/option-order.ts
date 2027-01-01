@@ -5,7 +5,11 @@ import type { Option, Question } from '@/lib/survey-schema'
 // respondent saw is never recorded.
 
 // One seed per page load: stable across re-renders, different next respondent.
-let sessionSeed = Math.floor(Math.random() * 0x100000000)
+export function createRandomOptionSeed(): number {
+  return Math.floor(Math.random() * 0x100000000) >>> 0
+}
+
+let sessionSeed = createRandomOptionSeed()
 
 /** For tests and stories, where a stable DOM is the point. */
 export function setOptionOrderSeed(seed: number): void {

@@ -13,7 +13,7 @@ import type {
   Section,
 } from './survey-schema'
 
-// Client-side mirror of backend/pb_hooks/lib/survey.js, which remains the
+// Client-side mirror of backend/survey/validate.go, which remains the
 // authority. Change a rule in one and you must change it in the other.
 
 export function isBlank(value: AnswerValue | undefined): boolean {

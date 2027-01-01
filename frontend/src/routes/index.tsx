@@ -13,12 +13,30 @@ import {
 import { Button } from '@/components/ui/button'
 import { CREDIT, ESTIMATED_TIME, LANDING, SHARE, TAGLINE } from '@/content/site'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
-import { useSurveySchema } from '@/hooks/use-survey'
+import { surveyKeys, surveySchemaQueryOptions, useSurveySchema } from '@/hooks/use-survey'
 import { EDITION } from '@/lib/edition'
 import { cn } from '@/lib/utils'
 import type { EditionSchema, Section } from '@/lib/survey-schema'
 
+const LANDING_CANONICAL = 'https://state.webdavao.org/'
+
 export const Route = createFileRoute('/')({
+  loader: async ({ context }) => {
+    await context.queryClient.prefetchQuery(surveySchemaQueryOptions(EDITION))
+    return context.queryClient.getQueryData<EditionSchema>(surveyKeys.schema(EDITION)) ?? null
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData?.title ?? 'State of Davao Web 2026'
+    return {
+      meta: [
+        { title },
+        { property: 'og:title', content: title },
+        { property: 'og:url', content: LANDING_CANONICAL },
+        { name: 'twitter:title', content: title },
+      ],
+      links: [{ rel: 'canonical', href: LANDING_CANONICAL }],
+    }
+  },
   component: LandingPage,
 })
 

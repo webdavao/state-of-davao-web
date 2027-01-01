@@ -8,24 +8,47 @@ import {
   SurveyUnavailable,
 } from '@/components/survey/survey-states'
 import { useTrackOnce } from '@/hooks/use-analytics'
-import { useSurveySchema } from '@/hooks/use-survey'
+import { surveyKeys, surveySchemaQueryOptions, useSurveySchema } from '@/hooks/use-survey'
 import { EDITION } from '@/lib/edition'
 import { SurveyChromeProvider } from '@/lib/survey-chrome'
+import type { EditionSchema } from '@/lib/survey-schema'
+
+const SURVEY_CANONICAL = 'https://state.webdavao.org/survey'
 
 interface SurveySearch {
-  step: number
+  step?: number
 }
 
 export const Route = createFileRoute('/survey')({
   // Keeping the step in the URL makes browser back/forward walk the form.
-  validateSearch: (search: Record<string, unknown>): SurveySearch => ({
-    step: Math.max(0, Number(search.step ?? 0) || 0),
-  }),
+  // Keep `step` optional so bare `/survey` returns HTTP 200 instead of a 307
+  // redirect to `/survey?step=0` during SSR.
+  validateSearch: (search: Record<string, unknown>): SurveySearch => {
+    if (search.step === undefined || search.step === null || search.step === '') return {}
+    return { step: Math.max(0, Number(search.step) || 0) }
+  },
+  loader: async ({ context }) => {
+    await context.queryClient.prefetchQuery(surveySchemaQueryOptions(EDITION))
+    return context.queryClient.getQueryData<EditionSchema>(surveyKeys.schema(EDITION)) ?? null
+  },
+  head: ({ loaderData }) => {
+    const editionTitle = loaderData?.title ?? 'State of Davao Web 2026'
+    const title = `Take the Survey — ${editionTitle}`
+    return {
+      meta: [
+        { title },
+        { property: 'og:title', content: title },
+        { property: 'og:url', content: SURVEY_CANONICAL },
+        { name: 'twitter:title', content: title },
+      ],
+      links: [{ rel: 'canonical', href: SURVEY_CANONICAL }],
+    }
+  },
   component: SurveyPage,
 })
 
 function SurveyPage() {
-  const { step } = Route.useSearch()
+  const { step = 0 } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const { data: schema, isPending, isFetching, error, refetch } = useSurveySchema(EDITION)
 
