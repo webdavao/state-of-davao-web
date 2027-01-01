@@ -7,12 +7,20 @@ export function useTheme(): {
   resolved: 'light' | 'dark'
   setTheme: (t: Theme) => void
 } {
-  const [theme, setThemeState] = useState<Theme>(() =>
-    typeof window === 'undefined' ? 'system' : readTheme(),
-  )
+  // Start at `system` to match SSR HTML; the head script already applied the
+  // `.dark` class before first paint, so reading storage after mount avoids a
+  // hydration mismatch with zero flash.
+  const [theme, setThemeState] = useState<Theme>('system')
   const [resolved, setResolved] = useState<'light' | 'dark'>('light')
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
+    setThemeState(readTheme())
+    setReady(true)
+  }, [])
+
+  useEffect(() => {
+    if (!ready) return
     setResolved(applyTheme(theme))
     // On `system`, keep following the OS without a reload.
     if (theme !== 'system') return
@@ -21,7 +29,7 @@ export function useTheme(): {
     const onChange = () => setResolved(applyTheme('system'))
     media.addEventListener('change', onChange)
     return () => media.removeEventListener('change', onChange)
-  }, [theme])
+  }, [ready, theme])
 
   const setTheme = useCallback((next: Theme) => {
     writeTheme(next)

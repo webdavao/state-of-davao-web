@@ -1,36 +1,23 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { RouterProvider, createRouter } from '@tanstack/react-router'
+import { RouterProvider } from '@tanstack/react-router'
+import { RouterClient } from '@tanstack/react-router/ssr/client'
+import { mountReactDocument } from '@nedpals/pbssr/react'
 
 import { initAnalytics } from './lib/analytics'
-import { routeTree } from './routeTree.gen'
+import { createAppRouter } from './router'
 import './index.css'
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
+if (location.pathname === '/index.html') history.replaceState(null, '', '/')
+
+const router = createAppRouter()
+
+void mountReactDocument({
+  shouldHydrate: () => Boolean((window as Window & { $_TSR?: unknown }).$_TSR),
+  hydrate: () => <RouterClient router={router} />,
+  render: () => <RouterProvider router={router} />,
+  wrap: (children) => <StrictMode>{children}</StrictMode>,
+  // Fire-and-forget: events raised before it resolves are queued.
+  onMounted: () => {
+    void initAnalytics()
   },
 })
-
-const router = createRouter({ routeTree })
-
-// Fire-and-forget: events raised before it resolves are queued.
-void initAnalytics()
-
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router
-  }
-}
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
-)

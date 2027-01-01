@@ -330,9 +330,17 @@ function useDraft({
   submitted: boolean
 }) {
   const track = useAnalytics()
-  const [draft, setDraft] = useState<Draft | null>(() => readDraft(schema.edition, schema.version))
+  // Start empty to match SSR HTML; read localStorage only after mount so a
+  // returning respondent's saved draft never triggers a hydration mismatch.
+  const [draft, setDraft] = useState<Draft | null>(null)
   // Writing waits on the prompt, or it overwrites the draft still on screen.
-  const [live, setLive] = useState(() => draft === null)
+  const [live, setLive] = useState(false)
+
+  useEffect(() => {
+    const existing = readDraft(schema.edition, schema.version)
+    setDraft(existing)
+    setLive(existing === null)
+  }, [schema.edition, schema.version])
 
   useTrackOnce(
     draft ? `${schema.edition}:draft` : '',

@@ -4,20 +4,25 @@ import {
   BACKEND_URL,
   FRONTEND_URL,
   PORTS,
+  SERVER_BIN,
   WORK_BACKEND,
   WORK_DATA,
-  ensurePocketBase,
+  ensureServerBinary,
   prepareBackend,
 } from './lib/backend'
 
-// Not globalSetup, which Playwright runs *after* the webServers: laying down
+// Not globalSetup, which Playwright runs *after* the webServer: laying down
 // the backend copy there deletes the data directory out from under a running
-// PocketBase. Config loads in the main process before workers fork, so the
-// guard keeps a worker from wiping the database mid-run.
+// server. Config loads in the main process before workers fork, so the guard
+// keeps workers from wiping the database or rebuilding mid-run.
+let serverBin = process.env.SODW_SERVER_BIN
 if (!process.env.SODW_PREPARED) {
   prepareBackend()
+  serverBin = ensureServerBinary()
   process.env.SODW_PREPARED = '1'
+  process.env.SODW_SERVER_BIN = serverBin
 }
+serverBin ??= SERVER_BIN
 
 // Storybook lives in playwright.storybook.config.ts, so the common run does not
 // pay to boot it.
@@ -41,24 +46,11 @@ export default defineConfig({
       : {},
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: [
-    {
-      command: `${ensurePocketBase()} serve --dir=${WORK_DATA} --hooksDir=${WORK_BACKEND}/pb_hooks --migrationsDir=${WORK_BACKEND}/pb_migrations --automigrate=0 --http=127.0.0.1:${PORTS.backend}`,
-      url: `${BACKEND_URL}/api/health`,
-      reuseExistingServer: false,
-      stdout: 'pipe',
-      stderr: 'pipe',
-    },
-    {
-      command: `npm run dev -- --port ${PORTS.frontend} --strictPort`,
-      cwd: '../frontend',
-      url: FRONTEND_URL,
-      reuseExistingServer: false,
-      // vite.config.ts reads this, so the app proxies to the backend this run
-      // started rather than whatever is on the default port.
-      env: { VITE_PROXY_TARGET: BACKEND_URL },
-      stdout: 'pipe',
-      stderr: 'pipe',
-    },
-  ],
+  webServer: {
+    command: `"${serverBin}" serve --dir=${WORK_DATA} --migrations-dir=${WORK_BACKEND}/pb_migrations --schema-dir=${WORK_BACKEND}/schema --origin=${BACKEND_URL} --fallback-to-shell=false --http=127.0.0.1:${PORTS.backend}`,
+    url: `${BACKEND_URL}/api/health`,
+    reuseExistingServer: false,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  },
 })

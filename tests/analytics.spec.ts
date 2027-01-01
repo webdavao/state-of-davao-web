@@ -3,8 +3,12 @@ import { expect, test } from '@playwright/test'
 import { completeSurvey, fetchSchema, gotoSurvey, questionError, watchErrors } from './lib/survey'
 import type { Schema } from './lib/survey'
 
-// A capturing provider is installed before the app boots; events raised during
-// load are queued until one is available.
+// A capturing provider is installed via window.__SOD_ANALYTICS_PROVIDER__
+// before the production PBSSR bundle boots; events raised during load are
+// queued until initAnalytics() attaches it and flushes them.
+//
+// Direct unit checks of track() throwing in dev and dropping in prod live in
+// frontend/src/lib/analytics/index.test.ts.
 
 const SECRET = 'zzsecretanswerzz'
 const EMAIL = 'leak-canary@example.com'
@@ -24,18 +28,28 @@ test('reports the funnel without leaking any answer', async ({ page }) => {
   const errors = watchErrors(page)
 
   await page.addInitScript(() => {
-    const w = window as unknown as { __events: unknown[]; __ready: Promise<void> }
+    const w = window as unknown as {
+      __events: Captured[]
+      __SOD_ANALYTICS_PROVIDER__: {
+        track: (name: string, params: Record<string, unknown>) => void
+      }
+    }
     w.__events = []
-    w.__ready = import('/src/lib/analytics/index.ts').then((mod) => {
-      mod.setAnalyticsProvider({
-        track: (name: string, params: Record<string, unknown>) =>
-          w.__events.push({ name, params }),
-      })
-    })
+    w.__SOD_ANALYTICS_PROVIDER__ = {
+      track: (name: string, params: Record<string, unknown>) =>
+        w.__events.push({ name, params }),
+    }
   })
 
   await gotoSurvey(page, schema)
-  await page.evaluate(() => (window as unknown as { __ready: Promise<void> }).__ready)
+  await page.waitForFunction(
+    () =>
+      ((window as unknown as { __events?: Captured[] }).__events ?? []).some(
+        (e) => e.name === 'survey_loaded',
+      ),
+    undefined,
+    { timeout: 10_000 },
+  )
 
   // Trip validation once so a failure event is captured too.
   await page.getByRole('button', { name: 'Next' }).click()
@@ -78,52 +92,4 @@ test('reports the funnel without leaking any answer', async ({ page }) => {
   )
   expect(offenders).toEqual([])
   expect(errors).toEqual([])
-})
-
-test('refuses to send an event carrying answer content', async ({ page }) => {
-  await gotoSurvey(page, schema)
-
-  const result = await page.evaluate(async () => {
-    const mod = await import('/src/lib/analytics/index.ts')
-    const seen: unknown[] = []
-    mod.setAnalyticsProvider({ track: (n: string, p: unknown) => seen.push({ n, p }) })
-
-    const out: Record<string, unknown> = {}
-    mod.track({ name: 'step_completed', edition: '2026', section: 'about_you', index: 1 })
-    out.legitimateDelivered = seen.length === 1
-
-    try {
-      mod.track({
-        name: 'step_completed',
-        edition: '2026',
-        section: 'The biggest challenge is hiring',
-        index: 1,
-      })
-      out.leakThrew = false
-    } catch {
-      out.leakThrew = true
-    }
-
-    try {
-      mod.track({
-        name: 'step_validation_failed',
-        edition: '2026',
-        section: 'x',
-        index: 0,
-        questions: ['ok_key', 'i typed this answer'],
-      })
-      out.arrayLeakThrew = false
-    } catch {
-      out.arrayLeakThrew = true
-    }
-
-    out.delivered = seen.length
-    return out
-  })
-
-  expect(result.legitimateDelivered).toBe(true)
-  // Dev throws with the offending field named; production drops the event.
-  expect(result.leakThrew).toBe(true)
-  expect(result.arrayLeakThrew).toBe(true)
-  expect(result.delivered).toBe(1)
 })

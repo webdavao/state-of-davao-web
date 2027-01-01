@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import path from 'node:path'
 
 import { defineConfig } from 'vitest/config'
@@ -5,6 +6,10 @@ import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
+import { pbssr } from '@nedpals/pbssr/vite'
+
+const require = createRequire(import.meta.url)
+const fromReadableStream = createRequire(require.resolve('readable-stream'))
 
 /**
  * The fonts arrive through an @import in index.css, so the browser cannot
@@ -37,15 +42,27 @@ function preloadFonts(): Plugin {
   }
 }
 
+// Storybook inherits vite.config.ts and builds iframe.html, not client/index.html.
+const isStorybook =
+  process.env.STORYBOOK === 'true' || process.argv.some((arg) => /storybook/i.test(arg))
+
 export default defineConfig({
   plugins: [
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     tailwindcss(),
     preloadFonts(),
+    // Goja needs readable-stream's async generators lowered by the bundler.
+    ...(isStorybook ? [] : [pbssr({ ssr: { target: 'es2017' } })]),
   ],
   resolve: {
-    alias: { '@': path.resolve(import.meta.dirname, './src') },
+    alias: [
+      { find: /^@\//, replacement: `${path.resolve(import.meta.dirname, './src')}/` },
+      { find: /^node:stream$/, replacement: 'readable-stream' },
+      // Resolve readable-stream's npm dependencies instead of Node built-ins.
+      { find: /^(?:node:)?buffer$/, replacement: fromReadableStream.resolve('buffer/') },
+      { find: /^(?:node:)?events$/, replacement: fromReadableStream.resolve('events/') },
+    ],
   },
   test: {
     // Pure units only; anything needing a server lives in tests/ under

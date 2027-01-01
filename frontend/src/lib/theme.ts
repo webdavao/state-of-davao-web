@@ -7,6 +7,22 @@ export type Theme = (typeof THEMES)[number]
 
 export const THEME_STORAGE_KEY = 'sod:theme'
 
+/**
+ * Runs inline in `<head>` before first paint so the page never flashes light
+ * before hydration. Mirrors `applyTheme()` below and the fallback script in
+ * `index.html`.
+ */
+export const THEME_INIT_SCRIPT = `(function () {
+  try {
+    var stored = localStorage.getItem('${THEME_STORAGE_KEY}');
+    var dark =
+      stored === 'dark' ||
+      ((stored === null || stored === 'system') &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.documentElement.classList.add('dark');
+  } catch (e) {}
+})();`
+
 function isTheme(value: unknown): value is Theme {
   return typeof value === 'string' && (THEMES as readonly string[]).includes(value)
 }

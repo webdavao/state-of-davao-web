@@ -1,6 +1,6 @@
 # Frontend
 
-The survey itself. React + Vite + TanStack Router + TanStack Query + shadcn/ui.
+The survey itself. React + Vite + TanStack Router + TanStack Query + PBSSR + shadcn/ui.
 
 ```
 src/
@@ -172,7 +172,7 @@ To add a type:
 2. Write `fields/<type>-field.tsx` taking `FieldProps`.
 3. Register it in `fields/index.ts`.
 4. Add a case to `validateQuestion` in `lib/answers.ts`, and the matching rule
-   to `backend/pb_hooks/lib/survey.js`.
+   to `backend/survey/validate.go`.
 
 Step 3 is not optional in practice: the registry is typed as a total record over
 `QuestionType`, so skipping it fails the build rather than shipping a question
@@ -332,16 +332,20 @@ work the same in both.
 ## Deploying
 
 ```bash
-npm run build:pb    # build, then copy dist/ into backend/pb_public/
+npm run build   # builds client/ and server/ssr/ into frontend/dist/
 ```
 
-PocketBase serves `pb_public` at `/`, putting the app and the API on one origin
-— which is why `VITE_POCKETBASE_URL` defaults to empty. The copy wipes the
-target first: asset filenames are hashed, so a stale file would never be
-overwritten and would go on being served.
+Verify the compiled SSR bundle with:
 
+```bash
+cd ..
+go run github.com/nedpals/pbssr/cmd/pbssr-check@v0.1.1 -dir frontend/dist -compile-only
+```
+
+Root `dist.go` embeds `frontend/dist/` directly into the Go binary (`cmd/sodw`),
+so the API, server-rendered HTML, and static client assets share one origin.
 For a real deploy, `docker build -f backend/Dockerfile -t sodw .` from the
-repository root does this as part of the image build.
+repository root builds both the frontend and the Go binary.
 
 ## Three things worth knowing
 
@@ -375,14 +379,14 @@ Server rejections go through `form.setError`, so they land in the same place as
 client errors and the form jumps to the section that owns the first one.
 
 **No Zod.** A generated Zod schema would be a third expression of rules that
-already exist in `lib/answers.ts` and `backend/pb_hooks/lib/survey.js`, and
+already exist in `lib/answers.ts` and `backend/survey/validate.go`, and
 almost all of ours are cross-field — visibility, write-in text, exact-N
 selection — which in Zod means `superRefine` doing the same imperative work.
 Adding it would grow the surface that has to stay in sync, not shrink it. The
 resolver API is what react-hook-form actually needs; Zod is optional.
 
 **Validation is duplicated on purpose.** `lib/answers.ts` mirrors
-`backend/pb_hooks/lib/survey.js` so a respondent sees a problem on the step
+`backend/survey/validate.go` so a respondent sees a problem on the step
 where they made it, rather than after pressing Submit on the last one. The
 server is still the authority — if it rejects a submission, the form maps the
 per-question errors back to the step that owns them and jumps there. Change a
