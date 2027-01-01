@@ -1,6 +1,5 @@
 # Runtime state, created by `pocketbase serve`.
 pb_data/
 
-# The built frontend, copied in by `npm run build:pb` in frontend/.
-# A build artifact: rebuilt on deploy, never committed.
+# Legacy static frontend directory (PBSSR embeds frontend/dist instead).
 pb_public/

@@ -13,3 +13,11 @@
 
 # Local snapshot from `railway config migrate cutover`; contains environment ids.
 .railway/.cac-migration.json
+
+# Built frontend assets embedded by dist.go; keep placeholder for go:embed.
+/frontend/dist/*
+!/frontend/dist/.gitkeep
+
+# Local Go build outputs.
+/sodw
+/bin/
