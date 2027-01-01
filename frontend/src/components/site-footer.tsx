@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Lock, Mail } from 'lucide-react'
 
 import { WebDavaoLogo } from '@/components/brand/wordmark'
@@ -63,7 +64,15 @@ export function SiteFooter() {
             </span>
           </p>
           <div className="grid gap-1 sm:text-right">
-            <p>Results published as open data.</p>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end">
+              <Link
+                to="/editions"
+                className="font-medium text-foreground/85 underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                Editions
+              </Link>
+              <span>Aggregate open data (CC BY 4.0).</span>
+            </p>
             <p>Your progress is saved in this browser only.</p>
           </div>
         </div>

@@ -55,11 +55,44 @@ export const CREDIT = {
 
 export const CLOSING = {
   next:
-    'After the survey ends, we will publish a report along with the anonymised dataset compiled from your answers. Both are free for anyone to read, quote and re-analyse.',
+    'After the survey ends, we will publish a report along with anonymised aggregate data compiled from your answers. Individual responses are never shared. Both are free for anyone to read, quote and re-analyse under CC BY 4.0.',
   follow: 'Follow webDavao for updates',
   shareLead:
     'One more thing that genuinely helps: pass it on. Who answers is the biggest limit on what this survey can say, and the fastest fix is the person sitting next to you.',
 }
+
+export const REPORTS = {
+  archiveLabel: 'All editions',
+  readLatest: 'Read the published report',
+  openDataLabel: 'Open data & checksums',
+  methodologyLabel: 'Methodology & disclosure',
+  licenseNote: 'Aggregate open data published under CC BY 4.0.',
+  optInCaveat:
+    'Participant observations from an opt-in community survey. Counts apply strictly to the respondents who answered each question rather than all developers in Davao.',
+  smallCellExplanation:
+    'Breakdown withheld to protect small groups from being identified (minimum group size k = 5 with complementary suppression).',
+  syntheticBanner:
+    'Synthetic preview data for local design and QA. Counts, bands, and themes below are fictional placeholders and are never included in production builds.',
+  notify: {
+    heading: 'Get notified when the 2027 edition opens',
+    body: 'Leave an email if you want a single reminder when next year’s survey goes live so we can reach a larger Davao cohort.',
+    label: 'Email address',
+    placeholder: 'you@example.com',
+    submit: 'Notify me for 2027',
+    submitting: 'Saving…',
+    consent:
+      'One email when State of Davao Web 2027 opens. Stored separately, never linked to survey answers, removed within 14 days after sending.',
+    success:
+      'You are on the list for one notification when the 2027 edition opens. We will not send anything else.',
+    invalidEmail: 'Enter a valid email address before submitting.',
+  },
+} as const
+
+export const ARCHIVE = {
+  title: 'Survey Editions',
+  lead: 'Every annual State of Davao Web edition, its fieldwork window, current status, and permanent aggregate report archive.',
+  empty: 'No editions are listed yet. Check back soon or follow webDavao for announcements.',
+} as const
 
 // One claim link serves everyone and anyone holding it can redeem it, so this
 // copy must not say the badge attests that its holder answered.
