@@ -5,12 +5,13 @@ Survey and report for the Davao web development community. A single Go binary
 schema-driven, server-rendered React survey from one origin.
 
 ```
-cmd/sodw/   Go binary entrypoint (embeds frontend/dist via dist.go)
-backend/    Go packages (server/, survey/), migrations, and survey schemas
-frontend/   the survey app (React, Vite, TanStack Router/Query, PBSSR, shadcn/ui)
-tests/      Playwright suites covering the API, SSR, the app, and Storybook
-tools/      builds the analysable and publishable extracts of an edition
-docs/       instrument review — the 2026 questions against the literature
+cmd/sodw/   Go binary entrypoint (serve + prerender, embeds frontend/dist + editions/)
+backend/    Go packages (server/, survey/, results/), migrations, and survey schemas
+editions/   immutable, versioned, aggregate-only published releases (CC BY 4.0)
+frontend/   survey & editorial report app (React, Vite, TanStack Router/Query, PBSSR)
+tests/      Playwright suites covering the API, SSR, results routes, app, and Storybook
+tools/      aggregate-only exporter (export.mjs) and release packer/verifier (release.mjs)
+docs/       instrument review and data-retention policy
 ```
 
 The questions are **files, not database rows**:
@@ -120,18 +121,49 @@ the end records what changed and what it costs.
 
 ## Publishing results
 
-Never by hand, and never the raw database:
+Never by hand, and never the raw database. First export read-only from the live
+PocketBase database:
 
 ```bash
-node tools/export.mjs --db backend/pb_data/data.db --edition 2026
+node tools/export.mjs --db backend/pb_data/data.db --edition 2026 --k 5
 ```
 
-It writes three tiers — `public/` to publish, `internal/` to write the report
-from, `review/` for open text a human has to read — plus a disclosure report
-saying what it did and what is still exposed. It will not put a record-level
-table in `public/` that could identify a respondent. See `tools/README.md`, and
-the disclosure section of `backend/README.md` for why the anonymity rules in
-the schema are not on their own enough to release data.
+`public/` is strictly aggregate-only (`aggregates.csv` with `k = 5`
+complementary suppression, zero-vs-suppressed masking, coarse rollups, and
+mid-field cohorts, plus `codebook.json`, `export-meta.json`, `disclosure.md`,
+and `README.md`). Working files in `internal/` and `review/` stay local and are
+never committed or published.
+
+Pack and verify an immutable release bundle under `editions/<year>/v<n>/`:
+
+```bash
+node tools/release.mjs \
+  --public export/2026/public \
+  --editorial path/to/editorial.json \
+  --methodology path/to/methodology.md \
+  --out editions/2026/v1 \
+  --version v1
+node tools/release.mjs --verify editions/2026/v1
+```
+
+To preview the editorial report UI locally before real data is published (strictly
+dev-only, excluded from production builds):
+
+```bash
+cd frontend && VITE_REPORT_PREVIEW=synthetic npm run dev
+```
+
+To export a standalone static archive of results pages and companion open-data
+files (`/data/*`, `/{year}/report.md`, `/llms.txt`, `/sitemap.xml`):
+
+```bash
+cd frontend && npm run build && cd ..
+go run ./cmd/sodw prerender --out dist-static --public-dir frontend/dist
+```
+
+See [editions/README.md](editions/README.md), [tools/README.md](tools/README.md),
+[docs/data-retention-policy.md](docs/data-retention-policy.md), and
+[DESIGN.md](DESIGN.md).
 
 ## Environment
 

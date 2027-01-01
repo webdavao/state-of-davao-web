@@ -21,3 +21,6 @@
 # Local Go build outputs.
 /sodw
 /bin/
+
+# Local-only planning notes, outreach drafts, and agent context files.
+/.local/
