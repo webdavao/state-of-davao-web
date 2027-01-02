@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"mime"
+	"net/http"
 	"os"
 	"path"
 	"regexp"
@@ -70,6 +72,7 @@ type EditionSummary struct {
 	FieldworkLabel    string   `json:"fieldworkLabel"`
 	VerifiedResponses int      `json:"verifiedResponses"`
 	License           License  `json:"license"`
+	HasFrozenSite     bool     `json:"hasFrozenSite"`
 }
 
 // EditionPayload is returned by GET /api/results/{edition}.
@@ -98,12 +101,22 @@ type manifestMeta struct {
 	FieldworkLabel    string  `json:"fieldworkLabel"`
 	VerifiedResponses int     `json:"verifiedResponses"`
 	License           License `json:"license"`
-	FieldworkWindow   struct {
-		Label string `json:"label"`
-	} `json:"fieldworkWindow"`
-	Sample struct {
-		VerifiedResponses int `json:"verifiedResponses"`
-	} `json:"sample"`
+}
+
+var frozenAssetContentTypes = map[string]string{
+	".css":         "text/css; charset=utf-8",
+	".js":          "text/javascript; charset=utf-8",
+	".mjs":         "text/javascript; charset=utf-8",
+	".woff2":       "font/woff2",
+	".woff":        "font/woff",
+	".svg":         "image/svg+xml",
+	".png":         "image/png",
+	".jpg":         "image/jpeg",
+	".jpeg":        "image/jpeg",
+	".webp":        "image/webp",
+	".ico":         "image/x-icon",
+	".json":        "application/json; charset=utf-8",
+	".webmanifest": "application/manifest+json; charset=utf-8",
 }
 
 // Store discovers and serves immutable published editions from an fs.FS.
@@ -149,18 +162,18 @@ func (s *Store) readRegularFile(relPath string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if info.IsDir() {
+	if info.IsDir() || !info.Mode().IsRegular() {
 		return nil, fs.ErrNotExist
 	}
 	return fs.ReadFile(s.fsys, relPath)
 }
 
 func (s *Store) readValidReleaseJSON(edition, version string) (manifestBytes, reportBytes []byte, ok bool) {
-	mBytes, err := s.readRegularFile(path.Join(edition, version, "manifest.json"))
+	mBytes, err := s.readRegularFile(path.Join(edition, "data", version, "manifest.json"))
 	if err != nil || !isValidJSONObject(mBytes) {
 		return nil, nil, false
 	}
-	rBytes, err := s.readRegularFile(path.Join(edition, version, "report.json"))
+	rBytes, err := s.readRegularFile(path.Join(edition, "data", version, "report.json"))
 	if err != nil || !isValidJSONObject(rBytes) {
 		return nil, nil, false
 	}
@@ -171,7 +184,7 @@ func (s *Store) discoverVersions(edition string) ([]string, error) {
 	if s.fsys == nil || !editionCodePattern.MatchString(edition) {
 		return nil, ErrNotFound
 	}
-	entries, err := fs.ReadDir(s.fsys, edition)
+	entries, err := fs.ReadDir(s.fsys, path.Join(edition, "data"))
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, ErrNotFound
@@ -248,23 +261,16 @@ func (s *Store) ListEditions() ([]EditionSummary, error) {
 		if err := json.Unmarshal(mBytes, &meta); err != nil {
 			continue
 		}
-		fieldworkLabel := meta.FieldworkLabel
-		if fieldworkLabel == "" {
-			fieldworkLabel = meta.FieldworkWindow.Label
-		}
-		verifiedResponses := meta.VerifiedResponses
-		if verifiedResponses == 0 {
-			verifiedResponses = meta.Sample.VerifiedResponses
-		}
 		out = append(out, EditionSummary{
 			Edition:           edition,
 			Title:             meta.Title,
 			LatestVersion:     latest,
 			Versions:          versions,
 			PublishedAt:       meta.PublishedAt,
-			FieldworkLabel:    fieldworkLabel,
-			VerifiedResponses: verifiedResponses,
+			FieldworkLabel:    meta.FieldworkLabel,
+			VerifiedResponses: meta.VerifiedResponses,
 			License:           meta.License,
+			HasFrozenSite:     s.HasFrozenSite(edition),
 		})
 	}
 
@@ -322,7 +328,7 @@ func (s *Store) ReadFile(edition, version, filename string) (*ResolvedFile, erro
 		return nil, err
 	}
 
-	data, err := s.readRegularFile(path.Join(edition, resolved, filename))
+	data, err := s.readRegularFile(path.Join(edition, "data", resolved, filename))
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, ErrNotFound
@@ -337,6 +343,90 @@ func (s *Store) ReadFile(edition, version, filename string) (*ResolvedFile, erro
 		ContentType:     contentType,
 		Data:            data,
 	}, nil
+}
+
+// HasFrozenSite reports whether edition has a frozen static site index page at
+// <edition>/site/index.html.
+func (s *Store) HasFrozenSite(edition string) bool {
+	if s.fsys == nil || !IsValidEditionCode(edition) {
+		return false
+	}
+	info, err := fs.Stat(s.fsys, path.Join(edition, "site", "index.html"))
+	return err == nil && !info.IsDir() && info.Mode().IsRegular()
+}
+
+// ReadFrozenPage reads a frozen static HTML page for edition. Valid page values
+// are "" (<edition>/site/index.html) and "data" (<edition>/site/data/index.html).
+func (s *Store) ReadFrozenPage(edition, page string) ([]byte, error) {
+	if s.fsys == nil || !IsValidEditionCode(edition) {
+		return nil, ErrNotFound
+	}
+	var rel string
+	switch page {
+	case "":
+		rel = path.Join(edition, "site", "index.html")
+	case "data":
+		rel = path.Join(edition, "site", "data", "index.html")
+	default:
+		return nil, ErrNotFound
+	}
+	data, err := s.readRegularFile(rel)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return data, nil
+}
+
+// ReadFrozenAsset reads a static asset from <edition>/site/_assets/<relPath>
+// and returns its bytes and Content-Type. Traversal segments, leading slashes,
+// backslashes, empty paths, and directories return ErrNotFound.
+func (s *Store) ReadFrozenAsset(edition, relPath string) ([]byte, string, error) {
+	if s.fsys == nil || !IsValidEditionCode(edition) {
+		return nil, "", ErrNotFound
+	}
+	cleanRel, ok := sanitizeFrozenAssetPath(relPath)
+	if !ok {
+		return nil, "", ErrNotFound
+	}
+	data, err := s.readRegularFile(path.Join(edition, "site", "_assets", cleanRel))
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, "", ErrNotFound
+		}
+		return nil, "", err
+	}
+	return data, contentTypeForAsset(cleanRel, data), nil
+}
+
+func sanitizeFrozenAssetPath(relPath string) (string, bool) {
+	if relPath == "" || strings.HasPrefix(relPath, "/") || strings.ContainsAny(relPath, "\\\x00") {
+		return "", false
+	}
+	for _, seg := range strings.Split(relPath, "/") {
+		if seg == "" || seg == "." || seg == ".." {
+			return "", false
+		}
+	}
+	if !fs.ValidPath(relPath) || path.Clean(relPath) != relPath {
+		return "", false
+	}
+	return relPath, true
+}
+
+func contentTypeForAsset(relPath string, data []byte) string {
+	ext := strings.ToLower(path.Ext(relPath))
+	if ct, ok := frozenAssetContentTypes[ext]; ok {
+		return ct
+	}
+	if ext != "" {
+		if ct := mime.TypeByExtension(ext); ct != "" {
+			return ct
+		}
+	}
+	return http.DetectContentType(data)
 }
 
 // ReadLatestReport reads report.md from the latest release of edition.

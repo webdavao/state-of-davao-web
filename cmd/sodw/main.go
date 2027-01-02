@@ -17,7 +17,7 @@ func main() {
 
 	var (
 		schemaDir       string
-		editionsDir     string
+		reportDir       string
 		migrationsDir   string
 		publicDir       string
 		origin          string
@@ -35,7 +35,7 @@ func main() {
 
 	flags := app.RootCmd.PersistentFlags()
 	flags.StringVar(&schemaDir, "schema-dir", "backend/schema", "directory containing survey edition JSON schemas")
-	flags.StringVar(&editionsDir, "editions-dir", "editions", "directory containing published immutable edition releases")
+	flags.StringVar(&reportDir, "report-dir", "report", "directory containing published edition data releases and frozen sites")
 	flags.StringVar(&migrationsDir, "migrations-dir", "backend/pb_migrations", "directory containing PocketBase JS migrations")
 	flags.StringVar(&publicDir, "public-dir", "frontend/dist", "directory containing built frontend assets")
 	flags.StringVar(&origin, "origin", os.Getenv("APP_ORIGIN"), "canonical public origin for SSR requests")
@@ -64,14 +64,14 @@ func main() {
 		cfg.PublicFS = distFS
 	}
 
-	if app.IsDev() || flags.Changed("editions-dir") {
-		cfg.EditionsDir = editionsDir
+	if app.IsDev() || flags.Changed("report-dir") {
+		cfg.ReportsDir = reportDir
 	} else if !errors.Is(parseErr, pflag.ErrHelp) {
-		editionsFS, err := sodw.ProductionEditions()
+		reportsFS, err := sodw.ProductionReports()
 		if err != nil {
 			log.Fatal(err)
 		}
-		cfg.EditionsFS = editionsFS
+		cfg.ReportsFS = reportsFS
 	}
 
 	if err := server.Configure(app, cfg); err != nil {
