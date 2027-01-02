@@ -111,11 +111,11 @@ function Data2026Page() {
   const citationExample = `webDavao (${manifest.publishedAt.slice(0, 4) || ACTIVE_EDITION}). ${manifest.title} — Open Aggregate Data (${activeVersion}). ${manifest.license.name}. ${DATA_CANONICAL}`
 
   return (
-    <div data-report-edition="2026" className="bg-background text-foreground">
+    <div data-report-edition="2026" className="min-h-screen bg-background text-foreground">
       <header className="bg-banner text-banner-foreground">
         <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
-          <div className="flex h-15 items-center justify-between gap-4 border-b border-banner-foreground/12">
-            <div className="flex items-center gap-5">
+          <div className="flex h-16 items-center justify-between gap-4 border-b border-banner-foreground/16">
+            <div className="flex items-center gap-6">
               <Link
                 to="/"
                 aria-label="State of Davao Web home"
@@ -126,11 +126,14 @@ function Data2026Page() {
               <nav aria-label="Primary" className="hidden items-center gap-5 text-sm sm:flex">
                 <Link
                   to="/2026"
-                  className="text-banner-foreground/82 hover:text-banner-foreground"
+                  className="rounded-sm text-banner-foreground/82 transition-colors hover:text-banner-foreground focus-visible:ring-3 focus-visible:ring-banner-foreground/40 focus-visible:outline-none"
                 >
                   {ACTIVE_EDITION} report
                 </Link>
-                <Link to="/editions" className="text-banner-foreground/82 hover:text-banner-foreground">
+                <Link
+                  to="/editions"
+                  className="rounded-sm text-banner-foreground/82 transition-colors hover:text-banner-foreground focus-visible:ring-3 focus-visible:ring-banner-foreground/40 focus-visible:outline-none"
+                >
                   All editions
                 </Link>
               </nav>
@@ -138,15 +141,15 @@ function Data2026Page() {
             <ThemeToggle onDark />
           </div>
 
-          <div className="grid gap-4 py-10 sm:py-12">
-            <h1 className="font-heading text-3xl font-semibold tracking-[-0.025em] text-banner-foreground sm:text-4xl">
+          <div className="grid gap-5 py-12 sm:py-14">
+            <h1 className="font-heading text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.06] font-medium tracking-[-0.025em] text-balance text-banner-foreground">
               {manifest.title} — Open Data
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-banner-foreground/86">
+            <p className="font-editorial max-w-[46ch] text-lg leading-[1.45] text-banner-foreground/86">
               Immutable one-way aggregate tables, codebook, and disclosure documentation. No
               individual-level records are ever published.
             </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm text-banner-foreground/82 tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-banner-foreground/16 pt-4 text-sm text-banner-foreground/82 tabular-nums">
               <span>Version {activeVersion}</span>
               <span>Published {formatPublishedDate(manifest.publishedAt)}</span>
               <span>n = {manifest.verifiedResponses} verified responses</span>
@@ -155,7 +158,7 @@ function Data2026Page() {
                 href={manifest.license.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="underline decoration-banner-foreground/40 underline-offset-4 hover:text-banner-foreground"
+                className="rounded-sm text-banner-foreground underline decoration-banner-foreground/45 underline-offset-4 hover:decoration-banner-foreground focus-visible:ring-3 focus-visible:ring-banner-foreground/40 focus-visible:outline-none"
               >
                 {manifest.license.name}
               </a>
@@ -240,13 +243,13 @@ function Data2026Page() {
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <div className="overflow-x-auto rounded-md border border-border bg-card">
             <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
               <caption className="sr-only">
                 Release files, formats, sizes, SHA-256 checksums, and downloads for version {activeVersion}
               </caption>
               <thead>
-                <tr className="border-b border-border bg-muted/45 text-xs font-medium text-muted-foreground">
+                <tr className="border-b border-border bg-muted text-xs font-medium text-muted-foreground">
                   <th scope="col" className="px-4 py-3">
                     File
                   </th>
@@ -357,13 +360,13 @@ function Data2026Page() {
           {manifest.schemaCohorts && manifest.schemaCohorts.length > 0 && (
             <div className="grid gap-3">
               <h3 className="font-heading text-lg font-semibold">Schema revision cohorts</h3>
-              <div className="overflow-x-auto rounded-xl border border-border bg-card">
+              <div className="overflow-x-auto rounded-md border border-border bg-card">
                 <table className="w-full min-w-[38rem] border-collapse text-left text-sm">
                   <caption className="sr-only">
                     Schema revision cohorts served during fieldwork for {ACTIVE_EDITION}
                   </caption>
                   <thead>
-                    <tr className="border-b border-border bg-muted/45 text-xs font-medium text-muted-foreground">
+                    <tr className="border-b border-border bg-muted text-xs font-medium text-muted-foreground">
                       <th scope="col" className="px-4 py-2.5">
                         Cohort
                       </th>
@@ -427,7 +430,7 @@ function Data2026Page() {
             . You may copy, adapt, and republish these aggregate tables with attribution to
             webDavao and a link to this edition.
           </p>
-          <pre className="overflow-x-auto rounded-xl border border-border bg-muted/50 px-4 py-3 font-mono text-xs leading-relaxed text-foreground">
+          <pre className="overflow-x-auto rounded-md border border-border bg-muted px-4 py-3 font-mono text-xs leading-relaxed text-foreground">
             {citationExample}
           </pre>
         </section>
@@ -438,7 +441,7 @@ function Data2026Page() {
             <h2 id="changelog-heading" className="font-heading text-2xl font-semibold tracking-[-0.015em]">
               Version & errata log
             </h2>
-            <ul className="grid divide-y divide-border rounded-xl border border-border bg-card">
+            <ul className="grid divide-y divide-border rounded-md border border-border bg-card">
               {manifest.changelog.map((entry) => (
                 <li key={entry.version} className="grid gap-1 px-5 py-4 text-sm">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
