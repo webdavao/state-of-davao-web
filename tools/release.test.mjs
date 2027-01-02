@@ -13,7 +13,13 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { after, describe, it } from 'node:test'
 
-import { packRelease, parseCsv, verifyRelease } from './lib/release.mjs'
+import {
+  computeBarWidthPct,
+  computeSharePct,
+  packRelease,
+  parseCsv,
+  verifyRelease,
+} from './lib/release.mjs'
 
 const workspace = mkdtempSync(join(tmpdir(), 'sodw-release-'))
 const repoRoot = new URL('..', import.meta.url).pathname
@@ -187,49 +193,139 @@ describe('release packer & verifier', () => {
       commit: 'abc1234',
     })
 
-    // Exact top-level report.json contract
+    // Canonical top-level report.json contract
     assert.equal(report.edition, '2026')
     assert.equal(report.version, 'v1')
     assert.equal(report.isSyntheticDemo, false)
     assert.equal(report.verifiedResponses, 28)
-    assert.equal(report.k, 5)
+    assert.equal(report.kThreshold, 5)
+    assert.equal(report.k, undefined)
+    assert.equal(report.optInCaveat, 'Opt-in community survey.')
+    assert.equal(report.caveatBanner, undefined)
+    assert.equal(report.communityActions, undefined)
     assert.deepEqual(report.license, {
       name: 'CC BY 4.0',
       url: 'https://creativecommons.org/licenses/by/4.0/',
     })
+    assert.deepEqual(report.takeaways, [
+      {
+        id: 'takeaway-1',
+        finding: 'Frontend leads',
+        basis: 'Frontend is the largest published role.',
+        action: '',
+      },
+    ])
+    assert.deepEqual(report.commitments, [
+      {
+        title: 'Share the dataset',
+        timeline: 'Planned',
+        detail: 'Reuse under CC BY 4.0.',
+      },
+    ])
+    assert.deepEqual(report.methodologySummary, ['Aggregate-only methodology.'])
+    assert.equal(report.disclosureSummary.length, 2)
+    assert.ok(report.disclosureSummary[0].includes('k = 5'))
+    assert.deepEqual(report.limitations, [])
 
-    const sections = report.chapters[0].sections
+    const chapter = report.chapters[0]
+    assert.equal(chapter.lead, 'Overview of respondent roles and grouped compensation.')
+    assert.equal(chapter.intro, undefined)
+    assert.equal(chapter.themes, undefined)
+
+    const sections = chapter.sections
     const roleSec = sections.find((s) => s.id === 'role-dist')
     assert.equal(roleSec.status, 'published')
     assert.equal(roleSec.level, 'collected')
     assert.equal(roleSec.presentation, 'bars_and_table')
-    assert.equal(roleSec.items.find((i) => i.key === 'frontend').count, 16)
-    assert.equal(roleSec.items.find((i) => i.key === 'qa').suppressed, true)
-    assert.equal(roleSec.items.find((i) => i.key === 'qa').count, null)
+    assert.equal(roleSec.multipleChoice, false)
+    assert.ok(roleSec.footnote.includes('k = 5'))
+    const frontend = roleSec.items.find((i) => i.key === 'frontend')
+    assert.equal(frontend.count, 16)
+    assert.equal(frontend.sharePct, computeSharePct(16, 28, false))
+    assert.equal(frontend.sharePct, 57.1)
+    assert.equal(frontend.barWidthPct, computeBarWidthPct(16, 16, false))
+    assert.equal(frontend.barWidthPct, 100)
+    const qa = roleSec.items.find((i) => i.key === 'qa')
+    assert.equal(qa.suppressed, true)
+    assert.equal(qa.count, null)
+    assert.equal(qa.sharePct, null)
+    assert.equal(qa.barWidthPct, 0)
 
     const salarySec = sections.find((s) => s.id === 'salary-dist')
     assert.equal(salarySec.status, 'coarsened')
     assert.equal(salarySec.level, 'coarse')
-    assert.equal(salarySec.items.find((i) => i.key === 'under_50k').count, 12)
+    assert.ok(salarySec.coarsenedNote.length > 0)
+    const under50k = salarySec.items.find((i) => i.key === 'under_50k')
+    const midBand = salarySec.items.find((i) => i.key === '50k_120k')
+    assert.equal(under50k.count, 12)
+    assert.equal(under50k.sharePct, 42.9)
+    assert.equal(under50k.barWidthPct, 100)
+    assert.equal(midBand.count, 8)
+    assert.equal(midBand.sharePct, 28.6)
+    assert.equal(midBand.barWidthPct, 66.7)
 
     const rareSec = sections.find((s) => s.id === 'rare-dist')
     assert.equal(rareSec.status, 'withheld')
-    assert.equal(rareSec.presentation, 'withheld')
+    assert.equal(rareSec.presentation, 'bars_and_table')
     assert.ok(rareSec.withheldReason.length > 0)
 
-    // Manifest contract
-    assert.equal(manifest.disclosure.aggregateOnly, true)
-    assert.equal(manifest.disclosure.complementarySuppression, true)
-    assert.equal(manifest.sample.excludedCount, 2)
-    assert.equal(manifest.reproducibility.exportCommit, 'abc1234')
-    assert.equal(manifest.reproducibility.seed, 42)
+    const themesSec = sections.find((s) => s.id === 'roles-themes')
+    assert.ok(themesSec)
+    assert.equal(themesSec.presentation, 'themes')
+    assert.equal(themesSec.status, 'published')
+    assert.equal(themesSec.asked, 28)
+    assert.deepEqual(themesSec.themes, [
+      {
+        id: 'roles-theme-1',
+        title: 'Community hiring',
+        summary: 'Senior hiring remains a recurring theme.',
+      },
+    ])
+
+    // Canonical flat manifest contract (no legacy wrappers)
+    assert.equal(manifest.fieldworkWindow, undefined)
+    assert.equal(manifest.sample, undefined)
+    assert.equal(manifest.disclosure, undefined)
+    assert.equal(manifest.reproducibility, undefined)
+    assert.equal(manifest.fieldworkStart, '2026-03-01')
+    assert.equal(manifest.fieldworkEnd, '2026-04-15')
+    assert.equal(manifest.fieldworkLabel, 'March 1 – April 15, 2026')
+    assert.equal(manifest.verifiedResponses, 28)
+    assert.equal(manifest.excludedCount, 2)
+    assert.equal(manifest.excludedNote, 'internal smoke test')
+    assert.equal(manifest.recruitment, 'Shared through local meetups and community channels.')
+    assert.equal(manifest.kThreshold, 5)
+    assert.ok(manifest.aggregateRows > 0)
+    assert.ok(manifest.suppressedCells > 0)
+    assert.equal(manifest.recordLevelPublished, false)
+    assert.equal(manifest.exportCommit, 'abc1234')
+    assert.equal(manifest.shuffleSeed, '42')
+    assert.equal(manifest.schemaCohorts.length, 1)
+    assert.equal(manifest.schemaCohorts[0].label, 'Instrument revision 1')
     assert.equal(manifest.files.length, 7)
+    for (const fileEntry of manifest.files) {
+      assert.ok(typeof fileEntry.description === 'string' && fileEntry.description.length > 0)
+      assert.ok(['CSV', 'JSON', 'Markdown', 'File'].includes(fileEntry.format))
+      assert.ok(Number.isInteger(fileEntry.sizeBytes) && fileEntry.sizeBytes > 0)
+      assert.equal(fileEntry.bytes, undefined)
+    }
+
+    // aggregates.csv stays untouched raw counts with empty strings for suppressed cells
+    const aggParsed = parseCsv(readFileSync(join(outDir, 'aggregates.csv'), 'utf8'))
+    assert.equal(aggParsed.rows.length, manifest.aggregateRows)
+    assert.equal(
+      aggParsed.rows.filter((r) => r.suppressed === 'true').length,
+      manifest.suppressedCells,
+    )
+    assert.ok(aggParsed.rows.every((r) => r.sharePct === undefined && r.barWidthPct === undefined))
 
     // report.md contents
     const reportMd = readFileSync(join(outDir, 'report.md'), 'utf8')
     assert.ok(reportMd.includes('# State of Davao Web 2026'))
     assert.ok(reportMd.includes('March 1 – April 15, 2026'))
     assert.ok(reportMd.includes('Opt-in community survey.'))
+    assert.ok(reportMd.includes('## Commitments'))
+    assert.ok(reportMd.includes('Community hiring'))
     assert.ok(reportMd.includes('CC BY 4.0'))
     assert.ok(reportMd.includes('`/2026`'))
     assert.ok(reportMd.includes('`/2026/data?version=v1`'))
@@ -340,6 +436,77 @@ describe('release packer & verifier', () => {
         `expected ${label} to fail validation`,
       )
     }
+  })
+
+  it('accepts canonical editorial inputs (lead, optInCaveat, commitments, string takeaways)', () => {
+    const editorialPath = join(workspace, 'editorial-canonical.json')
+    writeFileSync(
+      editorialPath,
+      JSON.stringify(
+        makeEditorial({
+          caveatBanner: undefined,
+          optInCaveat: 'Canonical opt-in caveat.',
+          communityActions: undefined,
+          commitments: [{ title: 'Publish next wave', timeline: 'Q2 2027', detail: 'Open survey annually.' }],
+          takeaways: ['Plain string takeaway.'],
+          chapters: [
+            {
+              id: 'roles',
+              title: 'Roles',
+              lead: 'Canonical chapter lead.',
+              sections: [{ id: 'role-dist', questionKey: 'primary_role', summary: 'Role distribution.' }],
+            },
+          ],
+          limitations: ['Non-probability opt-in sample.'],
+        }),
+      ),
+      'utf8',
+    )
+    const outDir = join(workspace, 'report-canonical-v1')
+    const { report } = packRelease({ publicDir, editorialPath, methodologyPath, outDir, version: 'v1' })
+
+    assert.equal(report.optInCaveat, 'Canonical opt-in caveat.')
+    assert.deepEqual(report.commitments, [
+      { title: 'Publish next wave', timeline: 'Q2 2027', detail: 'Open survey annually.' },
+    ])
+    assert.deepEqual(report.takeaways, [
+      { id: 'takeaway-1', finding: 'Plain string takeaway.', basis: '', action: '' },
+    ])
+    assert.equal(report.chapters[0].lead, 'Canonical chapter lead.')
+    assert.deepEqual(report.limitations, ['Non-probability opt-in sample.'])
+    assert.equal(verifyRelease(outDir).ok, true)
+  })
+
+  it('fails --verify on tampered sharePct, barWidthPct, recordLevelPublished, or kThreshold', () => {
+    const editorialPath = join(workspace, 'editorial-metrics-tamper.json')
+    writeFileSync(editorialPath, JSON.stringify(makeEditorial()), 'utf8')
+    const outDir = join(workspace, 'editions-metrics-tamper')
+    packRelease({ publicDir, editorialPath, methodologyPath, outDir, version: 'v1' })
+
+    const reportPath = join(outDir, 'report.json')
+    const report = JSON.parse(readFileSync(reportPath, 'utf8'))
+    const frontend = report.chapters[0].sections[0].items.find((i) => i.key === 'frontend')
+    frontend.sharePct = 99.9
+    frontend.barWidthPct = 42.0
+    const qa = report.chapters[0].sections[0].items.find((i) => i.key === 'qa')
+    qa.sharePct = 7.1
+    qa.barWidthPct = 12.5
+    writeFileSync(reportPath, JSON.stringify(report, null, 2), 'utf8')
+
+    const manifestPath = join(outDir, 'manifest.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    manifest.recordLevelPublished = true
+    manifest.kThreshold = 0
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8')
+
+    const res = verifyRelease(outDir)
+    assert.equal(res.ok, false)
+    assert.ok(res.errors.some((e) => /recordLevelPublished must be false/.test(e)))
+    assert.ok(res.errors.some((e) => /kThreshold must be a positive integer/.test(e)))
+    assert.ok(res.errors.some((e) => /frontend: sharePct 99\.9 does not match expected 57\.1/.test(e)))
+    assert.ok(res.errors.some((e) => /frontend: barWidthPct 42 does not match expected 100/.test(e)))
+    assert.ok(res.errors.some((e) => /qa: suppressed cell must have sharePct null/.test(e)))
+    assert.ok(res.errors.some((e) => /qa: suppressed cell must have barWidthPct 0/.test(e)))
   })
 
   it('fails --verify on checksum tampering, responses.csv presence, or leaked suppressed counts', () => {

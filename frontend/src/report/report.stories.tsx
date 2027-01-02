@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/tanstack-react'
 
-import { DataQuestion } from '@/components/report/data-question'
-import { NotifyForm } from '@/components/report/notify-form'
-import { ReportPending } from '@/components/report/report-pending'
-import { ReportView } from '@/components/report/report-view'
 import { SYNTHETIC_DEMO_RELEASE } from '@/lib/results-demo'
+import { DataQuestion } from '@/report/data-question'
+import { NotifyForm } from '@/report/notify-form'
+import { ReportPending } from '@/report/report-pending'
+import { ReportView } from '@/report/report-view'
 
 const meta: Meta = {
   title: 'Report/Editorial System',

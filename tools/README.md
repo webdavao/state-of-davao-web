@@ -1,12 +1,12 @@
 # tools
 
 Builds the aggregate-only public extract, internal organizer working files, and
-immutable versioned release bundles for an edition.
+versioned release bundles for each survey edition.
 
 ```bash
 node tools/export.mjs --db backend/pb_data/data.db --edition 2026
-node tools/release.mjs --public export/2026/public --editorial editorial.json --methodology methodology.md --out editions/2026/v1 --version v1
-node tools/release.mjs --verify editions/2026/v1
+node tools/release.mjs --public export/2026/public --editorial editorial.json --methodology methodology.md --out reports/2026/data/v1 --version v1
+node tools/release.mjs --verify reports/2026/data/v1
 cd tools && npm test
 ```
 
@@ -14,23 +14,23 @@ Zero dependencies: `node:sqlite`, Node 22+.
 
 ## Why this exists
 
-`backend/README.md` covers the collection-level promise: no IP, no user agent,
-no account, and a report-address list with no timestamp and no relation that is
-never exported. The 2026 survey consent form goes further:
+`backend/README.md` covers collection privacy: no IP, no user agent, no
+account, and a report-address list with no timestamp and no relation that is
+never exported. The 2026 survey consent form adds:
 
 > *"Results are published only in aggregate. No individual response is ever shared."*
 
-Accordingly, `tools/export.mjs` **never publishes `responses.csv` or verbatim
-open text**. Public output is strictly aggregate-only with `k = 5` suppression,
+Because of that promise, `tools/export.mjs` never publishes `responses.csv` or
+verbatim open text. Public output is aggregate only with `k = 5` suppression,
 zero-vs-suppressed masking, complementary suppression, coarse rollups, and
-mid-field cohort handling.
+mid-field cohort rows.
 
 ## What `export.mjs` produces
 
 ```
 export/2026/
   public/                 aggregate-only release inputs (CC BY 4.0)
-    aggregates.csv        counts with k suppression, masking, rollups & cohorts
+    aggregates.csv        counts with k suppression, masking, rollups, and cohorts
     codebook.json         decoded keys, revisions, and cohort metadata
     export-meta.json      seed, k, verified N, exclusion count/note, schema hashes
     disclosure.md         public-safe disclosure summary
@@ -58,46 +58,59 @@ export/2026/
 | `--excluded-note` | `""` | short note recorded in `export-meta.json` and `disclosure.md` |
 | `--allow-unsafe` | off | exit 0 despite failing checks (never emits `public/responses.csv`) |
 
-## Packing & verifying a release (`release.mjs`)
+## Packing and verifying a release (`release.mjs`)
 
 ```bash
-# Pack an immutable release bundle
+# Pack an immutable aggregate bundle
 node tools/release.mjs \
   --public export/2026/public \
   --editorial path/to/editorial.json \
   --methodology path/to/methodology.md \
-  --out editions/2026/v1 \
+  --out reports/2026/data/v1 \
   --version v1 \
   --commit $(git rev-parse --short HEAD)
 
-# Verify checksums, aggregate-only guarantee, and zero leaked suppressed counts
-node tools/release.mjs --verify editions/2026/v1
+# Verify checksums, canonical schema, and suppression invariants
+node tools/release.mjs --verify reports/2026/data/v1
 ```
 
-`release.mjs` refuses to overwrite an existing release directory unless
-`--force` is passed (corrections mint `v2`). It validates every numeric citation
-in `editorial.json` against `aggregates.csv`, scans editorial strings for
-emails/PII and disallowed raw quote blocks, generates `report.json`, `report.md`,
-and `manifest.json` with SHA-256 checksums, and copies the verified public files.
+`release.mjs` refuses to overwrite a non-empty release directory unless
+`--force` is passed. Corrections mint `v2` alongside `v1`.
+
+During packing, `release.mjs`:
+
+- validates numeric citations in `editorial.json` against `aggregates.csv`
+- scans editorial strings for emails, phone numbers, respondent IDs, markdown
+  blockquotes, and raw quote keys
+- emits canonical flat `manifest.json` and pre-normalized `report.json` with
+  precomputed `sharePct` and `barWidthPct`
+- copies `aggregates.csv` untouched with raw counts and `k` suppression flags
+- generates `report.md` and records `sizeBytes` plus SHA-256 checksums for
+  every file in `manifest.json`
+
+`--verify` checks file checksums and byte sizes, requires
+`recordLevelPublished === false` and a positive integer `kThreshold`, rejects
+forbidden or unlisted files, audits `aggregates.csv`, and cross-checks every
+item's `count`, `sharePct`, and `barWidthPct` in `report.json` against
+`aggregates.csv`.
 
 ## Output conventions
 
-- **RFC 4180 UTF-8, `\n` line endings** across every CSV (BOM only on
-  `review/freetext.csv` for spreadsheet readability).
-- **Suppressed counts are empty strings (`""`), never words**, keeping the
+- CSV files use RFC 4180 UTF-8 with `\n` line endings (only
+  `review/freetext.csv` adds a BOM for Excel).
+- Suppressed counts in `aggregates.csv` are empty strings (`""`), keeping the
   `count` column strictly numeric (`^\d*$`).
-- **`AGGREGATE_COLUMNS`**:
+- `AGGREGATE_COLUMNS` is
   `question,row,value,count,suppressed,asked,not_asked,cohort,level`.
-- **Zero-vs-suppressed masking**: all known option keys (plus `(skipped)` when
-  present) are emitted. Zero counts are masked identically to `1..k-1`, and
-  suppressed rows are sorted alphabetically by key rather than true count.
-- **Complementary suppression**: mutually exclusive questions (`single_choice`,
-  `scale`, `boolean`, `matrix`) suppress all rows when `asked < k`, or
-  iteratively suppress the smallest visible row whenever exactly one row is
-  suppressed or `0 < hiddenTotal < k`.
-- **Coarse rollups (`level = coarse`)**: emitted for groupable questions
+- Every known option key (plus `(skipped)` when present) is emitted. Zero
+  counts are masked identically to `1..k-1`, and suppressed rows are sorted
+  alphabetically by key.
+- Mutually exclusive questions (`single_choice`, `scale`, `boolean`, `matrix`)
+  suppress all rows when `asked < k`. Otherwise, whenever one row is suppressed
+  or `0 < hiddenTotal < k`, the smallest visible row is suppressed iteratively.
+- Coarse rollups (`level = coarse`) are emitted for groupable questions
   (`monthly_salary_php`, `age_range`, `experience_years`, `company_size`,
   `industry`, `employer_location`, `location`) when `collected` has zero
   publishable non-skipped cells.
-- **Mid-field cohorts (`cohort`)**: emitted alongside pooled rows when a
+- Mid-field cohorts (`cohort`) are emitted alongside pooled rows when a
   question's option list expanded across `schema_snapshots`.

@@ -2,7 +2,7 @@
 
 Go + PocketBase + PBSSR backend behind the State of Davao Web survey. The
 executable entrypoint lives at `cmd/sodw/main.go` and embeds `frontend/dist/`
-via root `dist.go` and `editions/` via root `editions.go`.
+via root `dist.go` and `reports/` via root `reports.go`.
 
 ```
 backend/
@@ -315,12 +315,23 @@ and `github.com/nedpals/pbssr/pocketbase`. In production, `dist.go` embeds
   the site sits behind Cloudflare, which serves its own managed robots.txt, so
   ours cannot be assumed to reach a crawler.
 
-The published editions archive (`--editions-dir`, defaulting to `editions/` in
-dev or embedded via `editions.go` in production) never touches PocketBase's
-database. It discovers `YYYY/vN/` releases containing valid `manifest.json` and
-`report.json` files and serves only allowlisted artifacts (`aggregates.csv`,
-`codebook.json`, `report.json`, `report.md`, `methodology.md`, `disclosure.md`,
-`manifest.json`, `README.md`).
+The published reports archive (`--reports-dir`, defaulting to `reports/` in dev
+or embedded via `reports.go` in production) never touches PocketBase's database.
+Each edition year directory holds immutable data releases under
+`YYYY/data/vN/` (containing valid `manifest.json` and `report.json` files) and
+an optional frozen static site under `YYYY/site/`. Only allowlisted data
+artifacts (`aggregates.csv`, `codebook.json`, `report.json`, `report.md`,
+`methodology.md`, `disclosure.md`, `manifest.json`, `README.md`) are served.
+
+Live edition ownership comes from `frontend-manifest.json` (`{"liveEditions": ["2026"]}`)
+at the root of `frontend/dist/` or inside the PBSSR client directory
+(`frontend/dist/client/frontend-manifest.json`, copied from `frontend/public/`).
+Editions listed there fall through to PBSSR.
+Any other 4-digit year checks `reports/<year>/site/` for a frozen snapshot
+(`index.html`, `data/index.html`, and `_assets/...`). If `frontend-manifest.json`
+is missing or invalid, Go serves frozen snapshots for every edition that has
+one. Missing paths under `/{year}/_assets/` return `404` and do not fall through
+to PBSSR.
 
 Legacy JS hooks are explicitly disabled (`HooksDir: ""`,
 `HooksFilesPattern: "a^"`) so a stale `pb_hooks/` directory next to `pb_data`
@@ -338,6 +349,7 @@ can never be loaded.
 | GET | `/api/results/{edition}` | edition `manifest` + `report` (optional `?version=v1`) |
 | GET | `/data/{edition}/{version}/{file}` | allowlisted open-data download (`latest` cached 5m + `Content-Location`; `vN` immutable 1y) |
 | GET | `/{edition}/report.md` | latest release's markdown report |
+| GET | `/{edition}/_assets/{path}` | immutable frozen snapshot assets from `reports/{edition}/site/_assets/` (`404` when absent) |
 | GET | `/llms.txt` | plain-text site and published-edition index |
 | GET | `/sitemap.xml` | XML sitemap for `/`, `/editions`, and published editions |
 
@@ -447,7 +459,18 @@ To export a standalone static archive of results pages, open-data files,
 go run ./cmd/sodw prerender --out ./dist-static \
   --origin https://state.webdavao.org \
   --schema-dir backend/schema \
-  --editions-dir editions \
+  --reports-dir reports \
+  --public-dir frontend/dist
+```
+
+To freeze a single edition into a self-contained snapshot at
+`reports/<year>/site/` (rewriting copied static assets to `/<year>/_assets/...`):
+
+```bash
+go run ./cmd/sodw prerender --edition 2026 \
+  --origin https://state.webdavao.org \
+  --schema-dir backend/schema \
+  --reports-dir reports \
   --public-dir frontend/dist
 ```
 

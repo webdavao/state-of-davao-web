@@ -4,9 +4,33 @@ import { Database, FlaskConical } from 'lucide-react'
 import { Wordmark } from '@/components/brand/wordmark'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
+import { ACTIVE_EDITION } from '@/content/edition'
 import { REPORTS } from '@/content/site'
 import type { EditionManifest, EditionReport } from '@/lib/results-schema'
 import { formatPublishedDate } from '@/lib/structured-data'
+
+function DataLink({
+  edition,
+  className,
+  children,
+}: {
+  edition: string
+  className?: string
+  children: React.ReactNode
+}) {
+  if (edition === ACTIVE_EDITION) {
+    return (
+      <Link to="/2026/data" className={className}>
+        {children}
+      </Link>
+    )
+  }
+  return (
+    <a href={`/${encodeURIComponent(edition)}/data`} className={className}>
+      {children}
+    </a>
+  )
+}
 
 export function ReportHero({
   report,
@@ -22,6 +46,7 @@ export function ReportHero({
   isHome?: boolean
 }) {
   const isSynthetic = Boolean(report.isSyntheticDemo || manifest.isSyntheticDemo)
+  const isActive = edition === ACTIVE_EDITION
 
   return (
     <>
@@ -43,13 +68,12 @@ export function ReportHero({
                 >
                   {REPORTS.archiveLabel}
                 </Link>
-                <Link
-                  to="/$edition/data"
-                  params={{ edition }}
+                <DataLink
+                  edition={edition}
                   className="text-banner-foreground/80 transition-colors hover:text-banner-foreground focus-visible:ring-3 focus-visible:ring-banner-foreground/40 focus-visible:outline-none"
                 >
                   Open data
-                </Link>
+                </DataLink>
               </nav>
             </div>
             <div className="flex items-center gap-2">
@@ -112,10 +136,10 @@ export function ReportHero({
                 asChild
                 className="h-10 bg-brand px-4 text-sm font-medium text-brand-foreground hover:bg-brand/90"
               >
-                <Link to="/$edition/data" params={{ edition }}>
+                <DataLink edition={edition}>
                   <Database aria-hidden="true" className="size-4" />
                   {REPORTS.openDataLabel}
-                </Link>
+                </DataLink>
               </Button>
               <a
                 href="#methodology-and-disclosure"
@@ -124,13 +148,21 @@ export function ReportHero({
                 {REPORTS.methodologyLabel}
               </a>
               {isHome && (
-                <Link
-                  to="/$edition"
-                  params={{ edition }}
-                  className="inline-flex h-10 items-center px-2 text-sm text-banner-foreground/82 underline decoration-banner-foreground/35 underline-offset-4 hover:text-banner-foreground hover:decoration-banner-foreground"
-                >
-                  Permanent {edition} edition link
-                </Link>
+                isActive ? (
+                  <Link
+                    to="/2026"
+                    className="inline-flex h-10 items-center px-2 text-sm text-banner-foreground/82 underline decoration-banner-foreground/35 underline-offset-4 hover:text-banner-foreground hover:decoration-banner-foreground"
+                  >
+                    Permanent {edition} edition link
+                  </Link>
+                ) : (
+                  <a
+                    href={`/${encodeURIComponent(edition)}`}
+                    className="inline-flex h-10 items-center px-2 text-sm text-banner-foreground/82 underline decoration-banner-foreground/35 underline-offset-4 hover:text-banner-foreground hover:decoration-banner-foreground"
+                  >
+                    Permanent {edition} edition link
+                  </a>
+                )
               )}
             </div>
           </div>

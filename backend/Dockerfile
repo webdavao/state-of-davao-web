@@ -40,10 +40,10 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 
-COPY dist.go editions.go ./
+COPY dist.go reports.go ./
 COPY cmd/ ./cmd/
 COPY backend/ ./backend/
-COPY editions/ ./editions/
+COPY reports/ ./reports/
 COPY --from=frontend /app/dist ./frontend/dist
 
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \

@@ -2,68 +2,65 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { Download, FileText, FlaskConical } from 'lucide-react'
 
 import { Wordmark } from '@/components/brand/wordmark'
-import { ReportPending } from '@/components/report/report-pending'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
+import { ACTIVE_EDITION } from '@/content/edition'
 import { REPORTS } from '@/content/site'
 import {
   editionReleaseQueryOptions,
   resultsKeys,
   useEditionRelease,
 } from '@/hooks/use-results'
-import { surveyKeys, surveySchemaQueryOptions } from '@/hooks/use-survey'
+import { editionsQueryOptions, surveyKeys } from '@/hooks/use-survey'
 import type { EditionReleasePayload } from '@/lib/results-schema'
 import {
   buildDatasetJsonLd,
   dataDownloadUrl,
   formatBytes,
   formatPublishedDate,
-  isValidEditionSlug,
   SITE_ORIGIN,
 } from '@/lib/structured-data'
-import type { EditionSchema } from '@/lib/survey-schema'
+import type { EditionSummary } from '@/lib/survey-schema'
 import { cn } from '@/lib/utils'
+import { ReportPending } from '@/report/report-pending'
+import '@/report/report.css'
 
 interface DataSearch {
   version?: string
 }
 
-export const Route = createFileRoute('/$edition/data')({
+const DATA_CANONICAL = `${SITE_ORIGIN}/${ACTIVE_EDITION}/data`
+
+export const Route = createFileRoute('/2026/data')({
   validateSearch: (search: Record<string, unknown>): DataSearch => {
     const raw = typeof search.version === 'string' ? search.version.trim() : ''
     return /^v\d+$/.test(raw) ? { version: raw } : {}
   },
   loaderDeps: ({ search }) => ({ version: search.version }),
-  loader: async ({ context, params, deps }) => {
-    const { edition } = params
-    if (!isValidEditionSlug(edition)) {
-      throw notFound()
-    }
-
+  loader: async ({ context, deps }) => {
     await Promise.allSettled([
-      context.queryClient.prefetchQuery(editionReleaseQueryOptions(edition, deps.version)),
-      context.queryClient.prefetchQuery(surveySchemaQueryOptions(edition)),
+      context.queryClient.prefetchQuery(editionReleaseQueryOptions(ACTIVE_EDITION, deps.version)),
+      context.queryClient.prefetchQuery(editionsQueryOptions()),
     ])
 
     const release =
       context.queryClient.getQueryData<EditionReleasePayload>(
-        resultsKeys.release(edition, deps.version),
+        resultsKeys.release(ACTIVE_EDITION, deps.version),
       ) ?? null
-    const schema =
-      context.queryClient.getQueryData<EditionSchema>(surveyKeys.schema(edition)) ?? null
+    const editions =
+      context.queryClient.getQueryData<EditionSummary[]>(surveyKeys.editions()) ?? []
+    const editionSummary = editions.find((item) => item.edition === ACTIVE_EDITION) ?? null
 
-    if (!release && !schema) {
+    if (!release && !editionSummary) {
       throw notFound()
     }
 
-    return { edition, requestedVersion: deps.version, release, schema }
+    return { requestedVersion: deps.version, release, editionSummary }
   },
-  head: ({ loaderData, params }) => {
-    const edition = loaderData?.edition ?? params.edition
-    const canonical = `${SITE_ORIGIN}/${edition}/data`
+  head: ({ loaderData }) => {
     const release = loaderData?.release
-    const title = `Open Data — State of Davao Web ${edition}`
-    const description = `Immutable aggregate CSV/JSON downloads, codebook, SHA-256 checksums, and disclosure report for State of Davao Web ${edition}.`
+    const title = `Open Data — State of Davao Web ${ACTIVE_EDITION}`
+    const description = `Immutable aggregate CSV/JSON downloads, codebook, SHA-256 checksums, and disclosure report for State of Davao Web ${ACTIVE_EDITION}.`
 
     return {
       meta: [
@@ -71,11 +68,11 @@ export const Route = createFileRoute('/$edition/data')({
         { name: 'description', content: description },
         { property: 'og:title', content: title },
         { property: 'og:description', content: description },
-        { property: 'og:url', content: canonical },
+        { property: 'og:url', content: DATA_CANONICAL },
         { name: 'twitter:title', content: title },
         { name: 'twitter:description', content: description },
       ],
-      links: [{ rel: 'canonical', href: canonical }],
+      links: [{ rel: 'canonical', href: DATA_CANONICAL }],
       ...(release
         ? {
             scripts: [
@@ -88,22 +85,21 @@ export const Route = createFileRoute('/$edition/data')({
         : {}),
     }
   },
-  component: EditionDataPage,
+  component: Data2026Page,
 })
 
-function EditionDataPage() {
-  const { edition } = Route.useParams()
+function Data2026Page() {
   const { version: requestedVersion } = Route.useSearch()
   const loaderData = Route.useLoaderData()
-  const releaseQuery = useEditionRelease(edition, requestedVersion)
+  const releaseQuery = useEditionRelease(ACTIVE_EDITION, requestedVersion)
   const release = releaseQuery.data ?? loaderData.release
 
   if (!release) {
     return (
       <ReportPending
-        edition={edition}
-        title={loaderData.schema?.title}
-        surveyStatus={loaderData.schema?.status}
+        edition={ACTIVE_EDITION}
+        title={loaderData.editionSummary?.title}
+        surveyStatus={loaderData.editionSummary?.status}
       />
     )
   }
@@ -112,10 +108,10 @@ function EditionDataPage() {
   const activeVersion = manifest.version || requestedVersion || latestVersion
   const isSynthetic = Boolean(manifest.isSyntheticDemo || release.report.isSyntheticDemo)
 
-  const citationExample = `webDavao (${manifest.publishedAt.slice(0, 4) || edition}). ${manifest.title} — Open Aggregate Data (${activeVersion}). ${manifest.license.name}. ${SITE_ORIGIN}/${edition}/data`
+  const citationExample = `webDavao (${manifest.publishedAt.slice(0, 4) || ACTIVE_EDITION}). ${manifest.title} — Open Aggregate Data (${activeVersion}). ${manifest.license.name}. ${DATA_CANONICAL}`
 
   return (
-    <div className="bg-background text-foreground">
+    <div data-report-edition="2026" className="bg-background text-foreground">
       <header className="bg-banner text-banner-foreground">
         <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
           <div className="flex h-15 items-center justify-between gap-4 border-b border-banner-foreground/12">
@@ -129,11 +125,10 @@ function EditionDataPage() {
               </Link>
               <nav aria-label="Primary" className="hidden items-center gap-5 text-sm sm:flex">
                 <Link
-                  to="/$edition"
-                  params={{ edition }}
+                  to="/2026"
                   className="text-banner-foreground/82 hover:text-banner-foreground"
                 >
-                  {edition} report
+                  {ACTIVE_EDITION} report
                 </Link>
                 <Link to="/editions" className="text-banner-foreground/82 hover:text-banner-foreground">
                   All editions
@@ -193,8 +188,7 @@ function EditionDataPage() {
               return (
                 <Link
                   key={ver}
-                  to="/$edition/data"
-                  params={{ edition }}
+                  to="/2026/data"
                   search={ver === latestVersion ? {} : { version: ver }}
                   aria-current={selected ? 'page' : undefined}
                   className={cn(
@@ -213,12 +207,10 @@ function EditionDataPage() {
 
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <Button asChild variant="outline" className="h-9 px-3.5">
-              <Link to="/$edition" params={{ edition }}>
-                Back to report
-              </Link>
+              <Link to="/2026">Back to report</Link>
             </Button>
             <Button asChild variant="outline" className="h-9 px-3.5">
-              <a href={`/${encodeURIComponent(edition)}/report.md`}>
+              <a href={`/${encodeURIComponent(ACTIVE_EDITION)}/report.md`}>
                 <FileText aria-hidden="true" className="size-4" />
                 report.md
               </a>
@@ -236,9 +228,15 @@ function EditionDataPage() {
               Files & SHA-256 checksums
             </h2>
             <p className="text-sm text-muted-foreground">
-              Immutable URLs pin <code className="font-mono text-xs text-foreground">/data/{edition}/{activeVersion}/</code>.
-              Automated consumers can also track{' '}
-              <code className="font-mono text-xs text-foreground">/data/{edition}/latest/</code>.
+              Immutable URLs pin{' '}
+              <code className="font-mono text-xs text-foreground">
+                /data/{ACTIVE_EDITION}/{activeVersion}/
+              </code>
+              . Automated consumers can also track{' '}
+              <code className="font-mono text-xs text-foreground">
+                /data/{ACTIVE_EDITION}/latest/
+              </code>
+              .
             </p>
           </div>
 
@@ -269,7 +267,7 @@ function EditionDataPage() {
               <tbody className="divide-y divide-border/80">
                 {manifest.files.map((file) => {
                   const versionedHref =
-                    file.url ?? dataDownloadUrl(edition, activeVersion, file.name)
+                    file.url ?? dataDownloadUrl(ACTIVE_EDITION, activeVersion, file.name)
                   return (
                     <tr key={file.name}>
                       <th scope="row" className="px-4 py-3 font-normal align-top">
@@ -362,7 +360,7 @@ function EditionDataPage() {
               <div className="overflow-x-auto rounded-xl border border-border bg-card">
                 <table className="w-full min-w-[38rem] border-collapse text-left text-sm">
                   <caption className="sr-only">
-                    Schema revision cohorts served during fieldwork for {edition}
+                    Schema revision cohorts served during fieldwork for {ACTIVE_EDITION}
                   </caption>
                   <thead>
                     <tr className="border-b border-border bg-muted/45 text-xs font-medium text-muted-foreground">

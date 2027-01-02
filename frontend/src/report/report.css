@@ -1,0 +1,71 @@
+/* Isolated visual tokens for the 2026 report adapter (Civic Field Journal).
+ * Scoped under [data-report-edition="2026"] so future editions can theme their
+ * reports independently of the active survey tokens in index.css.
+ */
+
+[data-report-edition="2026"] {
+  --font-heading: 'Alan Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Vend Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --background: oklch(0.9951 0.0101 131.36);
+  --foreground: oklch(0.2389 0.0087 137.83);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2389 0.0087 137.83);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2389 0.0087 137.83);
+  --primary: oklch(0.2883 0.0514 150.23);
+  --primary-foreground: oklch(0.9951 0.0101 131.36);
+  --secondary: oklch(0.9846 0.0262 143.61);
+  --secondary-foreground: oklch(0.2883 0.0514 150.23);
+  --muted: oklch(0.9846 0.0262 143.61);
+  --muted-foreground: oklch(0.45 0.03 150);
+  --accent: oklch(0.9846 0.0262 143.61);
+  --accent-foreground: oklch(0.2883 0.0514 150.23);
+  --brand: oklch(0.854 0.1359 83.95);
+  --brand-foreground: oklch(0.2389 0.0087 137.83);
+  --banner: oklch(0.2883 0.0514 150.23);
+  --banner-foreground: oklch(0.9846 0.0262 143.61);
+  --hero: oklch(0.54 0.1187 150.67);
+  --hero-foreground: oklch(0.9951 0.0101 131.36);
+  --destructive: oklch(0.55 0.2 27.5);
+  --border: oklch(0.91 0.018 148);
+  --input: oklch(0.84 0.03 148);
+  --ring: oklch(0.6038 0.1187 150.67);
+  --chart-1: oklch(0.6038 0.1187 150.67);
+  --chart-2: oklch(0.854 0.1359 83.95);
+  --chart-3: oklch(0.45 0.09 165);
+  --chart-4: oklch(0.72 0.12 120);
+  --chart-5: oklch(0.2883 0.0514 150.23);
+  --radius: 0.5rem;
+}
+
+.dark [data-report-edition="2026"] {
+  --background: oklch(0.19 0.03 150);
+  --foreground: oklch(0.96 0.018 143);
+  --card: oklch(0.2883 0.0514 150.23);
+  --card-foreground: oklch(0.96 0.018 143);
+  --popover: oklch(0.2883 0.0514 150.23);
+  --popover-foreground: oklch(0.96 0.018 143);
+  --primary: oklch(0.72 0.14 150);
+  --primary-foreground: oklch(0.19 0.03 150);
+  --secondary: oklch(0.34 0.048 150);
+  --secondary-foreground: oklch(0.96 0.018 143);
+  --muted: oklch(0.34 0.048 150);
+  --muted-foreground: oklch(0.76 0.03 148);
+  --accent: oklch(0.34 0.048 150);
+  --accent-foreground: oklch(0.96 0.018 143);
+  --brand: oklch(0.854 0.1359 83.95);
+  --brand-foreground: oklch(0.2389 0.0087 137.83);
+  --banner: oklch(0.2883 0.0514 150.23);
+  --banner-foreground: oklch(0.9846 0.0262 143.61);
+  --hero: oklch(0.54 0.1187 150.67);
+  --hero-foreground: oklch(0.9951 0.0101 131.36);
+  --destructive: oklch(0.7 0.18 25);
+  --border: oklch(0.96 0.03 143 / 15%);
+  --input: oklch(0.96 0.03 143 / 28%);
+  --ring: oklch(0.6038 0.1187 150.67);
+  --chart-1: oklch(0.72 0.14 150);
+  --chart-2: oklch(0.854 0.1359 83.95);
+  --chart-3: oklch(0.6038 0.1187 150.67);
+  --chart-4: oklch(0.8 0.12 120);
+  --chart-5: oklch(0.9846 0.0262 143.61);
+}

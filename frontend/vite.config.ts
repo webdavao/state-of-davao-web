@@ -42,9 +42,10 @@ function preloadFonts(): Plugin {
   }
 }
 
-// Storybook inherits vite.config.ts and builds iframe.html, not client/index.html.
+// Storybook and Vitest inherit vite.config.ts; neither builds a Goja SSR bundle.
 const isStorybook =
   process.env.STORYBOOK === 'true' || process.argv.some((arg) => /storybook/i.test(arg))
+const isVitest = process.env.VITEST === 'true'
 
 export default defineConfig({
   plugins: [
@@ -53,7 +54,7 @@ export default defineConfig({
     tailwindcss(),
     preloadFonts(),
     // Goja needs readable-stream's async generators lowered by the bundler.
-    ...(isStorybook ? [] : [pbssr({ ssr: { target: 'es2017' } })]),
+    ...(isStorybook || isVitest ? [] : [pbssr({ ssr: { target: 'es2017' } })]),
   ],
   resolve: {
     alias: [

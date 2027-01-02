@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { Wordmark } from '@/components/brand/wordmark'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
+import { ACTIVE_EDITION } from '@/content/edition'
 import { ARCHIVE } from '@/content/site'
 import { resultsEditionsQueryOptions, resultsKeys, useResultsEditions } from '@/hooks/use-results'
 import { editionsQueryOptions, surveyKeys, useEditions } from '@/hooks/use-survey'
@@ -92,6 +94,33 @@ function mergeEditions(
   return [...byEdition.values()].sort((a, b) => b.edition.localeCompare(a.edition))
 }
 
+function ReportLink({
+  edition,
+  children,
+}: {
+  edition: string
+  children: ReactNode
+}) {
+  if (edition === ACTIVE_EDITION) {
+    return <Link to="/2026">{children}</Link>
+  }
+  // Full-document navigation loads frozen reports/<year>/site/ with its own assets.
+  return <a href={`/${encodeURIComponent(edition)}`}>{children}</a>
+}
+
+function DataLink({
+  edition,
+  children,
+}: {
+  edition: string
+  children: ReactNode
+}) {
+  if (edition === ACTIVE_EDITION) {
+    return <Link to="/2026/data">{children}</Link>
+  }
+  return <a href={`/${encodeURIComponent(edition)}/data`}>{children}</a>
+}
+
 function EditionsPage() {
   const surveyQuery = useEditions()
   const resultsQuery = useResultsEditions()
@@ -171,22 +200,16 @@ function EditionsPage() {
                         variant={row.isOpen ? 'outline' : 'default'}
                         className="h-9 px-4"
                       >
-                        <Link to="/$edition" params={{ edition: row.edition }}>
-                          Read report
-                        </Link>
+                        <ReportLink edition={row.edition}>Read report</ReportLink>
                       </Button>
                       <Button asChild variant="outline" className="h-9 px-4">
-                        <Link to="/$edition/data" params={{ edition: row.edition }}>
-                          Open data
-                        </Link>
+                        <DataLink edition={row.edition}>Open data</DataLink>
                       </Button>
                     </>
                   ) : (
                     !row.isOpen && (
                       <Button asChild variant="outline" className="h-9 px-4">
-                        <Link to="/$edition" params={{ edition: row.edition }}>
-                          Status
-                        </Link>
+                        <ReportLink edition={row.edition}>Status</ReportLink>
                       </Button>
                     )
                   )}

@@ -9,7 +9,7 @@ const USAGE = `Usage:
       --public <dir> \\
       --editorial <editorial.json> \\
       --methodology <methodology.md> \\
-      --out <editions/<year>/v<n>> \\
+      --out <reports/<year>/data/v<n>> \\
       [--version v1] [--commit <sha>] [--force]
 
   Verify an existing release bundle:
@@ -73,8 +73,8 @@ function main(argv) {
     process.stdout.write(
       [
         `Packed release ${manifest.edition} ${manifest.version} -> ${outDir}`,
-        `  verified responses: ${manifest.sample.verifiedResponses}`,
-        `  k:                  ${manifest.disclosure.k} (aggregate-only, complementary suppression)`,
+        `  verified responses: ${manifest.verifiedResponses}`,
+        `  k:                  ${manifest.kThreshold} (aggregate-only, complementary suppression)`,
         `  files:              ${manifest.files.length} (+ manifest.json)`,
         '',
       ].join('\n'),

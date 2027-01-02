@@ -3,10 +3,12 @@
 package server
 
 import (
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"net/http"
 	"os"
+	"path"
 	"strings"
 	"time"
 
@@ -35,11 +37,13 @@ type Config struct {
 	PublicFS fs.FS
 	// PublicDir supplies a disk frontend build directory (dev or explicit override).
 	PublicDir string
-	// EditionsFS supplies an embedded published editions archive (production).
-	// When non-nil, EditionsDir is ignored.
-	EditionsFS fs.FS
-	// EditionsDir supplies a disk published editions archive directory (dev or explicit override).
-	EditionsDir string
+	// ReportsFS supplies an embedded reports/ archive (production).
+	// When non-nil, ReportsDir is ignored.
+	ReportsFS fs.FS
+	// ReportsDir supplies a disk reports/ archive directory (dev or explicit override).
+	ReportsDir string
+	// LiveEditions overrides frontend-manifest.json when non-nil (primarily for tests).
+	LiveEditions []string
 	// AllowMissingBuild allows starting before frontend/dist exists.
 	AllowMissingBuild bool
 	// SchemaDir holds edition JSON files (loaded on each request).
@@ -111,6 +115,7 @@ func configureApp(app core.App, cfg Config) error {
 	}
 
 	resultsStore := resolveResultsStore(cfg)
+	liveEditions := loadLiveEditions(cfg)
 	explicitOrigin := resolveExplicitOrigin(cfg.Origin)
 
 	// Register middleware, API routes, and immutable results routes before RegisterSite's catch-all.
@@ -126,7 +131,7 @@ func configureApp(app core.App, cfg Config) error {
 			})
 			resolvedOrigin := resolveOrigin(explicitOrigin, se.App, cfg.Dev)
 			survey.RegisterRoutes(se, survey.NewDirStore(cfg.SchemaDir))
-			results.RegisterRoutes(se, resultsStore, resolvedOrigin)
+			results.RegisterRoutes(se, resultsStore, resolvedOrigin, liveEditions)
 			return se.Next()
 		},
 	})
@@ -169,14 +174,71 @@ func configureApp(app core.App, cfg Config) error {
 	return nil
 }
 
+type frontendManifest struct {
+	LiveEditions []string `json:"liveEditions"`
+}
+
 func resolveResultsStore(cfg Config) *results.Store {
-	if cfg.EditionsFS != nil {
-		return results.NewFSStore(cfg.EditionsFS)
+	if cfg.ReportsFS != nil {
+		return results.NewFSStore(cfg.ReportsFS)
 	}
-	if dir := strings.TrimSpace(cfg.EditionsDir); dir != "" {
+	if dir := strings.TrimSpace(cfg.ReportsDir); dir != "" {
 		return results.NewDirStore(dir)
 	}
 	return results.NewFSStore(nil)
+}
+
+func loadLiveEditions(cfg Config) map[string]bool {
+	out := make(map[string]bool)
+	if cfg.LiveEditions != nil {
+		for _, code := range cfg.LiveEditions {
+			code = strings.TrimSpace(code)
+			if results.IsValidEditionCode(code) {
+				out[code] = true
+			}
+		}
+		return out
+	}
+
+	var fsys fs.FS
+	if cfg.PublicFS != nil {
+		fsys = cfg.PublicFS
+	} else if dir := strings.TrimSpace(cfg.PublicDir); dir != "" {
+		fsys = os.DirFS(dir)
+	}
+	if fsys == nil {
+		return out
+	}
+
+	candidates := []string{"frontend-manifest.json"}
+	if buildManifest, err := pbssr.LoadBuildManifest(fsys); err == nil && buildManifest.ClientDir != "" {
+		candidates = append(candidates, path.Join(buildManifest.ClientDir, "frontend-manifest.json"))
+	} else {
+		candidates = append(candidates, "client/frontend-manifest.json")
+	}
+
+	var data []byte
+	var readErr error
+	for _, rel := range candidates {
+		data, readErr = fs.ReadFile(fsys, rel)
+		if readErr == nil {
+			break
+		}
+	}
+	if readErr != nil {
+		return out
+	}
+	var manifest frontendManifest
+	if err := json.Unmarshal(data, &manifest); err != nil {
+		return out
+	}
+	for _, code := range manifest.LiveEditions {
+		code = strings.TrimSpace(code)
+		if results.IsValidEditionCode(code) {
+			out[code] = true
+		}
+	}
+	return out
 }
 
 func resolveExplicitOrigin(cfgOrigin string) string {

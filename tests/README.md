@@ -15,7 +15,7 @@ tests/
   resume.spec.ts                  the draft: offered, restored, discarded
   writein.spec.ts                 "Other" answers and exact-N selection
   analytics.spec.ts               the funnel, and that no answer leaks into it
-  serving.spec.ts                 SSR HTML, canonicals, 404s, hydration, no-JS, noindex headers
+  serving.spec.ts                 SSR HTML, canonicals, 404s, hydration, frozen snapshots, no-JS, noindex headers
   storybook.spec.ts               every story renders
 ```
 

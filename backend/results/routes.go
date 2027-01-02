@@ -13,9 +13,11 @@ import (
 )
 
 // RegisterRoutes mounts the immutable published results API, raw data download
-// routes, markdown report routes, /llms.txt, and /sitemap.xml on se.Router.
-// Register these before PBSSR's catch-all route.
-func RegisterRoutes(se *core.ServeEvent, store *Store, origin string) {
+// routes, markdown report routes, frozen edition snapshot routes, /llms.txt,
+// and /sitemap.xml on se.Router. Register these before PBSSR's catch-all route.
+// Editions present in liveEditions fall through to PBSSR instead of serving a
+// frozen snapshot.
+func RegisterRoutes(se *core.ServeEvent, store *Store, origin string, liveEditions map[string]bool) {
 	se.Router.GET("/api/results/editions", func(e *core.RequestEvent) error {
 		editions, err := store.ListEditions()
 		if err != nil {
@@ -53,28 +55,57 @@ func RegisterRoutes(se *core.ServeEvent, store *Store, origin string) {
 		return e.Blob(http.StatusOK, resolved.ContentType, resolved.Data)
 	})
 
-	// Handle /{edition}/report.md in middleware instead of registering the
-	// wildcard pattern "GET /{edition}/report.md", which conflicts with
-	// PocketBase's admin UI route "GET /_/{path...}" in Go's ServeMux.
+	// Handle /{edition}/report.md, /{edition}/_assets/{rest...}, and frozen
+	// edition pages in middleware instead of registering wildcard patterns that
+	// conflict with PocketBase's admin UI route "GET /_/{path...}" in ServeMux.
 	se.Router.BindFunc(func(e *core.RequestEvent) error {
 		if e.Request.Method != http.MethodGet && e.Request.Method != http.MethodHead {
 			return e.Next()
 		}
-		edition, ok := parseReportMarkdownPath(e.Request.URL.Path)
-		if !ok {
-			return e.Next()
-		}
-		resolved, err := store.ReadLatestReport(edition)
-		if err != nil {
-			if errors.Is(err, ErrNotFound) {
-				return e.NotFoundError("Report not found.", nil)
+		reqPath := e.Request.URL.Path
+
+		if edition, ok := parseReportMarkdownPath(reqPath); ok {
+			resolved, err := store.ReadLatestReport(edition)
+			if err != nil {
+				if errors.Is(err, ErrNotFound) {
+					return e.NotFoundError("Report not found.", nil)
+				}
+				return e.InternalServerError("Failed to read report.", err)
 			}
-			return e.InternalServerError("Failed to read report.", err)
+			h := e.Response.Header()
+			h.Set("X-Content-Type-Options", "nosniff")
+			h.Set("Cache-Control", "public, max-age=300")
+			return e.Blob(http.StatusOK, resolved.ContentType, resolved.Data)
 		}
-		h := e.Response.Header()
-		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("Cache-Control", "public, max-age=300")
-		return e.Blob(http.StatusOK, resolved.ContentType, resolved.Data)
+
+		if edition, relPath, ok := parseFrozenAssetPath(reqPath); ok {
+			data, contentType, err := store.ReadFrozenAsset(edition, relPath)
+			if err != nil {
+				if errors.Is(err, ErrNotFound) {
+					return e.NotFoundError("Asset not found.", nil)
+				}
+				return e.InternalServerError("Failed to read frozen asset.", err)
+			}
+			h := e.Response.Header()
+			h.Set("X-Content-Type-Options", "nosniff")
+			h.Set("Cache-Control", "public, max-age=31536000, immutable")
+			return e.Blob(http.StatusOK, contentType, data)
+		}
+
+		if edition, page, ok := parseEditionPagePath(reqPath); ok && !liveEditions[edition] {
+			body, err := store.ReadFrozenPage(edition, page)
+			if err == nil {
+				h := e.Response.Header()
+				h.Set("X-Content-Type-Options", "nosniff")
+				h.Set("Cache-Control", "public, max-age=300")
+				return e.Blob(http.StatusOK, "text/html; charset=utf-8", body)
+			}
+			if !errors.Is(err, ErrNotFound) {
+				return e.InternalServerError("Failed to read frozen edition page.", err)
+			}
+		}
+
+		return e.Next()
 	})
 
 	se.Router.GET("/llms.txt", func(e *core.RequestEvent) error {
@@ -105,6 +136,34 @@ func parseReportMarkdownPath(p string) (string, bool) {
 		return "", false
 	}
 	return edition, true
+}
+
+func parseFrozenAssetPath(p string) (edition, relPath string, ok bool) {
+	if !strings.HasPrefix(p, "/") {
+		return "", "", false
+	}
+	year, rest, found := strings.Cut(strings.TrimPrefix(p, "/"), "/_assets/")
+	if !found || !IsValidEditionCode(year) {
+		return "", "", false
+	}
+	return year, rest, true
+}
+
+func parseEditionPagePath(p string) (edition, page string, ok bool) {
+	if !strings.HasPrefix(p, "/") {
+		return "", "", false
+	}
+	trimmed := strings.TrimSuffix(strings.TrimPrefix(p, "/"), "/")
+	if IsValidEditionCode(trimmed) {
+		return trimmed, "", true
+	}
+	if strings.HasSuffix(trimmed, "/data") {
+		year := strings.TrimSuffix(trimmed, "/data")
+		if IsValidEditionCode(year) {
+			return year, "data", true
+		}
+	}
+	return "", "", false
 }
 
 func setDataHeaders(h http.Header, resolved *ResolvedFile) {

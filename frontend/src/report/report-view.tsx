@@ -1,15 +1,17 @@
 import { Link } from '@tanstack/react-router'
 import { Database, FileText, Share2 } from 'lucide-react'
 
-import { DataQuestion } from '@/components/report/data-question'
-import { NotifyForm } from '@/components/report/notify-form'
-import { ReportHero } from '@/components/report/report-hero'
-import { ReportToc } from '@/components/report/report-toc'
 import { ShareDialog } from '@/components/share/share-dialog'
 import { Button } from '@/components/ui/button'
+import { ACTIVE_EDITION } from '@/content/edition'
 import { CREDIT } from '@/content/site'
 import type { EditionReleasePayload } from '@/lib/results-schema'
 import { formatPublishedDate } from '@/lib/structured-data'
+import { DataQuestion } from '@/report/data-question'
+import { NotifyForm } from '@/report/notify-form'
+import { ReportHero } from '@/report/report-hero'
+import { ReportToc } from '@/report/report-toc'
+import './report.css'
 
 interface ReportViewProps {
   payload: EditionReleasePayload
@@ -173,10 +175,17 @@ function MethodologyBlock({
 
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <Button asChild className="h-10 px-4">
-          <Link to="/$edition/data" params={{ edition }}>
-            <Database aria-hidden="true" className="size-4" />
-            Browse files & SHA-256 checksums
-          </Link>
+          {edition === ACTIVE_EDITION ? (
+            <Link to="/2026/data">
+              <Database aria-hidden="true" className="size-4" />
+              Browse files & SHA-256 checksums
+            </Link>
+          ) : (
+            <a href={`/${encodeURIComponent(edition)}/data`}>
+              <Database aria-hidden="true" className="size-4" />
+              Browse files & SHA-256 checksums
+            </a>
+          )}
         </Button>
         <Button asChild variant="outline" className="h-10 px-4">
           <a href={`/${encodeURIComponent(edition)}/report.md`}>
@@ -219,7 +228,7 @@ export function ReportView({ payload, isHome = false }: ReportViewProps) {
   ]
 
   return (
-    <div className="bg-background text-foreground">
+    <div data-report-edition="2026" className="bg-background text-foreground">
       <ReportHero
         report={report}
         manifest={manifest}

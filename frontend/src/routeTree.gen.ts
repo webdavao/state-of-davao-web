@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EditionsRouteImport } from './routes/editions'
 import { Route as SurveyRouteImport } from './routes/survey'
-import { Route as EditionIndexRouteImport } from './routes/$edition/index'
-import { Route as EditionDataRouteImport } from './routes/$edition/data'
+import { Route as R2026IndexRouteImport } from './routes/2026/index'
+import { Route as R2026DataRouteImport } from './routes/2026/data'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,14 +30,14 @@ const SurveyRoute = SurveyRouteImport.update({
   path: '/survey',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EditionIndexRoute = EditionIndexRouteImport.update({
-  id: '/$edition/',
-  path: '/$edition/',
+const R2026IndexRoute = R2026IndexRouteImport.update({
+  id: '/2026/',
+  path: '/2026/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EditionDataRoute = EditionDataRouteImport.update({
-  id: '/$edition/data',
-  path: '/$edition/data',
+const R2026DataRoute = R2026DataRouteImport.update({
+  id: '/2026/data',
+  path: '/2026/data',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -45,39 +45,38 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/editions': typeof EditionsRoute
   '/survey': typeof SurveyRoute
-  '/$edition/data': typeof EditionDataRoute
-  '/$edition/': typeof EditionIndexRoute
+  '/2026/data': typeof R2026DataRoute
+  '/2026/': typeof R2026IndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/editions': typeof EditionsRoute
   '/survey': typeof SurveyRoute
-  '/$edition/data': typeof EditionDataRoute
-  '/$edition': typeof EditionIndexRoute
+  '/2026/data': typeof R2026DataRoute
+  '/2026': typeof R2026IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/editions': typeof EditionsRoute
   '/survey': typeof SurveyRoute
-  '/$edition/data': typeof EditionDataRoute
-  '/$edition/': typeof EditionIndexRoute
+  '/2026/data': typeof R2026DataRoute
+  '/2026/': typeof R2026IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/editions' | '/survey' | '/$edition/data' | '/$edition/'
+  fullPaths: '/' | '/editions' | '/survey' | '/2026/data' | '/2026/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/editions' | '/survey' | '/$edition/data' | '/$edition'
-  id:
-    '__root__' | '/' | '/editions' | '/survey' | '/$edition/data' | '/$edition/'
+  to: '/' | '/editions' | '/survey' | '/2026/data' | '/2026'
+  id: '__root__' | '/' | '/editions' | '/survey' | '/2026/data' | '/2026/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EditionsRoute: typeof EditionsRoute
   SurveyRoute: typeof SurveyRoute
-  EditionDataRoute: typeof EditionDataRoute
-  EditionIndexRoute: typeof EditionIndexRoute
+  R2026DataRoute: typeof R2026DataRoute
+  R2026IndexRoute: typeof R2026IndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -103,18 +102,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SurveyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$edition/': {
-      id: '/$edition/'
-      path: '/$edition'
-      fullPath: '/$edition/'
-      preLoaderRoute: typeof EditionIndexRouteImport
+    '/2026/': {
+      id: '/2026/'
+      path: '/2026'
+      fullPath: '/2026/'
+      preLoaderRoute: typeof R2026IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$edition/data': {
-      id: '/$edition/data'
-      path: '/$edition/data'
-      fullPath: '/$edition/data'
-      preLoaderRoute: typeof EditionDataRouteImport
+    '/2026/data': {
+      id: '/2026/data'
+      path: '/2026/data'
+      fullPath: '/2026/data'
+      preLoaderRoute: typeof R2026DataRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -124,8 +123,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EditionsRoute: EditionsRoute,
   SurveyRoute: SurveyRoute,
-  EditionDataRoute: EditionDataRoute,
-  EditionIndexRoute: EditionIndexRoute,
+  R2026DataRoute: R2026DataRoute,
+  R2026IndexRoute: R2026IndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2,12 +2,30 @@ import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChevronDown, Database } from 'lucide-react'
 
+import { ACTIVE_EDITION } from '@/content/edition'
 import type { ReportChapter } from '@/lib/results-schema'
 import { cn } from '@/lib/utils'
 
 interface ReportTocProps {
   chapters: ReportChapter[]
   edition: string
+}
+
+function OpenDataLink({ edition, className }: { edition: string; className: string }) {
+  if (edition === ACTIVE_EDITION) {
+    return (
+      <Link to="/2026/data" className={className}>
+        <Database aria-hidden="true" className="size-4" />
+        Open data & checksums
+      </Link>
+    )
+  }
+  return (
+    <a href={`/${encodeURIComponent(edition)}/data`} className={className}>
+      <Database aria-hidden="true" className="size-4" />
+      Open data & checksums
+    </a>
+  )
 }
 
 export function ReportToc({ chapters, edition }: ReportTocProps) {
@@ -37,9 +55,10 @@ export function ReportToc({ chapters, edition }: ReportTocProps) {
     return () => observer.disconnect()
   }, [chapters])
 
+  const nextEdition = String(Number(edition) + 1 || 2027)
   const navItems = [
     ...chapters.map((chapter) => ({ id: chapter.id, title: chapter.title })),
-    { id: 'next-edition', title: '2027 edition updates' },
+    { id: 'next-edition', title: `${nextEdition} edition updates` },
   ]
 
   return (
@@ -76,14 +95,10 @@ export function ReportToc({ chapters, edition }: ReportTocProps) {
             })}
           </ul>
           <div className="mt-3 border-t border-border pt-3">
-            <Link
-              to="/$edition/data"
-              params={{ edition }}
+            <OpenDataLink
+              edition={edition}
               className="inline-flex items-center gap-2 px-2.5 py-1.5 text-sm font-medium text-primary hover:underline"
-            >
-              <Database aria-hidden="true" className="size-4" />
-              Open data & checksums
-            </Link>
+            />
           </div>
         </nav>
       </details>
@@ -117,14 +132,10 @@ export function ReportToc({ chapters, edition }: ReportTocProps) {
           </nav>
 
           <div className="border-t border-border pt-4">
-            <Link
-              to="/$edition/data"
-              params={{ edition }}
+            <OpenDataLink
+              edition={edition}
               className="inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              <Database aria-hidden="true" className="size-4" />
-              Open data & checksums
-            </Link>
+            />
           </div>
         </div>
       </aside>

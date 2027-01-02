@@ -13,6 +13,12 @@ import { Compass } from 'lucide-react'
 
 import { SiteFooter } from '@/components/site-footer'
 import { Button } from '@/components/ui/button'
+import {
+  DEFAULT_DESCRIPTION,
+  OG_IMAGE,
+  SOCIAL_DESCRIPTION,
+  SURVEY_TITLE,
+} from '@/content/edition'
 import type { DocumentAssets } from '@/lib/document-assets'
 import { THEME_INIT_SCRIPT } from '@/lib/theme'
 
@@ -26,21 +32,14 @@ export interface RouterContext {
   runtime: RouterRuntime
 }
 
-const DEFAULT_TITLE = 'State of Davao Web 2026'
-const DEFAULT_DESCRIPTION =
-  "Davao's tech talent pool is growing. An anonymous survey of what we build with, what a career here pays, and what the community needs. About 15 minutes, almost every question optional."
-const SOCIAL_DESCRIPTION =
-  "Davao's tech talent pool is growing. What we build with, what a career here pays, and what the community needs. Anonymous, about 15 minutes, results published openly."
-const OG_IMAGE = 'https://state.webdavao.org/brand/og.png'
-
 export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     meta: [
-      { title: DEFAULT_TITLE },
+      { title: SURVEY_TITLE },
       { name: 'description', content: DEFAULT_DESCRIPTION },
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: 'State of Davao Web' },
-      { property: 'og:title', content: DEFAULT_TITLE },
+      { property: 'og:title', content: SURVEY_TITLE },
       { property: 'og:description', content: SOCIAL_DESCRIPTION },
       // Absolute: Facebook's crawler does not reliably resolve a relative og:image.
       { property: 'og:image', content: OG_IMAGE },
@@ -48,7 +47,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { property: 'og:image:height', content: '630' },
       { property: 'og:image:alt', content: 'State of Davao Web 2026, run by webDavao.' },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: DEFAULT_TITLE },
+      { name: 'twitter:title', content: SURVEY_TITLE },
       { name: 'twitter:description', content: SOCIAL_DESCRIPTION },
       { name: 'twitter:image', content: OG_IMAGE },
       { name: 'twitter:image:alt', content: 'State of Davao Web 2026, run by webDavao.' },

@@ -47,26 +47,36 @@ globalThis.__PB_SSR__ = {
 	}
 }
 
-func syntheticEditionsFS() fstest.MapFS {
+func syntheticReportsFS() fstest.MapFS {
 	return fstest.MapFS{
-		"2026/v1/manifest.json": {Data: []byte(`{
+		"2026/data/v1/manifest.json": {Data: []byte(`{
 			"title": "State of Davao Web 2026",
 			"publishedAt": "2026-08-01",
 			"fieldworkLabel": "May–June 2026",
 			"verifiedResponses": 140,
 			"license": { "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/" }
 		}`)},
-		"2026/v1/report.json":    {Data: []byte(`{"version":"v1","highlights":["ok"]}`)},
-		"2026/v1/report.md":      {Data: []byte("# State of Davao Web 2026\n")},
-		"2026/v1/aggregates.csv": {Data: []byte("question,option,count\nlang,js,100\n")},
+		"2026/data/v1/report.json":    {Data: []byte(`{"version":"v1","highlights":["ok"]}`)},
+		"2026/data/v1/report.md":      {Data: []byte("# State of Davao Web 2026\n")},
+		"2026/data/v1/aggregates.csv": {Data: []byte("question,option,count\nlang,js,100\n")},
+		"2026/site/index.html":        {Data: []byte(`<!doctype html><html><body>frozen:2026</body></html>`)},
+		"2026/site/data/index.html":   {Data: []byte(`<!doctype html><html><body>frozen:2026/data</body></html>`)},
+		"2026/site/_assets/app.js":    {Data: []byte(`console.log("frozen-2026");`)},
+		"2026/site/_assets/style.css": {Data: []byte(`body{margin:0}`)},
 	}
 }
 
 func newConfiguredTestServer(t *testing.T, dev bool) (*pocketbase.PocketBase, http.Handler, *atomic.Int64) {
-	return newConfiguredTestServerWithEditions(t, dev, syntheticEditionsFS())
+	return newConfiguredTestServerCustom(t, dev, syntheticDistFS(), syntheticReportsFS(), nil)
 }
 
-func newConfiguredTestServerWithEditions(t *testing.T, dev bool, editionsFS fstest.MapFS) (*pocketbase.PocketBase, http.Handler, *atomic.Int64) {
+func newConfiguredTestServerCustom(
+	t *testing.T,
+	dev bool,
+	publicFS fstest.MapFS,
+	reportsFS fstest.MapFS,
+	liveEditions []string,
+) (*pocketbase.PocketBase, http.Handler, *atomic.Int64) {
 	t.Helper()
 	t.Setenv("APP_ORIGIN", "")
 
@@ -84,8 +94,9 @@ func newConfiguredTestServerWithEditions(t *testing.T, dev bool, editionsFS fste
 	})
 
 	cfg := Config{
-		PublicFS:        syntheticDistFS(),
-		EditionsFS:      editionsFS,
+		PublicFS:        publicFS,
+		ReportsFS:       reportsFS,
+		LiveEditions:    liveEditions,
 		SchemaDir:       filepath.Join("..", "schema"),
 		MigrationsDir:   filepath.Join("..", "pb_migrations"),
 		FallbackToShell: true,
@@ -419,11 +430,16 @@ func TestProductionDistSSREndToEnd(t *testing.T) {
 		t.Fatalf("Configure: %v", err)
 	}
 
-	var ssrSchemaFetches atomic.Int64
+	var ssrEditionsFetches, ssrSchemaFetches atomic.Int64
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		se.Router.BindFunc(func(e *core.RequestEvent) error {
-			if e.Request.URL.Path == "/api/survey/schema/2026" && pbssr.IsSubrequest(e.Request) {
-				ssrSchemaFetches.Add(1)
+			if pbssr.IsSubrequest(e.Request) {
+				switch e.Request.URL.Path {
+				case "/api/survey/editions":
+					ssrEditionsFetches.Add(1)
+				case "/api/survey/schema/2026":
+					ssrSchemaFetches.Add(1)
+				}
 			}
 			return e.Next()
 		})
@@ -466,15 +482,15 @@ func TestProductionDistSSREndToEnd(t *testing.T) {
 	if got := root1.Header().Get("Cache-Control"); got != "public, max-age=60" {
 		t.Fatalf("GET /: Cache-Control=%q, want public, max-age=60", got)
 	}
-	if got := ssrSchemaFetches.Load(); got != 1 {
-		t.Fatalf("after first GET /, got %d SSR schema fetches, want 1", got)
+	if got := ssrEditionsFetches.Load(); got != 1 {
+		t.Fatalf("after first GET /, got %d SSR editions fetches, want 1", got)
 	}
 
 	root2 := doJSON(t, mux, http.MethodGet, "/", nil)
 	if root2.Code != http.StatusOK || !strings.Contains(root2.Body.String(), "What it asks about") {
 		t.Fatalf("second GET /: status=%d body_len=%d", root2.Code, root2.Body.Len())
 	}
-	if got := ssrSchemaFetches.Load(); got != 1 {
+	if got := ssrEditionsFetches.Load(); got != 1 {
 		t.Fatalf("expected second GET / to hit cache (still 1 fetch), got %d", got)
 	}
 
@@ -764,7 +780,7 @@ func TestNotifyEndpointAndRateLimitMigration(t *testing.T) {
 }
 
 func TestResultsRoutesAndCacheAllowlist(t *testing.T) {
-	_, mux, ssrRenders := newConfiguredTestServer(t, false)
+	_, mux, ssrRenders := newConfiguredTestServerCustom(t, false, syntheticDistFS(), syntheticReportsFS(), []string{"2026"})
 
 	// Published results API routes are mounted with X-Robots-Tag.
 	w := doJSON(t, mux, http.MethodGet, "/api/results/editions", nil)
@@ -818,4 +834,126 @@ func TestResultsRoutesAndCacheAllowlist(t *testing.T) {
 	if got := ssrRenders.Load() - before; got != 2 {
 		t.Fatalf("expected /survey to bypass cache (2 renders), got %d", got)
 	}
+}
+
+func TestLiveEditionsVsFrozenSnapshotRouting(t *testing.T) {
+	t.Run("live edition in client/frontend-manifest.json falls through to PBSSR", func(t *testing.T) {
+		dist := syntheticDistFS()
+		dist["client/frontend-manifest.json"] = &fstest.MapFile{Data: []byte(`{"liveEditions":["2026"]}`)}
+		_, mux, _ := newConfiguredTestServerCustom(t, false, dist, syntheticReportsFS(), nil)
+
+		w := doJSON(t, mux, http.MethodGet, "/2026", nil)
+		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "ssr:/2026") {
+			t.Fatalf("GET /2026: status=%d body=%s", w.Code, w.Body.String())
+		}
+	})
+
+	t.Run("live edition in frontend-manifest.json falls through to PBSSR", func(t *testing.T) {
+		dist := syntheticDistFS()
+		dist["frontend-manifest.json"] = &fstest.MapFile{Data: []byte(`{"liveEditions":["2026"]}`)}
+		_, mux, _ := newConfiguredTestServerCustom(t, false, dist, syntheticReportsFS(), nil)
+
+		for _, tc := range []struct {
+			path string
+			want string
+		}{
+			{"/2026", "ssr:/2026"},
+			{"/2026/data", "ssr:/2026/data"},
+		} {
+			w := doJSON(t, mux, http.MethodGet, tc.path, nil)
+			if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), tc.want) {
+				t.Fatalf("GET %s: status=%d body=%s (want %q)", tc.path, w.Code, w.Body.String(), tc.want)
+			}
+		}
+	})
+
+	t.Run("non-live edition serves frozen pages and assets from reports/site", func(t *testing.T) {
+		dist := syntheticDistFS()
+		dist["frontend-manifest.json"] = &fstest.MapFile{Data: []byte(`{"liveEditions":["2027"]}`)}
+		_, mux, ssrRenders := newConfiguredTestServerCustom(t, false, dist, syntheticReportsFS(), nil)
+
+		for _, tc := range []struct {
+			path string
+			want string
+		}{
+			{"/2026", "frozen:2026"},
+			{"/2026/", "frozen:2026"},
+			{"/2026/data", "frozen:2026/data"},
+			{"/2026/data/", "frozen:2026/data"},
+		} {
+			w := doJSON(t, mux, http.MethodGet, tc.path, nil)
+			if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), tc.want) {
+				t.Fatalf("GET %s: status=%d body=%s (want %q)", tc.path, w.Code, w.Body.String(), tc.want)
+			}
+			if got := w.Header().Get("Content-Type"); got != "text/html; charset=utf-8" {
+				t.Fatalf("GET %s: Content-Type=%q", tc.path, got)
+			}
+			if got := w.Header().Get("Cache-Control"); got != "public, max-age=300" {
+				t.Fatalf("GET %s: Cache-Control=%q", tc.path, got)
+			}
+			if got := w.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+				t.Fatalf("GET %s: X-Content-Type-Options=%q", tc.path, got)
+			}
+		}
+		if got := ssrRenders.Load(); got != 0 {
+			t.Fatalf("frozen pages must not hit PBSSR, got %d renders", got)
+		}
+
+		assetRes := doJSON(t, mux, http.MethodGet, "/2026/_assets/app.js", nil)
+		if assetRes.Code != http.StatusOK || !strings.Contains(assetRes.Body.String(), "frozen-2026") {
+			t.Fatalf("GET /2026/_assets/app.js: status=%d body=%s", assetRes.Code, assetRes.Body.String())
+		}
+		if got := assetRes.Header().Get("Cache-Control"); got != "public, max-age=31536000, immutable" {
+			t.Fatalf("asset Cache-Control=%q", got)
+		}
+		if got := assetRes.Header().Get("Content-Type"); got != "text/javascript; charset=utf-8" {
+			t.Fatalf("asset Content-Type=%q", got)
+		}
+
+		// Missing frozen asset returns 404 without falling through to PBSSR.
+		missing := doJSON(t, mux, http.MethodGet, "/2026/_assets/does-not-exist.js", nil)
+		if missing.Code != http.StatusNotFound || strings.Contains(missing.Body.String(), "ssr:") {
+			t.Fatalf("missing frozen asset: status=%d body=%s", missing.Code, missing.Body.String())
+		}
+
+		// Path traversal attempts under _assets return 404.
+		for _, bad := range []string{
+			"/2026/_assets/..%2Fdata%2Fv1%2Fmanifest.json",
+			"/2026/_assets/..%2Findex.html",
+			"/2026/_assets/",
+		} {
+			w := doJSON(t, mux, http.MethodGet, bad, nil)
+			if w.Code != http.StatusNotFound {
+				t.Fatalf("GET %s: got %d, want 404 (body=%s)", bad, w.Code, w.Body.String())
+			}
+		}
+
+		// Edition without frozen site still falls through to PBSSR.
+		liveFallback := doJSON(t, mux, http.MethodGet, "/2027", nil)
+		if liveFallback.Code != http.StatusOK || !strings.Contains(liveFallback.Body.String(), "ssr:/2027") {
+			t.Fatalf("GET /2027: status=%d body=%s", liveFallback.Code, liveFallback.Body.String())
+		}
+	})
+
+	t.Run("missing or invalid frontend-manifest.json falls back to frozen snapshots", func(t *testing.T) {
+		dist := syntheticDistFS()
+		dist["frontend-manifest.json"] = &fstest.MapFile{Data: []byte(`{invalid json`)}
+		_, mux, _ := newConfiguredTestServerCustom(t, false, dist, syntheticReportsFS(), nil)
+
+		w := doJSON(t, mux, http.MethodGet, "/2026", nil)
+		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "frozen:2026") {
+			t.Fatalf("GET /2026 with invalid manifest: status=%d body=%s", w.Code, w.Body.String())
+		}
+	})
+
+	t.Run("Config.LiveEditions overrides frontend-manifest.json", func(t *testing.T) {
+		dist := syntheticDistFS()
+		dist["frontend-manifest.json"] = &fstest.MapFile{Data: []byte(`{"liveEditions":["2026"]}`)}
+		_, mux, _ := newConfiguredTestServerCustom(t, false, dist, syntheticReportsFS(), []string{})
+
+		w := doJSON(t, mux, http.MethodGet, "/2026", nil)
+		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "frozen:2026") {
+			t.Fatalf("GET /2026 with empty LiveEditions override: status=%d body=%s", w.Code, w.Body.String())
+		}
+	})
 }

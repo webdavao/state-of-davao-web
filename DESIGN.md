@@ -245,7 +245,7 @@ The signature component of the report surface, pairing restrained visual scannin
 ## Do's and Don'ts
 
 ### Do:
-- **Do** preserve OKLCH tokens from `frontend/src/index.css` as the single source of truth for light and dark surfaces.
+- **Do** preserve OKLCH tokens from `frontend/src/index.css` as the single source of truth for active survey surfaces, and keep frozen edition report overrides isolated inside `frontend/src/report/report.css` under `[data-report-edition="2026"]`.
 - **Do** pair every reported chart with its denominator (`count` of `asked`) and an accessible semantic `<table>`.
 - **Do** use Durian Gold (`durian-gold`) for primary CTAs placed on Deep Canopy or Sunlit Leaf green surfaces.
 - **Do** constrain long-form report prose to 65ch (`max-w-prose`) and apply tabular numerals to all counts, shares, dates, and tables.
