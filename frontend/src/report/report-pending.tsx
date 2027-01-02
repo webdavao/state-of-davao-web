@@ -2,10 +2,11 @@ import { Link } from '@tanstack/react-router'
 import { CalendarClock } from 'lucide-react'
 
 import { Wordmark } from '@/components/brand/wordmark'
-import { NotifyForm } from '@/components/report/notify-form'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
 import type { EditionStatus } from '@/lib/survey-schema'
+import { NotifyForm } from '@/report/notify-form'
+import './report.css'
 
 interface ReportPendingProps {
   edition: string
@@ -19,7 +20,7 @@ export function ReportPending({ edition, title, surveyStatus }: ReportPendingPro
   const displayTitle = title ?? `State of Davao Web ${edition}`
 
   return (
-    <>
+    <div data-report-edition="2026" className="bg-background text-foreground">
       <header className="bg-banner text-banner-foreground">
         <div className="mx-auto flex h-15 w-full max-w-4xl items-center justify-between px-4 sm:px-6">
           <Link
@@ -69,6 +70,6 @@ export function ReportPending({ edition, title, surveyStatus }: ReportPendingPro
 
         <NotifyForm edition={nextEdition} />
       </div>
-    </>
+    </div>
   )
 }

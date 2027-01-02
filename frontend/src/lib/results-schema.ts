@@ -1,5 +1,6 @@
-// Shared types for published State of Davao Web edition reports and manifests.
-// Mirrors the Go backend API contract and tools/export.mjs aggregate bundles.
+// Canonical pre-normalized types for published State of Davao Web edition
+// reports and manifests. Matches the Go backend API contract and
+// tools/lib/release.mjs output 1-to-1 with zero client-side normalization.
 
 export interface EditionLicense {
   name: string
@@ -14,6 +15,7 @@ export interface EditionReleaseSummary {
   publishedAt: string
   fieldworkLabel: string
   verifiedResponses: number
+  hasFrozenSite?: boolean
   license: EditionLicense
 }
 
@@ -23,6 +25,7 @@ export interface ReportFileEntry {
   url?: string
   description: string
   format: string
+  contentType?: string
   sizeBytes: number
   sha256: string
 }
@@ -51,10 +54,14 @@ export interface EditionManifest {
   fieldworkStart: string
   fieldworkEnd: string
   verifiedResponses: number
+  excludedCount?: number
+  excludedNote?: string
+  recruitment?: string
   kThreshold: number
-  suppressedCells?: number
   aggregateRows?: number
-  recordLevelPublished?: boolean
+  suppressedCells?: number
+  recordLevelPublished: boolean
+  openTextPolicy?: string
   license: EditionLicense
   exportCommit?: string
   shuffleSeed?: string
@@ -73,10 +80,11 @@ export interface ReportItem {
   label: string
   /** Null when suppressed below k or via complementary suppression. */
   count: number | null
-  /** Optional explicit share of `asked` (0..100). Computed from count/asked when omitted. */
-  sharePct?: number | null
-  suppressed?: boolean
-  suppressionReason?: 'below_k' | 'complementary'
+  /** Precomputed share of `asked` (0..100). Null when suppressed. */
+  sharePct: number | null
+  /** Precomputed bar width percentage (0..100). Zero when suppressed. */
+  barWidthPct: number
+  suppressed: boolean
   note?: string
 }
 
@@ -92,6 +100,9 @@ export interface ReportTheme {
 export interface ReportSection {
   id: string
   questionKey?: string
+  row?: string
+  cohort?: string
+  level?: 'collected' | 'coarse'
   title: string
   summary: string
   status: ReportSectionStatus
@@ -140,6 +151,7 @@ export interface EditionReport {
   fieldworkLabel: string
   verifiedResponses: number
   kThreshold: number
+  license?: EditionLicense
   optInCaveat: string
   takeaways: ReportTakeaway[]
   commitments: Array<{

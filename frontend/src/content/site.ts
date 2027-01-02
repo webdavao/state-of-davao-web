@@ -1,8 +1,7 @@
 // Copy that is not a question, so this is editable without a backend deploy.
-// Counts, section names and status all come from the schema at runtime.
+import { ESTIMATED_TIME } from '@/content/edition'
 
-/** Must agree with the consent section, which is the frozen side. */
-export const ESTIMATED_TIME = '15 minutes'
+export { ESTIMATED_TIME }
 
 export const TAGLINE = "Davao's web scene, in its own numbers."
 
@@ -14,19 +13,6 @@ export const LANDING = {
   why: [
     "That's what this survey is for. It's community-run and open to everyone building for the web in Davao City and the wider region: students, freelancers, agency and product engineers, anyone who ships from here. We run it once a year so we can see what actually changes.",
   ],
-
-  /** Keyed by section key; a section with no entry shows only its title. */
-  sectionBlurbs: {
-    consent: 'What happens to your answers, your consent to use them, and how you found us.',
-    about_you: 'How you learned, what you do, and where you are based.',
-    tech_stack: 'Languages, frameworks, databases, editors, hosting, and what you want to learn next.',
-    ai: 'Whether you use AI tools, what for, and what your workplace allows.',
-    community:
-      'How the community is doing, events, what would make you stay, and hiring if that is part of your job.',
-    work_career: 'Your job, where your employer is, pay, and what you want next.',
-    demographics: 'Age and gender identity, both skippable.',
-    conclusion: 'Any last thoughts, and where to send the report.',
-  } as Record<string, string | undefined>,
 
   promises: [
     {

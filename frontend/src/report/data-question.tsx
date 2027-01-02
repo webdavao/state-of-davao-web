@@ -7,7 +7,6 @@ import type { ReportItem, ReportSection } from '@/lib/results-schema'
 import {
   buildCitationText,
   formatCountOfAsked,
-  formatSharePercent,
   SITE_ORIGIN,
 } from '@/lib/structured-data'
 import { cn } from '@/lib/utils'
@@ -20,18 +19,10 @@ interface DataQuestionProps {
   kThreshold: number
 }
 
-function itemShareLabel(item: ReportItem, asked: number): string {
-  if (item.suppressed || item.count === null) return 'Withheld'
-  if (typeof item.sharePct === 'number') {
-    const rounded = Math.round(item.sharePct * 10) / 10
-    return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`
-  }
-  return formatSharePercent(item.count, asked)
-}
-
-function itemBarWidth(item: ReportItem, maxCount: number): number {
-  if (item.suppressed || item.count === null || maxCount <= 0) return 0
-  return Math.max(2, Math.round((item.count / maxCount) * 1000) / 10)
+function formatPrecomputedShare(item: ReportItem): string {
+  if (item.suppressed || item.count === null || item.sharePct === null) return 'Withheld'
+  if (item.sharePct > 0 && item.sharePct < 1) return '<1%'
+  return Number.isInteger(item.sharePct) ? `${item.sharePct}%` : `${item.sharePct.toFixed(1)}%`
 }
 
 export function DataQuestion({
@@ -53,10 +44,6 @@ export function DataQuestion({
   const isWithheld = section.status === 'withheld'
   const isThemes = section.presentation === 'themes'
   const isTableOnly = section.presentation === 'table_only'
-  const maxCount = items.reduce(
-    (max, item) => (item.suppressed || item.count === null ? max : Math.max(max, item.count)),
-    0,
-  )
 
   const writeClipboard = async (text: string, kind: 'anchor' | 'citation') => {
     try {
@@ -255,8 +242,7 @@ export function DataQuestion({
           <ul className="grid gap-3.5" aria-hidden="true">
             {items.map((item) => {
               const suppressed = Boolean(item.suppressed || item.count === null)
-              const width = itemBarWidth(item, maxCount)
-              const share = itemShareLabel(item, section.asked)
+              const share = formatPrecomputedShare(item)
 
               return (
                 <li key={item.key} className="grid gap-1.5">
@@ -284,7 +270,7 @@ export function DataQuestion({
                     {!suppressed && (
                       <div
                         className="h-full rounded-full bg-chart-1 transition-[width] duration-300 ease-out"
-                        style={{ width: `${width}%` }}
+                        style={{ width: `${item.barWidthPct}%` }}
                       />
                     )}
                   </div>
@@ -354,7 +340,7 @@ function DataTable({
                 {suppressed ? 'Withheld' : formatCountOfAsked(item.count, section.asked)}
               </td>
               <td className="px-4 py-2.5 text-right whitespace-nowrap text-muted-foreground tabular-nums">
-                {suppressed ? 'Withheld' : itemShareLabel(item, section.asked)}
+                {suppressed ? 'Withheld' : formatPrecomputedShare(item)}
               </td>
             </tr>
           )

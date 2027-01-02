@@ -3,17 +3,22 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, Share2 } from 'lucide-react'
 
 import { WebDavaoLogo, Wordmark } from '@/components/brand/wordmark'
-import { NotifyForm } from '@/components/report/notify-form'
-import { ReportView } from '@/components/report/report-view'
 import { ShareDialog } from '@/components/share/share-dialog'
-import { ThemeToggle } from '@/components/theme-toggle'
 import {
   SurveyLoadError,
   SurveyLoading,
   SurveyUnavailable,
 } from '@/components/survey/survey-states'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
-import { CREDIT, ESTIMATED_TIME, LANDING, REPORTS, SHARE, TAGLINE } from '@/content/site'
+import {
+  ACTIVE_EDITION,
+  EDITION,
+  ESTIMATED_TIME,
+  SURVEY_SECTIONS_OVERVIEW,
+  SURVEY_TITLE,
+} from '@/content/edition'
+import { CREDIT, LANDING, REPORTS, SHARE, TAGLINE } from '@/content/site'
 import { useAnalytics, useTrackOnce } from '@/hooks/use-analytics'
 import {
   editionReleaseQueryOptions,
@@ -22,29 +27,32 @@ import {
   useEditionRelease,
   useResultsEditions,
 } from '@/hooks/use-results'
-import { surveyKeys, surveySchemaQueryOptions, useSurveySchema } from '@/hooks/use-survey'
-import { EDITION } from '@/lib/edition'
+import { editionsQueryOptions, surveyKeys, useEditions } from '@/hooks/use-survey'
 import type { EditionReleasePayload, EditionReleaseSummary } from '@/lib/results-schema'
 import { buildReportJsonLd, SITE_ORIGIN } from '@/lib/structured-data'
+import type { EditionSummary } from '@/lib/survey-schema'
 import { cn } from '@/lib/utils'
-import type { EditionSchema, Section } from '@/lib/survey-schema'
+import { NotifyForm } from '@/report/notify-form'
+import { ReportView } from '@/report/report-view'
 
 const LANDING_CANONICAL = `${SITE_ORIGIN}/`
 
 export const Route = createFileRoute('/')({
   loader: async ({ context }) => {
     await Promise.allSettled([
-      context.queryClient.prefetchQuery(surveySchemaQueryOptions(EDITION)),
+      context.queryClient.prefetchQuery(editionsQueryOptions()),
       context.queryClient.prefetchQuery(resultsEditionsQueryOptions()),
     ])
 
-    const schema = context.queryClient.getQueryData<EditionSchema>(surveyKeys.schema(EDITION)) ?? null
+    const surveyEditions =
+      context.queryClient.getQueryData<EditionSummary[]>(surveyKeys.editions()) ?? []
+    const currentEdition = surveyEditions.find((item) => item.edition === EDITION) ?? null
     const editions =
       context.queryClient.getQueryData<EditionReleaseSummary[]>(resultsKeys.editions()) ?? []
 
     let release: EditionReleasePayload | null = null
     const hasCurrentRelease = editions.some((item) => item.edition === EDITION)
-    if (schema?.status === 'closed' && hasCurrentRelease) {
+    if (currentEdition?.status === 'closed' && hasCurrentRelease) {
       await context.queryClient
         .prefetchQuery(editionReleaseQueryOptions(EDITION))
         .catch(() => undefined)
@@ -53,7 +61,7 @@ export const Route = createFileRoute('/')({
         null
     }
 
-    return { schema, editions, release }
+    return { currentEdition, editions, release }
   },
   head: ({ loaderData }) => {
     const release = loaderData?.release
@@ -80,7 +88,7 @@ export const Route = createFileRoute('/')({
       }
     }
 
-    const title = loaderData?.schema?.title ?? 'State of Davao Web 2026'
+    const title = loaderData?.currentEdition?.title ?? SURVEY_TITLE
     return {
       meta: [
         { title },
@@ -94,18 +102,48 @@ export const Route = createFileRoute('/')({
   component: LandingPage,
 })
 
+function EditionReportLink({
+  edition,
+  className,
+  children,
+}: {
+  edition: string
+  className?: string
+  children: ReactNode
+}) {
+  if (edition === ACTIVE_EDITION) {
+    return (
+      <Link to="/2026" className={className}>
+        {children}
+      </Link>
+    )
+  }
+  return (
+    <a href={`/${encodeURIComponent(edition)}`} className={className}>
+      {children}
+    </a>
+  )
+}
+
 function LandingPage() {
-  const { data: schema, isPending, isFetching, error, refetch } = useSurveySchema(EDITION)
+  const {
+    data: surveyEditions,
+    isPending,
+    isFetching,
+    error,
+    refetch,
+  } = useEditions()
   const { data: editions = [] } = useResultsEditions()
 
+  const currentEdition = surveyEditions?.find((item) => item.edition === EDITION) ?? null
   const hasCurrentRelease = editions.some((item) => item.edition === EDITION)
-  const shouldLoadRelease = schema?.status === 'closed' && hasCurrentRelease
+  const shouldLoadRelease = currentEdition?.status === 'closed' && hasCurrentRelease
   const releaseQuery = useEditionRelease(shouldLoadRelease ? EDITION : '')
 
   const latestPublished = editions[0] ?? null
   const nextEdition = String(Number(EDITION) + 1 || 2027)
 
-  const outcome = isPending ? 'pending' : error || !schema ? 'failed' : schema.status
+  const outcome = isPending ? 'pending' : error || !currentEdition ? 'failed' : currentEdition.status
   useTrackOnce(
     `${EDITION}:landing:${outcome}`,
     outcome === 'pending'
@@ -123,7 +161,7 @@ function LandingPage() {
     )
   }
 
-  if (error || !schema) {
+  if (error || !currentEdition) {
     return (
       <Bare>
         <SurveyLoadError onRetry={() => void refetch()} isRetrying={isFetching} />
@@ -131,14 +169,14 @@ function LandingPage() {
     )
   }
 
-  if (schema.status !== 'open') {
+  if (currentEdition.status !== 'open') {
     if (shouldLoadRelease && releaseQuery.data) {
       return <ReportView payload={releaseQuery.data} isHome />
     }
     return (
       <Bare>
         <div className="grid gap-10">
-          <SurveyUnavailable title={schema.title} status={schema.status} />
+          <SurveyUnavailable title={currentEdition.title} status={currentEdition.status} />
           <div className="mx-auto grid w-full max-w-xl gap-6">
             <NotifyForm edition={nextEdition} />
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
@@ -149,13 +187,12 @@ function LandingPage() {
                 Browse all editions
               </Link>
               {latestPublished && latestPublished.edition !== EDITION && (
-                <Link
-                  to="/$edition"
-                  params={{ edition: latestPublished.edition }}
+                <EditionReportLink
+                  edition={latestPublished.edition}
                   className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
                 >
                   Read the {latestPublished.edition} report
-                </Link>
+                </EditionReportLink>
               )}
             </div>
           </div>
@@ -164,7 +201,13 @@ function LandingPage() {
     )
   }
 
-  return <OpenEdition schema={schema} latestPublished={latestPublished} />
+  return (
+    <OpenEdition
+      edition={currentEdition.edition}
+      title={currentEdition.title}
+      latestPublished={latestPublished}
+    />
+  )
 }
 
 const RAYS = { width: '165%', x: 35.41, y: 49.84 }
@@ -195,19 +238,13 @@ function Bare({ children }: { children: ReactNode }) {
   )
 }
 
-/** A range where a `showWhen` gate hides most of a section. */
-function questionCount(section: Section): string {
-  const total = section.questions.length
-  const always = section.questions.filter((question) => !question.showWhen).length
-  if (always < total) return `${always}–${total} questions`
-  return total === 1 ? '1 question' : `${total} questions`
-}
-
 function OpenEdition({
-  schema,
+  edition,
+  title,
   latestPublished,
 }: {
-  schema: EditionSchema
+  edition: string
+  title: string
   latestPublished: EditionReleaseSummary | null
 }) {
   const track = useAnalytics()
@@ -218,7 +255,11 @@ function OpenEdition({
       asChild
       className="h-11 bg-brand px-6 text-base text-brand-foreground hover:bg-brand/85"
       onClick={() =>
-        track({ name: 'survey_started', edition: schema.edition, sections: schema.sections.length })
+        track({
+          name: 'survey_started',
+          edition,
+          sections: SURVEY_SECTIONS_OVERVIEW.length,
+        })
       }
     >
       <Link to="/survey" search={{ step: 0 }}>
@@ -255,7 +296,7 @@ function OpenEdition({
                   WebkitMaskImage: RAYS_BAND,
                 }}
               />
-              <Wordmark className="block h-20 sm:h-28" tone="mid" alt={schema.title} />
+              <Wordmark className="block h-20 sm:h-28" tone="mid" alt={title} />
             </h1>
             <p className="max-w-xl text-lg text-hero-foreground/90 text-pretty">{TAGLINE}</p>
           </div>
@@ -264,13 +305,12 @@ function OpenEdition({
             {start}
             <p className="text-sm text-hero-foreground/90">Takes {ESTIMATED_TIME}.</p>
             {latestPublished && (
-              <Link
-                to="/$edition"
-                params={{ edition: latestPublished.edition }}
+              <EditionReportLink
+                edition={latestPublished.edition}
                 className="text-sm font-medium text-hero-foreground underline decoration-hero-foreground/45 underline-offset-4 hover:decoration-hero-foreground"
               >
                 {REPORTS.readLatest} ({latestPublished.edition})
-              </Link>
+              </EditionReportLink>
             )}
           </div>
         </div>
@@ -305,7 +345,7 @@ function OpenEdition({
             What it asks about
           </h2>
           <ol className="grid">
-            {schema.sections.map((section, index) => (
+            {SURVEY_SECTIONS_OVERVIEW.map((section, index) => (
               <li
                 key={section.key}
                 className="grid grid-cols-[1.25rem_1fr] gap-x-3 pb-5 last:pb-0"
@@ -314,7 +354,7 @@ function OpenEdition({
                   {index > 0 && <Rail className="top-0 h-[0.8125rem]" />}
                   {/* -bottom-5: this column is a grid item, so bottom-0 stops
                       above the li's pb-5 and breaks the rail. */}
-                  {index < schema.sections.length - 1 && (
+                  {index < SURVEY_SECTIONS_OVERVIEW.length - 1 && (
                     <Rail className="top-[0.8125rem] -bottom-5" />
                   )}
                   <span
@@ -327,12 +367,12 @@ function OpenEdition({
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <h3 className="font-heading font-semibold">{section.title}</h3>
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {questionCount(section)}
+                      {section.questionCountLabel}
                     </span>
                   </div>
-                  {LANDING.sectionBlurbs[section.key] && (
+                  {section.blurb && (
                     <p className="text-sm text-muted-foreground text-pretty">
-                      {LANDING.sectionBlurbs[section.key]}
+                      {section.blurb}
                     </p>
                   )}
                 </div>
@@ -360,7 +400,7 @@ function OpenEdition({
         {/* Repeated, so acting on the promises above is not a scroll back up. */}
         <div className="flex flex-wrap items-center gap-4 border-t pt-8">
           {start}
-          <ShareDialog title={schema.title} surface="landing">
+          <ShareDialog title={title} surface="landing">
             <Button type="button" variant="outline" className="h-11 px-5 text-base">
               <Share2 aria-hidden="true" />
               {SHARE.title}
