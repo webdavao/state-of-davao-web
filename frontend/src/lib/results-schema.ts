@@ -142,6 +142,14 @@ export interface ReportChapter {
   sections: ReportSection[]
 }
 
+export interface ReportEditorsNote {
+  title?: string
+  paragraphs: string[]
+  signatureName?: string
+  signatureRole?: string
+  contactEmail?: string
+}
+
 export interface EditionReport {
   edition: string
   version: string
@@ -153,6 +161,7 @@ export interface EditionReport {
   kThreshold: number
   license?: EditionLicense
   optInCaveat: string
+  editorsNote?: ReportEditorsNote
   takeaways: ReportTakeaway[]
   commitments: Array<{
     title: string

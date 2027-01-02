@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { SYNTHETIC_DEMO_RELEASE } from './results-demo'
+import { SYNTHETIC_DEMO_SMALL_RELEASE } from './results-demo-small'
 import {
   buildCitationText,
   buildDatasetJsonLd,
@@ -157,5 +158,76 @@ describe('canonical pre-normalized synthetic demo fixture invariants', () => {
         }
       }
     }
+  })
+})
+
+describe('small-cohort synthetic demo fixture (n = 12) and editorsNote', () => {
+  it('marks itself as synthetic demo with valid editorsNote and required chapters', () => {
+    expect(SYNTHETIC_DEMO_SMALL_RELEASE.manifest.isSyntheticDemo).toBe(true)
+    expect(SYNTHETIC_DEMO_SMALL_RELEASE.report.isSyntheticDemo).toBe(true)
+    expect(SYNTHETIC_DEMO_SMALL_RELEASE.manifest.recordLevelPublished).toBe(false)
+    expect(SYNTHETIC_DEMO_SMALL_RELEASE.report.verifiedResponses).toBe(12)
+    expect(SYNTHETIC_DEMO_SMALL_RELEASE.report.kThreshold).toBe(5)
+
+    const { editorsNote } = SYNTHETIC_DEMO_SMALL_RELEASE.report
+    expect(editorsNote).toBeDefined()
+    expect(editorsNote!.paragraphs.length).toBeGreaterThan(0)
+    expect(editorsNote!.signatureName).toBe('Ned')
+    expect(editorsNote!.contactEmail).toBe('hello@webdavao.org')
+
+    const chapterIds = SYNTHETIC_DEMO_SMALL_RELEASE.report.chapters.map((chapter) => chapter.id)
+    expect(chapterIds).toContain('key-takeaways')
+    expect(chapterIds).toContain('methodology-and-disclosure')
+  })
+
+  it('enforces k = 5, complementary suppression, exact precomputed math, and >= 3 withheld sections', () => {
+    const k = SYNTHETIC_DEMO_SMALL_RELEASE.report.kThreshold
+    const sections = SYNTHETIC_DEMO_SMALL_RELEASE.report.chapters.flatMap((chapter) => chapter.sections)
+    const sectionIds = new Set(sections.map((section) => section.id))
+    const withheldSections = sections.filter((section) => section.status === 'withheld')
+
+    expect(withheldSections.length).toBeGreaterThanOrEqual(3)
+    for (const withheld of withheldSections) {
+      expect(withheld.items ?? []).toHaveLength(0)
+    }
+
+    for (const takeaway of SYNTHETIC_DEMO_SMALL_RELEASE.report.takeaways) {
+      if (takeaway.sectionId) {
+        expect(sectionIds.has(takeaway.sectionId)).toBe(true)
+      }
+    }
+
+    for (const section of sections) {
+      const items = section.items ?? []
+      const suppressedCount = items.filter((item) => item.suppressed || item.count === null).length
+      expect(suppressedCount === 0 || suppressedCount >= 2).toBe(true)
+
+      const maxCount = items.reduce(
+        (max, item) => (item.suppressed || item.count === null ? max : Math.max(max, item.count)),
+        0,
+      )
+
+      for (const item of items) {
+        if (item.suppressed) {
+          expect(item.count).toBeNull()
+          expect(item.sharePct).toBeNull()
+          expect(item.barWidthPct).toBe(0)
+        } else {
+          expect(item.count).not.toBeNull()
+          expect(item.count as number).toBeGreaterThanOrEqual(k)
+          const expectedShare = Math.round(((item.count as number) / section.asked) * 1000) / 10
+          const expectedWidth =
+            maxCount > 0 ? Math.max(2, Math.round(((item.count as number) / maxCount) * 1000) / 10) : 0
+          expect(item.sharePct).toBe(expectedShare)
+          expect(item.barWidthPct).toBe(expectedWidth)
+        }
+      }
+    }
+  })
+
+  it('contains no em dashes or en dashes in small demo report prose', () => {
+    const serialized = JSON.stringify(SYNTHETIC_DEMO_SMALL_RELEASE)
+    expect(serialized).not.toContain('—')
+    expect(serialized).not.toContain('–')
   })
 })
