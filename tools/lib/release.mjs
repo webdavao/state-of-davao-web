@@ -43,6 +43,37 @@ const CONTENT_TYPES = {
   'report.md': 'text/markdown; charset=utf-8',
 }
 
+const FILE_DESCRIPTIONS = {
+  'aggregates.csv': 'One-way aggregate counts with small-cell suppression flags.',
+  'codebook.json': 'Question keys, option labels, and schema revision cohort mappings.',
+  'report.json': 'Structured edition report backing the web publication.',
+  'report.md': 'Plain Markdown edition of the published report for archival reading.',
+  'methodology.md': 'Fieldwork timeline, opt-in framing, and cohort documentation.',
+  'disclosure.md': 'Small-cell suppression rules, residual risk review, and privacy audit.',
+  'README.md': 'Overview and usage notes for the aggregate release bundle.',
+  'manifest.json': 'Machine-readable bundle metadata, schema hashes, and file checksums.',
+}
+
+const DEFAULT_OPEN_TEXT_POLICY =
+  'No verbatim open-text responses are published. Open text is reviewed internally for aggregate theme synthesis only.'
+
+function inferFormat(name, contentType = '') {
+  if (contentType.includes('csv') || name.endsWith('.csv')) return 'CSV'
+  if (contentType.includes('json') || name.endsWith('.json')) return 'JSON'
+  if (contentType.includes('markdown') || name.endsWith('.md')) return 'Markdown'
+  return 'File'
+}
+
+export function computeSharePct(count, asked, suppressed) {
+  if (suppressed || count === null || count === undefined || !(asked > 0)) return null
+  return Math.round((count / asked) * 1000) / 10
+}
+
+export function computeBarWidthPct(count, maxCount, suppressed) {
+  if (suppressed || count === null || count === undefined || !(maxCount > 0)) return 0
+  return Math.max(2, Math.round((count / maxCount) * 1000) / 10)
+}
+
 function sha256Buffer(buffer) {
   return createHash('sha256').update(buffer).digest('hex')
 }
@@ -201,7 +232,7 @@ function validateCitations(citations, aggIndex) {
       continue
     }
     if (match.suppressed === 'true' || match.count === '') {
-      errors.push(`${label}: cites a suppressed cell — suppressed counts must never be cited`)
+      errors.push(`${label}: cites a suppressed cell; suppressed counts must never be cited`)
       continue
     }
     if (Number(match.count) !== citation.expectedCount) {
@@ -234,8 +265,141 @@ function hasPublishableNonSkipped(rows) {
   return rows.some((r) => r.suppressed === 'false' && r.value !== SKIPPED)
 }
 
-function hydrateSection(sec, chapterId, secIndex, aggIndex, codebook, k, errors) {
+function normalizeTakeaways(raw) {
+  if (!Array.isArray(raw)) return []
+  return raw.map((item, idx) => {
+    if (typeof item === 'string') {
+      return {
+        id: `takeaway-${idx + 1}`,
+        finding: item,
+        basis: '',
+        action: '',
+      }
+    }
+    const out = {
+      id: typeof item?.id === 'string' && item.id ? item.id : `takeaway-${idx + 1}`,
+      finding: String(item?.finding ?? item?.title ?? ''),
+      basis: String(item?.basis ?? item?.summary ?? item?.text ?? ''),
+      action: String(item?.action ?? ''),
+    }
+    if (typeof item?.sectionId === 'string' && item.sectionId) {
+      out.sectionId = item.sectionId
+    }
+    return out
+  })
+}
+
+function normalizeCommitments(raw) {
+  if (!Array.isArray(raw)) return []
+  return raw.map((item) => {
+    if (typeof item === 'string') {
+      return { title: item, timeline: 'Planned', detail: '' }
+    }
+    return {
+      title: String(item?.title ?? item?.label ?? ''),
+      timeline: String(item?.timeline ?? 'Planned'),
+      detail: String(item?.detail ?? item?.summary ?? item?.description ?? ''),
+    }
+  })
+}
+
+function normalizeThemes(raw, chapterId) {
+  if (!Array.isArray(raw)) return []
+  return raw.map((item, idx) => {
+    if (typeof item === 'string') {
+      return {
+        id: `${chapterId}-theme-${idx + 1}`,
+        title: item,
+        summary: '',
+      }
+    }
+    const out = {
+      id: typeof item?.id === 'string' && item.id ? item.id : `${chapterId}-theme-${idx + 1}`,
+      title: String(item?.title ?? item?.label ?? ''),
+      summary: String(item?.summary ?? item?.description ?? ''),
+    }
+    if (typeof item?.signalLabel === 'string' && item.signalLabel) {
+      out.signalLabel = item.signalLabel
+    }
+    if (typeof item?.actionTakeaway === 'string' && item.actionTakeaway) {
+      out.actionTakeaway = item.actionTakeaway
+    }
+    return out
+  })
+}
+
+function normalizeSchemaCohorts(editorialCohorts, exportHashes, fieldworkLabel) {
+  const source = Array.isArray(editorialCohorts)
+    ? editorialCohorts
+    : Array.isArray(exportHashes)
+      ? exportHashes
+      : []
+
+  return source.map((entry, idx) => {
+    if (typeof entry === 'string') {
+      return {
+        label: `Instrument revision ${idx + 1}`,
+        schemaHash: entry,
+        fieldworkWindow: fieldworkLabel,
+        responses: 0,
+      }
+    }
+    const out = {
+      label: String(entry?.label ?? `Instrument revision ${idx + 1}`),
+      schemaHash: String(entry?.schemaHash ?? entry?.hash ?? ''),
+      fieldworkWindow: String(entry?.fieldworkWindow ?? entry?.window ?? fieldworkLabel),
+      responses: Number(entry?.responses ?? 0),
+    }
+    if (typeof entry?.notes === 'string' && entry.notes) {
+      out.notes = entry.notes
+    }
+    return out
+  })
+}
+
+function normalizeChangelog(raw, version, publishedAt, edition) {
+  if (!Array.isArray(raw)) {
+    return [{ version, date: publishedAt, summary: `Initial ${edition} release.` }]
+  }
+  return raw.map((entry) => {
+    const out = {
+      version: String(entry?.version ?? version),
+      date: String(entry?.date ?? publishedAt),
+      summary: String(entry?.summary ?? ''),
+    }
+    if (Array.isArray(entry?.errata) && entry.errata.length > 0) {
+      out.errata = entry.errata.map(String)
+    }
+    return out
+  })
+}
+
+function buildThemesSection(themes, chapterId, verifiedResponses, overrides = {}) {
+  return {
+    id: overrides.id ?? `${chapterId}-themes`,
+    title: overrides.title ?? 'Synthesized open-text themes',
+    summary:
+      overrides.summary ??
+      'Open-ended answers are read privately and summarized as broad non-attributable themes without verbatim quotes.',
+    status: 'published',
+    presentation: 'themes',
+    asked: Number.isInteger(overrides.asked) ? overrides.asked : verifiedResponses,
+    themes: normalizeThemes(themes, chapterId),
+  }
+}
+
+function hydrateSection(sec, chapterId, secIndex, aggIndex, codebook, k, verifiedResponses, errors) {
   const secPath = `chapters[${chapterId}].sections[${secIndex}]`
+
+  if (sec.presentation === 'themes') {
+    return buildThemesSection(sec.themes ?? [], chapterId, verifiedResponses, {
+      id: sec.id,
+      title: sec.title,
+      summary: sec.summary,
+      asked: sec.asked,
+    })
+  }
+
   const questionKey = sec.questionKey
   const rowKey = sec.row ?? ''
   const cohortInfo = codebook.cohorts?.[questionKey]
@@ -276,10 +440,16 @@ function hydrateSection(sec, chapterId, secIndex, aggIndex, codebook, k, errors)
   const asked = sliceRows.length > 0 ? Number(sliceRows[0].asked) : 0
   const notAsked = sliceRows.length > 0 ? Number(sliceRows[0].not_asked) : 0
 
-  // Reject any editorial attempt to supply a leaked or mismatched item count.
+  // Reject editorial attempts to supply a leaked or mismatched item count, while
+  // allowing optional item notes keyed by value.
+  const editorialNotes = new Map()
   if (Array.isArray(sec.items)) {
     for (const rawItem of sec.items) {
-      if (rawItem && typeof rawItem.count === 'number') {
+      if (!rawItem || typeof rawItem !== 'object') continue
+      if (typeof rawItem.note === 'string' && rawItem.note.trim()) {
+        editorialNotes.set(rawItem.key, rawItem.note.trim())
+      }
+      if (typeof rawItem.count === 'number') {
         const match = aggIndex.byCell.get(aggKey(questionKey, rowKey, cohort, level, rawItem.key))
         if (!match || match.suppressed === 'true' || match.count === '') {
           errors.push(`${secPath}.items(${rawItem.key}): attempts to supply a count for a suppressed or missing cell`)
@@ -290,31 +460,47 @@ function hydrateSection(sec, chapterId, secIndex, aggIndex, codebook, k, errors)
     }
   }
 
-  const items = sliceRows.map((r) => ({
-    key: r.value,
-    label: labelForValue(questionKey, r.value, codebook, level),
-    count: r.suppressed === 'true' || r.count === '' ? null : Number(r.count),
-    suppressed: r.suppressed === 'true',
-  }))
+  let maxCount = 0
+  for (const r of sliceRows) {
+    if (r.suppressed !== 'true' && r.count !== '') {
+      const n = Number(r.count)
+      if (n > maxCount) maxCount = n
+    }
+  }
+
+  const items = sliceRows.map((r) => {
+    const suppressed = r.suppressed === 'true' || r.count === ''
+    const count = suppressed ? null : Number(r.count)
+    const sharePct = computeSharePct(count, asked, suppressed)
+    const barWidthPct = computeBarWidthPct(count, maxCount, suppressed)
+    const item = {
+      key: r.value,
+      label: labelForValue(questionKey, r.value, codebook, level),
+      count,
+      sharePct,
+      barWidthPct,
+      suppressed,
+    }
+    const note = editorialNotes.get(r.value)
+    if (note) item.note = note
+    return item
+  })
 
   const suppressedCount = items.filter((item) => item.suppressed).length
-  const presentation =
-    status === 'withheld'
-      ? 'withheld'
-      : sec.presentation === 'table_only'
-        ? 'table_only'
-        : 'bars_and_table'
+  const presentation = sec.presentation === 'table_only' ? 'table_only' : 'bars_and_table'
 
-  const cohortNote =
-    sec.cohortNote ??
-    (cohort && cohortInfo ? cohortInfo.note : '')
-
+  const cohortNote = sec.cohortNote ?? (cohort && cohortInfo ? cohortInfo.note : '')
+  const coarsenedNote =
+    sec.coarsenedNote ??
+    (status === 'coarsened'
+      ? `Individual options were grouped into broader bands to protect small cells (k = ${k}).`
+      : '')
   const withheldReason =
     status === 'withheld'
       ? sec.withheldReason ?? `Fewer than ${k} publishable responses after complementary suppression.`
       : ''
-
-  const suppressedNote =
+  const footnote =
+    sec.footnote ??
     sec.suppressedNote ??
     (suppressedCount > 0 && status !== 'withheld'
       ? `${suppressedCount} option(s) suppressed to protect small cells (k = ${k}) and prevent back-calculation.`
@@ -327,16 +513,17 @@ function hydrateSection(sec, chapterId, secIndex, aggIndex, codebook, k, errors)
     ...(cohort ? { cohort } : {}),
     title: sec.title ?? questionEntry?.title ?? questionKey,
     summary: sec.summary ?? '',
-    questionType,
+    status,
+    presentation,
+    multipleChoice: questionType === 'multi_choice',
     asked,
     notAsked,
-    cohortNote,
     level,
-    status,
+    cohortNote,
+    coarsenedNote,
     withheldReason,
-    presentation,
+    footnote,
     items,
-    suppressedNote,
   }
 }
 
@@ -352,47 +539,51 @@ function renderReportMarkdown({ report, manifest, methodologyText, disclosureTex
   lines.push(
     `- **Edition**: ${report.edition} (${report.version})`,
     `- **Published**: ${report.publishedAt}`,
-    `- **Fieldwork window**: ${report.fieldworkLabel || manifest.fieldworkWindow.label || 'Not specified'}`,
+    `- **Fieldwork window**: ${report.fieldworkLabel || manifest.fieldworkLabel || 'Not specified'}`,
     `- **Verified responses**: ${report.verifiedResponses}`,
   )
-  if (manifest.sample.excludedCount > 0) {
+  if (manifest.excludedCount > 0) {
     lines.push(
-      `- **Excluded test submissions**: ${manifest.sample.excludedCount}${manifest.sample.excludedNote ? ` (${manifest.sample.excludedNote})` : ''}`,
+      `- **Excluded test submissions**: ${manifest.excludedCount}${manifest.excludedNote ? ` (${manifest.excludedNote})` : ''}`,
     )
   }
   lines.push(
-    `- **Small-cell floor**: \`k = ${report.k}\` (aggregate-only, complementary suppression)`,
+    `- **Small-cell floor**: \`k = ${report.kThreshold}\` (aggregate-only, complementary suppression)`,
     `- **License**: [${report.license.name}](${report.license.url})`,
     '',
   )
 
-  if (report.caveatBanner) {
-    lines.push(`**Methodological note:** ${report.caveatBanner}`, '')
+  if (report.optInCaveat) {
+    lines.push(`**Methodological note:** ${report.optInCaveat}`, '')
   }
 
   if (report.takeaways.length > 0) {
     lines.push('## Key takeaways', '')
     for (const item of report.takeaways) {
-      if (typeof item === 'string') {
-        lines.push(`- ${item}`)
-      } else if (item.finding) {
-        const parts = [`**${item.finding}**`]
-        if (item.basis) parts.push(item.basis)
-        if (item.action) parts.push(`Action: ${item.action}`)
-        lines.push(`- ${parts.join(' ')}`)
-      } else {
-        const heading = item.title ? `**${item.title}:** ` : ''
-        lines.push(`- ${heading}${item.summary ?? item.text ?? ''}`)
-      }
+      const parts = [`**${item.finding}**`]
+      if (item.basis) parts.push(item.basis)
+      if (item.action) parts.push(`Action: ${item.action}`)
+      lines.push(`- ${parts.join(' ')}`)
     }
     lines.push('')
   }
 
   for (const chapter of report.chapters) {
     lines.push(`## ${chapter.title}`, '')
-    if (chapter.intro) lines.push(chapter.intro, '')
+    if (chapter.lead) lines.push(chapter.lead, '')
 
     for (const sec of chapter.sections) {
+      if (sec.presentation === 'themes') {
+        lines.push(`### ${sec.title}`, '')
+        if (sec.summary) lines.push(sec.summary, '')
+        for (const theme of sec.themes ?? []) {
+          const suffix = theme.summary ? `: ${theme.summary}` : ''
+          lines.push(`- **${theme.title}**${suffix}`)
+        }
+        lines.push('')
+        continue
+      }
+
       lines.push(`### ${sec.title}`, '')
       if (sec.summary) lines.push(sec.summary, '')
       lines.push(
@@ -400,6 +591,7 @@ function renderReportMarkdown({ report, manifest, methodologyText, disclosureTex
         '',
       )
       if (sec.cohortNote) lines.push(`*Cohort note: ${sec.cohortNote}*`, '')
+      if (sec.coarsenedNote) lines.push(`*${sec.coarsenedNote}*`, '')
 
       if (sec.status === 'withheld') {
         lines.push(`> Withheld: ${sec.withheldReason}`, '')
@@ -410,37 +602,23 @@ function renderReportMarkdown({ report, manifest, methodologyText, disclosureTex
       lines.push('|---|---:|---:|')
       for (const item of sec.items) {
         if (item.suppressed) {
-          lines.push(`| ${item.label} | suppressed | — |`)
+          lines.push(`| ${item.label} | suppressed | N/A |`)
         } else {
-          const share = sec.asked > 0 ? `${((item.count / sec.asked) * 100).toFixed(1)}%` : '—'
+          const share = item.sharePct !== null ? `${item.sharePct.toFixed(1)}%` : 'N/A'
           lines.push(`| ${item.label} | ${item.count} | ${share} |`)
         }
       }
       lines.push('')
-      if (sec.suppressedNote) lines.push(`*${sec.suppressedNote}*`, '')
-    }
-
-    if (Array.isArray(chapter.themes) && chapter.themes.length > 0) {
-      lines.push('### Open-text themes (aggregate synthesis)', '')
-      for (const theme of chapter.themes) {
-        if (typeof theme === 'string') {
-          lines.push(`- ${theme}`)
-        } else {
-          lines.push(`- **${theme.title ?? theme.label}**: ${theme.summary ?? theme.description ?? ''}`)
-        }
-      }
-      lines.push('')
+      if (sec.footnote) lines.push(`*${sec.footnote}*`, '')
     }
   }
 
-  if (Array.isArray(report.communityActions) && report.communityActions.length > 0) {
-    lines.push('## Community actions', '')
-    for (const action of report.communityActions) {
-      if (typeof action === 'string') {
-        lines.push(`- ${action}`)
-      } else {
-        lines.push(`- **${action.title ?? action.label}**: ${action.summary ?? action.description ?? ''}`)
-      }
+  if (report.commitments.length > 0) {
+    lines.push('## Commitments', '')
+    for (const commitment of report.commitments) {
+      const timeline = commitment.timeline ? ` (${commitment.timeline})` : ''
+      const detail = commitment.detail ? `: ${commitment.detail}` : ''
+      lines.push(`- **${commitment.title}**${timeline}${detail}`)
     }
     lines.push('')
   }
@@ -455,7 +633,7 @@ function renderReportMarkdown({ report, manifest, methodologyText, disclosureTex
     `- Data page (this version): \`/${report.edition}/data?version=${report.version}\``,
     `- Data bundle (immutable): \`/data/${report.edition}/${report.version}/manifest.json\``,
     `- Data bundle (latest): \`/data/${report.edition}/latest/manifest.json\``,
-    `- License: [${report.license.name}](${report.license.url}) — attribution to State of Davao Web / webDavao`,
+    `- License: [${report.license.name}](${report.license.url}), with attribution to State of Davao Web / webDavao`,
     '',
   )
 
@@ -487,7 +665,7 @@ export function packRelease({
   const absOut = resolve(outDir)
   if (existsSync(absOut) && readdirSync(absOut).length > 0 && !force) {
     throw new Error(
-      `Release directory "${outDir}" already exists and is non-empty. Releases are immutable — mint a new version (e.g. v2) or pass --force explicitly.`,
+      `Release directory "${outDir}" already exists and is non-empty. Releases are immutable: mint a new version (e.g. v2) or pass --force explicitly.`,
     )
   }
 
@@ -527,6 +705,7 @@ export function packRelease({
     throw new Error(`aggregates.csv failed suppression audit:\n- ${aggIssues.slice(0, 10).join('\n- ')}`)
   }
 
+  const verifiedResponses = Number(exportMeta.verifiedResponses)
   const aggIndex = indexAggregates(aggregateRows)
   const errors = [
     ...scanEditorialObject(editorial),
@@ -535,15 +714,25 @@ export function packRelease({
 
   const chapters = (editorial.chapters ?? []).map((chapter, ci) => {
     const cid = chapter.id ?? `chapter-${ci + 1}`
-    const sections = (chapter.sections ?? []).map((sec, si) =>
-      hydrateSection(sec, cid, si, aggIndex, codebook, k, errors),
-    )
+    const sections = (chapter.sections ?? [])
+      .map((sec, si) =>
+        hydrateSection(sec, cid, si, aggIndex, codebook, k, verifiedResponses, errors),
+      )
+      .filter(Boolean)
+
+    if (
+      Array.isArray(chapter.themes) &&
+      chapter.themes.length > 0 &&
+      !sections.some((s) => s.presentation === 'themes')
+    ) {
+      sections.push(buildThemesSection(chapter.themes, cid, verifiedResponses))
+    }
+
     return {
       id: cid,
-      title: chapter.title ?? cid,
-      intro: chapter.intro ?? '',
-      sections: sections.filter(Boolean),
-      themes: Array.isArray(chapter.themes) ? chapter.themes : [],
+      title: String(chapter.title ?? cid),
+      lead: String(chapter.lead ?? chapter.intro ?? ''),
+      sections,
     }
   })
 
@@ -552,69 +741,74 @@ export function packRelease({
   }
 
   const edition = String(editorial.edition ?? exportMeta.edition)
-  const publishedAt = editorial.publishedAt ?? new Date().toISOString().slice(0, 10)
-  const fieldworkWindow = editorial.fieldworkWindow ?? {
-    start: '',
-    end: '',
-    label: editorial.fieldworkLabel ?? '',
-  }
-  const fieldworkLabel = editorial.fieldworkLabel ?? fieldworkWindow.label ?? ''
+  const publishedAt = String(editorial.publishedAt ?? new Date().toISOString().slice(0, 10))
+  const fieldworkStart = String(editorial.fieldworkStart ?? editorial.fieldworkWindow?.start ?? '')
+  const fieldworkEnd = String(editorial.fieldworkEnd ?? editorial.fieldworkWindow?.end ?? '')
+  const fieldworkLabel = String(editorial.fieldworkLabel ?? editorial.fieldworkWindow?.label ?? '')
+  const openTextPolicy = String(editorial.openTextPolicy ?? DEFAULT_OPEN_TEXT_POLICY)
+
+  const methodologySummary = Array.isArray(editorial.methodologySummary)
+    ? editorial.methodologySummary.map(String)
+    : typeof editorial.methodology?.summary === 'string' && editorial.methodology.summary.trim()
+      ? [editorial.methodology.summary.trim()]
+      : []
+
+  const disclosureSummary = Array.isArray(editorial.disclosureSummary)
+    ? editorial.disclosureSummary.map(String)
+    : [
+        `Minimum group size k = ${k} with complementary suppression applied to every published table.`,
+        openTextPolicy,
+      ]
 
   const report = {
     edition,
     version,
     isSyntheticDemo: false,
-    title: editorial.title ?? `State of Davao Web ${edition}`,
-    subtitle: editorial.subtitle ?? '',
+    title: String(editorial.title ?? `State of Davao Web ${edition}`),
+    subtitle: String(editorial.subtitle ?? ''),
     publishedAt,
     fieldworkLabel,
-    verifiedResponses: Number(exportMeta.verifiedResponses),
-    k,
+    verifiedResponses,
+    kThreshold: k,
     license: { ...CC_BY_4 },
-    caveatBanner: editorial.caveatBanner ?? '',
-    takeaways: Array.isArray(editorial.takeaways) ? editorial.takeaways : [],
+    optInCaveat: String(editorial.optInCaveat ?? editorial.caveatBanner ?? ''),
+    takeaways: normalizeTakeaways(editorial.takeaways),
+    commitments: normalizeCommitments(editorial.commitments ?? editorial.communityActions),
     chapters,
-    methodology: editorial.methodology ?? {
-      summary: '',
-      file: 'methodology.md',
-    },
-    communityActions: Array.isArray(editorial.communityActions) ? editorial.communityActions : [],
+    methodologySummary,
+    disclosureSummary,
+    limitations: Array.isArray(editorial.limitations) ? editorial.limitations.map(String) : [],
   }
 
+  const suppressedCellsCount = aggregateRows.filter((r) => r.suppressed === 'true').length
   const manifest = {
     edition,
     version,
     title: report.title,
     publishedAt,
-    fieldworkWindow: {
-      start: fieldworkWindow.start ?? '',
-      end: fieldworkWindow.end ?? '',
-      label: fieldworkLabel,
-    },
+    fieldworkLabel,
+    fieldworkStart,
+    fieldworkEnd,
+    verifiedResponses,
+    excludedCount: Number(exportMeta.excludedCount ?? 0),
+    excludedNote: String(exportMeta.excludedNote ?? ''),
+    recruitment: String(editorial.recruitment ?? ''),
+    kThreshold: k,
+    aggregateRows: aggregateRows.length,
+    suppressedCells: suppressedCellsCount,
+    recordLevelPublished: false,
+    openTextPolicy,
     license: { ...CC_BY_4 },
-    sample: {
-      verifiedResponses: Number(exportMeta.verifiedResponses),
-      excludedCount: Number(exportMeta.excludedCount ?? 0),
-      excludedNote: exportMeta.excludedNote ?? '',
-      recruitment: editorial.recruitment ?? '',
-    },
-    disclosure: {
-      k,
-      aggregateOnly: true,
-      complementarySuppression: true,
-      openTextPolicy:
-        editorial.openTextPolicy ??
-        'No verbatim open-text responses are published. Open text is reviewed internally for aggregate theme synthesis only.',
-    },
-    reproducibility: {
-      exportCommit: commit || editorial.exportCommit || '',
-      seed: exportMeta.seed,
-      schemaHashes: exportMeta.schemaHashes ?? [],
-    },
-    changelog: Array.isArray(editorial.changelog)
-      ? editorial.changelog
-      : [{ version, date: publishedAt, summary: `Initial ${edition} release.` }],
+    exportCommit: String(commit || editorial.exportCommit || ''),
+    shuffleSeed:
+      exportMeta.seed !== undefined && exportMeta.seed !== null ? String(exportMeta.seed) : '',
+    schemaCohorts: normalizeSchemaCohorts(
+      editorial.schemaCohorts,
+      exportMeta.schemaHashes,
+      fieldworkLabel,
+    ),
     files: [],
+    changelog: normalizeChangelog(editorial.changelog, version, publishedAt, edition),
   }
 
   if (existsSync(absOut) && force) {
@@ -646,11 +840,14 @@ export function packRelease({
   manifest.files = bundleFiles.map((name) => {
     const filePath = join(absOut, name)
     const buf = readFileSync(filePath)
+    const contentType = CONTENT_TYPES[name] ?? 'application/octet-stream'
     return {
       name,
+      description: FILE_DESCRIPTIONS[name] ?? 'Published release artifact.',
+      format: inferFormat(name, contentType),
+      contentType,
+      sizeBytes: statSync(filePath).size,
       sha256: sha256Buffer(buf),
-      bytes: statSync(filePath).size,
-      contentType: CONTENT_TYPES[name] ?? 'application/octet-stream',
     }
   })
 
@@ -686,8 +883,12 @@ export function verifyRelease(releaseDir) {
     return { ok: false, errors: [...errors, `Invalid manifest.json: ${err.message}`], filesChecked: 0 }
   }
 
-  if (manifest.disclosure?.aggregateOnly !== true) {
-    errors.push('manifest.json disclosure.aggregateOnly must be true')
+  if (manifest.recordLevelPublished !== false) {
+    errors.push('manifest.json recordLevelPublished must be false')
+  }
+
+  if (!Number.isInteger(manifest.kThreshold) || manifest.kThreshold < 1) {
+    errors.push('manifest.json kThreshold must be a positive integer')
   }
 
   const listed = new Set()
@@ -707,8 +908,8 @@ export function verifyRelease(releaseDir) {
     const buf = readFileSync(full)
     const actualBytes = buf.length
     const actualSha = sha256Buffer(buf)
-    if (actualBytes !== entry.bytes) {
-      errors.push(`Byte size mismatch for ${rel}: expected ${entry.bytes}, got ${actualBytes}`)
+    if (!Number.isInteger(entry.sizeBytes) || actualBytes !== entry.sizeBytes) {
+      errors.push(`Byte size mismatch for ${rel}: expected ${entry.sizeBytes}, got ${actualBytes}`)
     }
     if (actualSha !== entry.sha256) {
       errors.push(`SHA-256 mismatch for ${rel}: expected ${entry.sha256}, got ${actualSha}`)
@@ -723,7 +924,7 @@ export function verifyRelease(releaseDir) {
     }
   }
 
-  // Validate aggregates.csv and cross-check report.json for leaked suppressed counts.
+  // Validate aggregates.csv and cross-check report.json counts and precomputed metrics.
   const aggPath = join(absDir, 'aggregates.csv')
   const reportPath = join(absDir, 'report.json')
   if (existsSync(aggPath)) {
@@ -731,7 +932,9 @@ export function verifyRelease(releaseDir) {
     if (JSON.stringify(columns) !== JSON.stringify(AGGREGATE_COLUMNS)) {
       errors.push(`Unexpected aggregates.csv columns: [${columns.join(', ')}]`)
     }
-    const k = Number(manifest.disclosure?.k ?? 5)
+    const k = Number.isInteger(manifest.kThreshold) && manifest.kThreshold >= 1
+      ? manifest.kThreshold
+      : 5
     for (const issue of auditAggregates(rows, { k })) {
       errors.push(`aggregates.csv: ${issue}`)
     }
@@ -749,9 +952,27 @@ export function verifyRelease(releaseDir) {
       if (report) {
         for (const chapter of report.chapters ?? []) {
           for (const sec of chapter.sections ?? []) {
+            if (sec.presentation === 'themes') {
+              if (Array.isArray(sec.items) && sec.items.length > 0) {
+                errors.push(`report.json ${sec.id}: themes section must not contain aggregate items`)
+              }
+              continue
+            }
+
             const rowKey = sec.row ?? ''
             const cohort = sec.cohort ?? ''
             const level = sec.level ?? 'collected'
+            const sliceRows =
+              aggIndex.bySlice.get(JSON.stringify([sec.questionKey, rowKey, cohort, level])) ?? []
+
+            let maxCount = 0
+            for (const r of sliceRows) {
+              if (r.suppressed !== 'true' && r.count !== '') {
+                const n = Number(r.count)
+                if (n > maxCount) maxCount = n
+              }
+            }
+
             for (const item of sec.items ?? []) {
               const match = aggIndex.byCell.get(
                 aggKey(sec.questionKey, rowKey, cohort, level, item.key),
@@ -764,15 +985,40 @@ export function verifyRelease(releaseDir) {
               }
               const isSuppressed = match.suppressed === 'true' || match.count === ''
               if (isSuppressed) {
-                if (item.suppressed !== true || (item.count !== null && item.count !== undefined && item.count !== '')) {
+                if (item.suppressed !== true || item.count !== null) {
                   errors.push(
                     `report.json ${sec.id}/${item.key}: leaked count (${JSON.stringify(item.count)}) for suppressed cell`,
                   )
                 }
+                if (item.sharePct !== null) {
+                  errors.push(
+                    `report.json ${sec.id}/${item.key}: suppressed cell must have sharePct null, got ${JSON.stringify(item.sharePct)}`,
+                  )
+                }
+                if (item.barWidthPct !== 0) {
+                  errors.push(
+                    `report.json ${sec.id}/${item.key}: suppressed cell must have barWidthPct 0, got ${JSON.stringify(item.barWidthPct)}`,
+                  )
+                }
               } else {
-                if (item.suppressed === true || item.count !== Number(match.count)) {
+                const expectedCount = Number(match.count)
+                const expectedAsked = Number(match.asked)
+                const expectedSharePct = computeSharePct(expectedCount, expectedAsked, false)
+                const expectedBarWidthPct = computeBarWidthPct(expectedCount, maxCount, false)
+
+                if (item.suppressed === true || item.count !== expectedCount) {
                   errors.push(
                     `report.json ${sec.id}/${item.key}: count ${JSON.stringify(item.count)} does not match aggregates.csv (${match.count})`,
+                  )
+                }
+                if (item.sharePct !== expectedSharePct) {
+                  errors.push(
+                    `report.json ${sec.id}/${item.key}: sharePct ${JSON.stringify(item.sharePct)} does not match expected ${expectedSharePct}`,
+                  )
+                }
+                if (item.barWidthPct !== expectedBarWidthPct) {
+                  errors.push(
+                    `report.json ${sec.id}/${item.key}: barWidthPct ${JSON.stringify(item.barWidthPct)} does not match expected ${expectedBarWidthPct}`,
                   )
                 }
               }
