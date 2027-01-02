@@ -5,9 +5,9 @@ Survey and report for the Davao web development community. A single Go binary
 schema-driven, server-rendered React survey from one origin.
 
 ```
-cmd/sodw/   Go binary entrypoint (serve + prerender, embeds frontend/dist + editions/)
+cmd/sodw/   Go binary entrypoint (serve + prerender, embeds frontend/dist + report/)
 backend/    Go packages (server/, survey/, results/), migrations, and survey schemas
-editions/   immutable, versioned, aggregate-only published releases (CC BY 4.0)
+report/     immutable published data bundles (data/v<n>/) and frozen sites (site/)
 frontend/   survey & editorial report app (React, Vite, TanStack Router/Query, PBSSR)
 tests/      Playwright suites covering the API, SSR, results routes, app, and Storybook
 tools/      aggregate-only exporter (export.mjs) and release packer/verifier (release.mjs)
@@ -17,7 +17,7 @@ docs/       instrument review and data-retention policy
 The questions are **files, not database rows**:
 `backend/schema/<edition>.json` is the source of truth, the API serves it, and
 the frontend renders whatever it gets. Adding or rewording a question is a JSON
-edit and a redeploy — no migration, no frontend change.
+edit and a redeploy; no migration, no frontend change.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Go 1.27+, Node 24+, and Docker if you are deploying.
 Two processes. **Backend** first (from the repo root):
 
 ```bash
-go run ./cmd/sodw serve --dev   # http://127.0.0.1:8090 — migrations apply on first boot
+go run ./cmd/sodw serve --dev   # http://127.0.0.1:8090 (migrations apply on first boot)
 ```
 
 Then the **frontend**:
@@ -62,7 +62,7 @@ form to reach the state you care about.
 cd frontend && npm test && npm run lint && npm run build
 go run github.com/nedpals/pbssr/cmd/pbssr-check@v0.1.1 -dir frontend/dist -compile-only
 go test -race -v ./...
-cd tests && npm install && npm test   # Playwright — API, SSR, and end-to-end
+cd tests && npm install && npm test   # Playwright: API, SSR, and end-to-end
 cd tests && npm run test:storybook
 ```
 
@@ -81,14 +81,14 @@ docker build -f backend/Dockerfile -t sodw .
 docker run -p 8090:8090 -v sodw_data:/pb/pb_data sodw
 ```
 
-Build context is the repository root — the image builds `frontend/` itself, so
+Build context is the repository root. The image builds `frontend/` itself, so
 there is no "remember to build first" step to forget.
 
 Only `/pb/pb_data` is writable, and it is the volume worth backing up: it holds
 every response. The image runs as a non-root user and does not register
 `migratecmd` (automigration file generation is off), because collections are
 owned by the files in `backend/pb_migrations/`. **Change collections in git,
-not in the Dashboard** — Dashboard edits cannot write their migration file back.
+not in the Dashboard.** Dashboard edits cannot write their migration file back.
 
 ### Without Docker
 
@@ -105,14 +105,14 @@ works on a fresh checkout; the built contents stay gitignored.
 
 ### Going live
 
-1. Set the real dates in the consent copy — the survey-period line was removed
-   rather than ship the 2025 ones.
+1. Set the real dates in the consent copy (the survey-period line was removed
+   so the 2025 dates would not ship by mistake).
 2. Rehost the consent banner image and set `sections[0].image`; the original was
    on Fillout's CDN and is gone.
 3. Pretest with a handful of people thinking aloud, and fix what confuses them.
 4. Flip `status` to `"open"` and redeploy.
 
-Once responses exist, **stop rewording questions** — a change after that point is
+Once responses exist, **stop rewording questions.** A change after that point is
 indistinguishable from real year-over-year movement.
 
 `docs/instrument-review-2026.md` checks the instrument against the survey
@@ -134,16 +134,24 @@ mid-field cohorts, plus `codebook.json`, `export-meta.json`, `disclosure.md`,
 and `README.md`). Working files in `internal/` and `review/` stay local and are
 never committed or published.
 
-Pack and verify an immutable release bundle under `editions/<year>/v<n>/`:
+Pack and verify an immutable release bundle under `report/<year>/data/v<n>/`:
 
 ```bash
 node tools/release.mjs \
   --public export/2026/public \
   --editorial path/to/editorial.json \
   --methodology path/to/methodology.md \
-  --out editions/2026/v1 \
+  --out report/2026/data/v1 \
   --version v1
-node tools/release.mjs --verify editions/2026/v1
+node tools/release.mjs --verify report/2026/data/v1
+```
+
+Freeze a single edition into a self-contained static snapshot under
+`report/<year>/site/` (rewriting its bundled assets to `/<year>/_assets/...`):
+
+```bash
+cd frontend && npm run build && cd ..
+go run ./cmd/sodw prerender --edition 2026 --report-dir report --public-dir frontend/dist
 ```
 
 To preview the editorial report UI locally before real data is published (strictly
@@ -161,7 +169,7 @@ cd frontend && npm run build && cd ..
 go run ./cmd/sodw prerender --out dist-static --public-dir frontend/dist
 ```
 
-See [editions/README.md](editions/README.md), [tools/README.md](tools/README.md),
+See [report/README.md](report/README.md), [tools/README.md](tools/README.md),
 [docs/data-retention-policy.md](docs/data-retention-policy.md), and
 [DESIGN.md](DESIGN.md).
 
@@ -176,7 +184,7 @@ See [editions/README.md](editions/README.md), [tools/README.md](tools/README.md)
 | `VITE_FIREBASE_*` | frontend build | analytics; unset means none at all |
 
 Analytics is off unless Firebase is configured. Before turning it on, read the
-anonymity trade-off in `frontend/README.md` — the consent copy promises no IP is
+anonymity trade-off in `frontend/README.md`: the consent copy promises no IP is
 collected, and Firebase collects one.
 
 ## License

@@ -8,8 +8,10 @@ deletions, or deployments always requires explicit owner authorization.
 ## 1. Published Artifacts (Public, Immutable, CC BY 4.0)
 
 - **Canonical store**: Git-committed, versioned release bundles under
-  `editions/<year>/v<n>/` (for example `editions/2026/v1/`), embedded into the
-  application binary and mirrored optionally as GitHub Releases.
+  `report/<year>/data/v<n>/` (for example `report/2026/data/v1/`), plus optional
+  frozen prerendered sites under `report/<year>/site/`, embedded into the
+  application binary via `report.go` and mirrored optionally as GitHub
+  Releases.
 - **Aggregate-only guarantee**: Published bundles contain aggregate tables
   (`aggregates.csv`), decoded question metadata (`codebook.json`), disclosure
   documentation (`disclosure.md`), methodology (`methodology.md`), structured
