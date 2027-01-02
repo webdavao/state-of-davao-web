@@ -37,10 +37,10 @@ type Config struct {
 	PublicFS fs.FS
 	// PublicDir supplies a disk frontend build directory (dev or explicit override).
 	PublicDir string
-	// ReportsFS supplies an embedded report/ archive (production).
+	// ReportsFS supplies an embedded reports/ archive (production).
 	// When non-nil, ReportsDir is ignored.
 	ReportsFS fs.FS
-	// ReportsDir supplies a disk report/ archive directory (dev or explicit override).
+	// ReportsDir supplies a disk reports/ archive directory (dev or explicit override).
 	ReportsDir string
 	// LiveEditions overrides frontend-manifest.json when non-nil (primarily for tests).
 	LiveEditions []string

@@ -211,13 +211,13 @@ test('renders readable content on / and /survey with JavaScript disabled', async
   }
 })
 
-test('freezes edition 2026 into report/2026/site and hydrates frozen editions with zero 404s', async ({
+test('freezes edition 2026 into reports/2026/site and hydrates frozen editions with zero 404s', async ({
   browser,
 }) => {
   const root = mkdtempSync(join(tmpdir(), 'sodw-frozen-e2e-'))
   const port = 8491
   const origin = `http://127.0.0.1:${port}`
-  const reportDir = join(root, 'report')
+  const reportDir = join(root, 'reports')
   const pub = join(root, 'public-export')
   const public2027 = join(root, 'public-2027')
   const pbData = join(root, 'pb_data')
@@ -333,7 +333,7 @@ test('freezes edition 2026 into report/2026/site and hydrates frozen editions wi
       [
         'prerender',
         '--edition', EDITION,
-        '--report-dir', reportDir,
+        '--reports-dir', reportDir,
         '--public-dir', join(REPO, 'frontend', 'dist'),
         '--schema-dir', join(WORK_BACKEND, 'schema'),
         '--origin', origin,
@@ -395,7 +395,7 @@ test('freezes edition 2026 into report/2026/site and hydrates frozen editions wi
         `--dir=${pbData}`,
         `--migrations-dir=${join(WORK_BACKEND, 'pb_migrations')}`,
         `--schema-dir=${join(WORK_BACKEND, 'schema')}`,
-        `--report-dir=${reportDir}`,
+        `--reports-dir=${reportDir}`,
         `--public-dir=${public2027}`,
         `--origin=${origin}`,
         '--fallback-to-shell=false',

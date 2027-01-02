@@ -5,8 +5,8 @@ versioned release bundles for each survey edition.
 
 ```bash
 node tools/export.mjs --db backend/pb_data/data.db --edition 2026
-node tools/release.mjs --public export/2026/public --editorial editorial.json --methodology methodology.md --out report/2026/data/v1 --version v1
-node tools/release.mjs --verify report/2026/data/v1
+node tools/release.mjs --public export/2026/public --editorial editorial.json --methodology methodology.md --out reports/2026/data/v1 --version v1
+node tools/release.mjs --verify reports/2026/data/v1
 cd tools && npm test
 ```
 
@@ -66,12 +66,12 @@ node tools/release.mjs \
   --public export/2026/public \
   --editorial path/to/editorial.json \
   --methodology path/to/methodology.md \
-  --out report/2026/data/v1 \
+  --out reports/2026/data/v1 \
   --version v1 \
   --commit $(git rev-parse --short HEAD)
 
 # Verify checksums, canonical schema, and suppression invariants
-node tools/release.mjs --verify report/2026/data/v1
+node tools/release.mjs --verify reports/2026/data/v1
 ```
 
 `release.mjs` refuses to overwrite a non-empty release directory unless

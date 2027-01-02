@@ -5,9 +5,9 @@ Survey and report for the Davao web development community. A single Go binary
 schema-driven, server-rendered React survey from one origin.
 
 ```
-cmd/sodw/   Go binary entrypoint (serve + prerender, embeds frontend/dist + report/)
+cmd/sodw/   Go binary entrypoint (serve + prerender, embeds frontend/dist + reports/)
 backend/    Go packages (server/, survey/, results/), migrations, and survey schemas
-report/     immutable published data bundles (data/v<n>/) and frozen sites (site/)
+reports/    immutable published data bundles (data/v<n>/) and frozen sites (site/)
 frontend/   survey & editorial report app (React, Vite, TanStack Router/Query, PBSSR)
 tests/      Playwright suites covering the API, SSR, results routes, app, and Storybook
 tools/      aggregate-only exporter (export.mjs) and release packer/verifier (release.mjs)
@@ -134,24 +134,24 @@ mid-field cohorts, plus `codebook.json`, `export-meta.json`, `disclosure.md`,
 and `README.md`). Working files in `internal/` and `review/` stay local and are
 never committed or published.
 
-Pack and verify an immutable release bundle under `report/<year>/data/v<n>/`:
+Pack and verify an immutable release bundle under `reports/<year>/data/v<n>/`:
 
 ```bash
 node tools/release.mjs \
   --public export/2026/public \
   --editorial path/to/editorial.json \
   --methodology path/to/methodology.md \
-  --out report/2026/data/v1 \
+  --out reports/2026/data/v1 \
   --version v1
-node tools/release.mjs --verify report/2026/data/v1
+node tools/release.mjs --verify reports/2026/data/v1
 ```
 
 Freeze a single edition into a self-contained static snapshot under
-`report/<year>/site/` (rewriting its bundled assets to `/<year>/_assets/...`):
+`reports/<year>/site/` (rewriting its bundled assets to `/<year>/_assets/...`):
 
 ```bash
 cd frontend && npm run build && cd ..
-go run ./cmd/sodw prerender --edition 2026 --report-dir report --public-dir frontend/dist
+go run ./cmd/sodw prerender --edition 2026 --reports-dir reports --public-dir frontend/dist
 ```
 
 To preview the editorial report UI locally before real data is published (strictly
@@ -169,7 +169,7 @@ cd frontend && npm run build && cd ..
 go run ./cmd/sodw prerender --out dist-static --public-dir frontend/dist
 ```
 
-See [report/README.md](report/README.md), [tools/README.md](tools/README.md),
+See [reports/README.md](reports/README.md), [tools/README.md](tools/README.md),
 [docs/data-retention-policy.md](docs/data-retention-policy.md), and
 [DESIGN.md](DESIGN.md).
 

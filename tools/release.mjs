@@ -9,7 +9,7 @@ const USAGE = `Usage:
       --public <dir> \\
       --editorial <editorial.json> \\
       --methodology <methodology.md> \\
-      --out <report/<year>/data/v<n>> \\
+      --out <reports/<year>/data/v<n>> \\
       [--version v1] [--commit <sha>] [--force]
 
   Verify an existing release bundle:

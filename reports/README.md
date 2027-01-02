@@ -2,7 +2,7 @@
 
 This directory stores published editions of State of Davao Web. Each edition
 keeps its immutable aggregate data bundle and its frozen prerendered site
-together under `report/<year>/`.
+together under `reports/<year>/`.
 
 Status: no real or provisional 2026 data is committed here yet. Files are added
 after fieldwork closes, exclusions are verified, open text is reviewed
@@ -11,7 +11,7 @@ internally for aggregate themes, and the owner approves publication.
 ## Directory layout
 
 ```
-report/
+reports/
   README.md
   <year>/
     data/
@@ -111,7 +111,7 @@ Each item in `items` includes precomputed chart values:
      --public export/2026/public \
      --editorial path/to/editorial.json \
      --methodology path/to/methodology.md \
-     --out report/2026/data/v1 \
+     --out reports/2026/data/v1 \
      --version v1 \
      --commit $(git rev-parse --short HEAD)
    ```
@@ -119,10 +119,10 @@ Each item in `items` includes precomputed chart values:
 3. Verify checksums, canonical fields, and suppression invariants:
 
    ```bash
-   node tools/release.mjs --verify report/2026/data/v1
+   node tools/release.mjs --verify reports/2026/data/v1
    ```
 
-4. Freeze the prerendered site into `report/2026/site/`:
+4. Freeze the prerendered site into `reports/2026/site/`:
 
    ```bash
    sodw prerender --edition 2026
@@ -130,19 +130,19 @@ Each item in `items` includes precomputed chart values:
 
 ## Immutability and corrections
 
-Once published, `report/<year>/data/v1/` is not overwritten. `tools/release.mjs`
+Once published, `reports/<year>/data/v1/` is not overwritten. `tools/release.mjs`
 refuses to write into a non-empty release directory unless `--force` is passed.
 
 To publish a correction:
 
 1. Re-run `export.mjs`, update `editorial.json` or `methodology.md`, or both.
 2. Add an entry to `changelog` in `editorial.json`.
-3. Pack `report/<year>/data/v2/` with `--version v2`.
-4. Verify with `node tools/release.mjs --verify report/<year>/data/v2`.
+3. Pack `reports/<year>/data/v2/` with `--version v2`.
+4. Verify with `node tools/release.mjs --verify reports/<year>/data/v2`.
 5. Keep `v1/` intact so permanent URLs (`/data/<year>/v1/...` and
    `/<year>/data?version=v1`) stay reproducible while `/data/<year>/latest/...`
    serves `v2`.
-6. Re-run `sodw prerender --edition <year>` to refresh `report/<year>/site/`.
+6. Re-run `sodw prerender --edition <year>` to refresh `reports/<year>/site/`.
 
 ## Aggregate-only guarantee and license
 
@@ -150,10 +150,10 @@ Under the survey consent promise ("Results are published only in aggregate. No
 individual response is ever shared."):
 
 - No `responses.csv`, `freetext.csv`, or verbatim open-text quotes are committed
-  to `report/`.
+  to `reports/`.
 - Every published count clears `k = 5`, with zero-vs-suppressed masking,
   complementary suppression, coarse rollups where needed, and cohort-scoped
   slices for mid-field option expansions.
-- Published reports and aggregate datasets under `report/` are licensed under
+- Published reports and aggregate datasets under `reports/` are licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with attribution to
   State of Davao Web / webDavao. Repository source code remains MIT.

@@ -174,7 +174,7 @@ globalThis.__PB_SSR__ = {
 
 	cfg := prerenderConfig{
 		Edition:   "2026",
-		ReportDir: reportDir,
+		ReportsDir: reportDir,
 		Origin:    "https://state.webdavao.org",
 		SchemaDir: filepath.Join("..", "..", "backend", "schema"),
 		PublicFS:  publicFS,

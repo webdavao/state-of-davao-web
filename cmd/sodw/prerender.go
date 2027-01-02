@@ -44,9 +44,9 @@ type prerenderConfig struct {
 	OutDir    string
 	Origin    string
 	Edition   string
-	SchemaDir string
-	ReportDir string
-	PublicDir string
+	SchemaDir  string
+	ReportsDir string
+	PublicDir  string
 	PublicFS  fs.FS
 	ReportsFS fs.FS
 }
@@ -60,13 +60,13 @@ func newPrerenderCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cfg.Edition = strings.TrimSpace(cfg.Edition)
 			cfg.OutDir = strings.TrimSpace(cfg.OutDir)
-			cfg.ReportDir = strings.TrimSpace(cfg.ReportDir)
+			cfg.ReportsDir = strings.TrimSpace(cfg.ReportsDir)
 			if cfg.Edition != "" {
 				if !results.IsValidEditionCode(cfg.Edition) {
 					return fmt.Errorf("invalid --edition %q: must be a 4-digit year", cfg.Edition)
 				}
 				if cfg.OutDir == "" {
-					cfg.OutDir = filepath.Join(cfg.ReportDir, cfg.Edition, "site")
+					cfg.OutDir = filepath.Join(cfg.ReportsDir, cfg.Edition, "site")
 				}
 			} else if cfg.OutDir == "" {
 				return errors.New("--out is required when --edition is not set")
@@ -76,11 +76,11 @@ func newPrerenderCmd() *cobra.Command {
 	}
 
 	flags := cmd.Flags()
-	flags.StringVar(&cfg.OutDir, "out", "", "destination directory (required unless --edition is set; defaults to <report-dir>/<edition>/site)")
+	flags.StringVar(&cfg.OutDir, "out", "", "destination directory (required unless --edition is set; defaults to <reports-dir>/<edition>/site)")
 	flags.StringVar(&cfg.Edition, "edition", "", "freeze a single edition year into a self-contained site snapshot")
 	flags.StringVar(&cfg.Origin, "origin", server.DefaultOrigin, "canonical public origin for prerendered pages, llms.txt, and sitemap.xml")
 	flags.StringVar(&cfg.SchemaDir, "schema-dir", "backend/schema", "directory containing survey edition JSON schemas")
-	flags.StringVar(&cfg.ReportDir, "report-dir", "report", "directory containing published edition data releases and frozen sites")
+	flags.StringVar(&cfg.ReportsDir, "reports-dir", "reports", "directory containing published edition data releases and frozen sites")
 	flags.StringVar(&cfg.PublicDir, "public-dir", "frontend/dist", "directory containing built frontend assets")
 
 	return cmd
@@ -92,14 +92,14 @@ func runPrerender(ctx context.Context, cfg prerenderConfig) error {
 	}
 
 	edition := strings.TrimSpace(cfg.Edition)
-	reportDir := strings.TrimSpace(cfg.ReportDir)
+	reportsDir := strings.TrimSpace(cfg.ReportsDir)
 	outDir := strings.TrimSpace(cfg.OutDir)
 	if edition != "" {
 		if !results.IsValidEditionCode(edition) {
 			return fmt.Errorf("invalid edition %q: must be a 4-digit year", edition)
 		}
 		if outDir == "" {
-			outDir = filepath.Join(reportDir, edition, "site")
+			outDir = filepath.Join(reportsDir, edition, "site")
 		}
 	} else if outDir == "" {
 		return errors.New("OutDir is required when Edition is empty")
@@ -115,7 +115,7 @@ func runPrerender(ctx context.Context, cfg prerenderConfig) error {
 	if cfg.ReportsFS != nil {
 		resultsStore = results.NewFSStore(cfg.ReportsFS)
 	} else {
-		resultsStore = results.NewDirStore(reportDir)
+		resultsStore = results.NewDirStore(reportsDir)
 	}
 
 	allowFetch, err := fetch.AllowRoutes(

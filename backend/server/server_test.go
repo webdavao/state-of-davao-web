@@ -867,7 +867,7 @@ func TestLiveEditionsVsFrozenSnapshotRouting(t *testing.T) {
 		}
 	})
 
-	t.Run("non-live edition serves frozen pages and assets from report/site", func(t *testing.T) {
+	t.Run("non-live edition serves frozen pages and assets from reports/site", func(t *testing.T) {
 		dist := syntheticDistFS()
 		dist["frontend-manifest.json"] = &fstest.MapFile{Data: []byte(`{"liveEditions":["2027"]}`)}
 		_, mux, ssrRenders := newConfiguredTestServerCustom(t, false, dist, syntheticReportsFS(), nil)

@@ -104,7 +104,7 @@ function ReportLink({
   if (edition === ACTIVE_EDITION) {
     return <Link to="/2026">{children}</Link>
   }
-  // Full-document navigation loads frozen report/<year>/site/ with its own assets.
+  // Full-document navigation loads frozen reports/<year>/site/ with its own assets.
   return <a href={`/${encodeURIComponent(edition)}`}>{children}</a>
 }
 
